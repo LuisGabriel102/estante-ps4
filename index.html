@@ -95,6 +95,11 @@ h1 { font-size: clamp(26px, 4.4vw, 34px); letter-spacing: -.01em; }
 .sc { font-size: 11.5px; font-weight: 600; line-height: 1.2; border-radius: 6px; padding: 2px 6px; background: rgba(0, 0, 0, .6); color: #fff; backdrop-filter: blur(4px); }
 .sc.mb { color: #8ff097; } .sc.mm { color: #ffc56b; } .sc.mr { color: #ff9a90; }
 .sc.so { background: rgba(47, 107, 255, .85); }
+.sc.jp { background: rgba(214, 40, 60, .9); }
+.selo.jp { background: rgba(214, 40, 60, .14); color: #ff7b8a; border-color: #d6283c; font-weight: 600; }
+:root[data-theme="light"] .selo.jp { color: #b3172b; }
+.f-datas { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; font-size: 13.5px; color: var(--muted); }
+.f-datas b { color: var(--ink); font-weight: 600; }
 .estrela { position: absolute; top: 7px; left: 7px; z-index: 2; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); background: rgba(0, 0, 0, .55); color: #fff; font-size: 15px; line-height: 1; cursor: pointer; display: grid; place-items: center; backdrop-filter: blur(4px); }
 .estrela[aria-pressed="true"] { background: var(--star); border-color: var(--star); color: #1b1300; }
 .marcas { position: absolute; top: 7px; right: 7px; z-index: 2; display: flex; gap: 3px; }
@@ -182,6 +187,7 @@ textarea { min-height: 70px; resize: vertical; }
 
 /* estatísticas */
 .numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.numeros .num:nth-child(n+4) b { font-size: 21px; }
 .num { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface-2); }
 .num b { display: block; font: 700 24px/1.1 var(--font-display); color: var(--ink-forte); }
 .num span { font-size: 12.5px; color: var(--muted); }
@@ -278,7 +284,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     </section>
   </div>
 
-  <footer>Dados e capas: <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a> · Estante do PS4 <span id="ver"></span> · <a href="https://luisgabriel102.github.io/">todas as páginas</a></footer>
+  <footer>Dados e capas: <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a> e <a href="https://en.wikipedia.org/wiki/List_of_PlayStation_4_games_(A%E2%80%93L)" target="_blank" rel="noopener">Wikipédia</a> · Estante do PS4 <span id="ver"></span> · <a href="https://luisgabriel102.github.io/">todas as páginas</a></footer>
 </main>
 
 <div class="barra" role="region" aria-label="Minhas marcações">
@@ -289,7 +295,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 <dialog id="ficha" aria-label="Ficha do jogo"><div id="ficha-c"></div></dialog>
 <dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
 
-<script src="dados.js?v=19c23b96"></script>
+<script src="dados.js?v=31a255cf"></script>
 <script>
 (function () {
   "use strict";
@@ -305,10 +311,22 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   // ---------- jogos ----------
   var POR_SLUG = {};
   J.forEach(function (j, i) { j.i = i; j.b = tira(j[0]); POR_SLUG[j[1]] = j; });
-  var IMG = function (j) { return j[6] ? "https://media.rawg.io/media/crop/600/400/" + j[6] : ""; };
+  // imagem: da RAWG (caminho) ou da Wikipédia (endereço inteiro)
+  var IMG = function (j) { return !j[6] ? "" : j[6].indexOf("https://") === 0 ? j[6] : "https://media.rawg.io/media/crop/600/400/" + j[6]; };
   var ANO = function (j) { return j[2] ? j[2].slice(0, 4) : ""; };
-  var semPC = function (j) { return j[8].indexOf("c") < 0; };
+  // plataformas "?" = jogo só da Wikipédia: não sabemos onde mais saiu
+  var semPC = function (j) { return j[8] !== "?" && j[8].indexOf("c") < 0; };
   var soPS = function (j) { return j[8] === ""; };
+  var soJP = function (j) { return j[11].indexOf("j") >= 0; };
+  var daWiki = function (j) { return j[11].indexOf("w") >= 0; };
+  var MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  var DATA = function (d) {
+    if (!d) return "";
+    var p = d.split("-");
+    if (p.length === 1) return p[0];
+    if (p.length === 2) return MES[+p[1] - 1] + " " + p[0];
+    return (+p[2]) + " " + MES[+p[1] - 1] + " " + p[0];
+  };
   var TAG = {}; E.tags.forEach(function (t, i) { TAG[t] = i; });
   var TAGJP = [TAG.JRPG, TAG.Anime, TAG["Visual novel"]];  // estilo -2 = "JRPG, anime ou visual novel"
   var NOME_TAG = function (t) { return t === -2 ? "JRPG, anime ou visual novel" : E.tags[t]; };
@@ -357,6 +375,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (f.onde === "sopc" && !semPC(j)) return false;
     if (f.onde === "sonin" && j[8].indexOf("n") >= 0) return false;
     if (f.onde === "so" && !soPS(j)) return false;
+    if (f.onde === "jp" && !soJP(j)) return false;
     if (f.meta && j[3] < f.meta) return false;
     if (f.marca) {
       if (f.marca === "fav" && !val("fav", j[1])) return false;
@@ -429,6 +448,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var img = IMG(j);
     var selos = "";
     if (j[3]) selos += '<span class="sc ' + (j[3] >= 75 ? "mb" : j[3] >= 50 ? "mm" : "mr") + '" title="Nota da crítica">' + j[3] + "</span>";
+    if (soJP(j)) selos += '<span class="sc jp" title="No PS4, só saiu no Japão">Só Japão</span>';
     if (soPS(j)) selos += '<span class="sc so">Só PS</span>';
     else if (semPC(j)) selos += '<span class="sc so">Sem PC</span>';
     if (ANO(j)) selos += '<span class="sc">' + ANO(j) + "</span>";
@@ -444,7 +464,23 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- catálogo em seções ----------
   var SECOES = [];
-  function montarSecoes() {
+  // segura a tela: guarda onde estava a primeira seção visível e volta a ela depois de remontar
+  function montarSecoes(segurar) {
+    var ancora = null;
+    if (segurar && !$("v-cat").hidden) {
+      var secs = document.querySelectorAll("#secoes .secao");
+      for (var i = 0; i < secs.length; i++) {
+        var r = secs[i].getBoundingClientRect();
+        if (r.bottom > 80) { ancora = { id: secs[i].getAttribute("aria-labelledby"), top: r.top }; break; }
+      }
+    }
+    desenharSecoes();
+    if (ancora) {
+      var h = document.getElementById(ancora.id);
+      if (h) window.scrollBy(0, h.closest(".secao").getBoundingClientRect().top - ancora.top);
+    }
+  }
+  function desenharSecoes() {
     var base = { extra: true, obscuro: false, nao: true };
     var vivos = J.filter(function (j) { return passaBase(j, base); });
     var porPop = vivos.slice().sort(function (a, b) { return b[5] - a[5]; });
@@ -460,6 +496,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (mods.length) S.push({ id: "mod", t: "🛠️ Quero fazer mod", jogos: mods, ver: { marca: "mod", ordem: "pop" } });
     var g = gosto();
     if (g.tot >= 3) S.push({ id: "pv", t: "✨ Para você", d: "Parecidos com o que você marcou.", jogos: recomendados(40), ver: { ordem: "pv", obscuro: true } });
+    S.push({ id: "japao", t: "🇯🇵 Só saiu no Japão", d: "A versão de PS4 nunca saiu no Ocidente: os que mais precisam de tradução.", jogos: pega(soJP), ver: { onde: "jp", ordem: "pop" } });
     S.push({ id: "so", t: "🔒 Só no PlayStation", d: "Não saíram no PC, no Xbox nem na Nintendo.", jogos: pega(soPS), ver: { onde: "so", ordem: "pop" } });
     S.push({ id: "jp", t: "🎌 JRPG, anime e visual novel sem versão de PC", d: "Os candidatos mais fortes para tradução.", jogos: pega(function (j) { return semPC(j) && TAGJP.some(function (t) { return j[9].indexOf(t) >= 0; }); }), ver: { onde: "sopc", tag: -2, ordem: "pop" } });
     S.push({ id: "pc", t: "🖥️ Sem versão de PC", d: "Os mais populares que você não joga na Steam.", jogos: pega(semPC), ver: { onde: "sopc", ordem: "pop" } });
@@ -469,6 +506,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     E.generos.map(function (_, i) { return i; }).sort(function (a, b) { return conta[b] - conta[a]; }).forEach(function (i) {
       S.push({ id: "g" + i, t: E.generos[i], jogos: pega(function (j) { return j[7].indexOf(i) >= 0; }), ver: { gen: i, ordem: "pop" } });
     });
+    S = S.filter(function (s) { return s.jogos.length; });
     SECOES = S;
     $("secoes").innerHTML = S.map(function (s, n) {
       return '<section class="secao" aria-labelledby="sec-' + s.id + '"><div class="secao-topo"><h2 id="sec-' + s.id + '">' + esc(s.t) + ' <span class="c">' + fmt(s.jogos.length) + (s.jogos.length === 1 ? " jogo" : " jogos") + "</span></h2>" +
@@ -490,7 +528,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (F.marca) ch.push(["marca", { fav: "★ Interesses", q: NOME_ST.q, t: NOME_ST.t, p: NOME_ST.p, mod: "🛠️ Quero fazer mod", nao: "✖ Dispensados", alguma: "Qualquer marcação" }[F.marca]]);
     if (F.gen >= 0) ch.push(["gen", E.generos[F.gen]]);
     if (F.tag !== -1) ch.push(["tag", NOME_TAG(F.tag)]);
-    if (F.onde) ch.push(["onde", { sopc: "Sem versão de PC", sonin: "Não saiu na Nintendo", so: "Só no PlayStation" }[F.onde]]);
+    if (F.onde) ch.push(["onde", { sopc: "Sem versão de PC", sonin: "Não saiu na Nintendo", so: "Só no PlayStation", jp: "Só saiu no Japão" }[F.onde]]);
     if (F.meta) ch.push(["meta", "Crítica " + F.meta + "+"]);
     if (F.obscuro) ch.push(["obscuro", "Sem os desconhecidos"]);
     if (!F.extra) ch.push(["extra", "Com demos e DLCs"]);
@@ -517,6 +555,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     $("aba-cat").setAttribute("aria-selected", m === "cat"); $("aba-lista").setAttribute("aria-selected", m === "lista");
     $("v-cat").hidden = m !== "cat"; $("v-lista").hidden = m !== "lista";
     if (m === "lista") montarLista();
+    if (m === "cat" && secoesVelhas) { secoesVelhas = false; montarSecoes(false); }
     if (rolar) window.scrollTo({ top: 0 });
   }
   function verComo(f) { F = Object.assign({}, PADRAO, f); busca = ""; $("busca").value = ""; irPara("lista", true); }
@@ -532,11 +571,12 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       '<span title="Quero fazer mod">🛠️ <b>' + nm + '</b><span class="pal"> pra mod</span></span>' :
       "<span>Toque na ☆ de um jogo para marcar interesse, ou abra a ficha para marcar tradução e mod.</span>";
   }
-  function depoisDeMudar() {
-    barra();
-    clearTimeout(depoisDeMudar.t);
-    depoisDeMudar.t = setTimeout(function () { montarSecoes(); }, 30);
-  }
+  // 2.1: marcar NÃO remonta mais as seções na hora (era isso que fazia a página "andar" sozinha).
+  // O card muda na hora (atualizarCards); as seções se reorganizam só quando você volta para o Catálogo,
+  // fecha o Avaliar ou chega coisa da sincronização — e sempre segurando a tela no mesmo lugar.
+  var secoesVelhas = false;
+  function depoisDeMudar() { barra(); secoesVelhas = true; }
+  function refazerSecoes() { if (secoesVelhas) { secoesVelhas = false; montarSecoes(true); } }
   // atualiza só os cards de um jogo na tela (sem perder a rolagem)
   function atualizarCards(sl) {
     var j = POR_SLUG[sl];
@@ -572,20 +612,26 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var j = POR_SLUG[fichaSlug], sl = j[1], st = val("st", sl) || "";
     var gens = j[7].map(function (g) { return E.generos[g]; }).join(", ");
     var tb = []; if (j[8].indexOf("c") >= 0) tb.push("PC"); if (j[8].indexOf("x") >= 0) tb.push("Xbox"); if (j[8].indexOf("n") >= 0) tb.push("Nintendo");
-    var selos = soPS(j) ? '<span class="selo so">Só no PlayStation</span>' : semPC(j) ? '<span class="selo so">Sem versão de PC</span>' : "";
+    var selos = soJP(j) ? '<span class="selo jp" title="A versão de PS4 só foi lançada no Japão">🇯🇵 No PS4, só saiu no Japão</span>' : "";
+    selos += soPS(j) ? '<span class="selo so">Só no PlayStation</span>' : semPC(j) ? '<span class="selo so">Sem versão de PC</span>' : "";
     if (tb.length) selos += '<span class="selo">Também saiu: ' + tb.join(" · ") + "</span>";
     if (j[10]) selos += '<span class="selo">Edição, demo ou DLC</span>';
+    if (daWiki(j)) selos += '<span class="selo" title="Este jogo não está na RAWG: nome, gênero e datas vêm da Wikipédia">Dados da Wikipédia</span>';
+    var reg = j[13] ? j[13].split("|") : null;
+    var datasReg = reg ? '<p class="f-datas">' + [["Japão", reg[0]], ["EUA", reg[1]], ["Europa", reg[2]]].map(function (r) {
+      return "<span>" + r[0] + ": <b>" + (r[1] ? esc(DATA(r[1])) : "não saiu") + "</b></span>";
+    }).join("") + "</p>" : "";
     var estilos = j[9].map(function (t) { return '<span class="selo">' + esc(E.tags[t]) + "</span>"; }).join("");
     var nm = encodeURIComponent(j[0]);
-    var dt = j[2] ? new Date(j[2] + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }) : "sem data";
+    var dt = !j[2] ? "sem data" : j[2].length === 10 ? new Date(j[2] + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }) : DATA(j[2]);
     $("ficha-c").innerHTML =
       '<div class="f-capa">' + (IMG(j) ? '<img alt="" src="' + IMG(j) + '">' : "") + '<button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div>' +
       '<div class="f-corpo"><h2>' + esc(j[0]) + "</h2>" +
-      '<p class="f-linha">' + esc(dt) + (gens ? " · " + esc(gens) : "") + "</p>" +
+      '<p class="f-linha">' + esc(dt) + (gens ? " · " + esc(gens) : "") + "</p>" + datasReg +
       '<div class="f-notas">' +
       (j[3] ? '<span class="nota-box ' + (j[3] >= 75 ? "mb" : j[3] >= 50 ? "mm" : "mr") + '"><b>' + j[3] + "</b>crítica</span>" : "") +
       (j[4] && j[5] >= 20 ? '<span class="nota-box"><b>' + (j[4] / 100).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "</b>público (de 5)</span>" : "") +
-      '<span class="nota-box"><b>' + fmt(j[5]) + "</b>pessoas têm na RAWG</span></div>" +
+      (daWiki(j) ? "" : '<span class="nota-box"><b>' + fmt(j[5]) + "</b>pessoas têm na RAWG</span>") + "</div>" +
       (selos ? '<div class="chips">' + selos + "</div>" : "") +
       (estilos ? '<div class="chips">' + estilos + "</div>" : "") +
       '<div class="f-acoes">' +
@@ -599,7 +645,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       }).join("") + "</div>" +
       '<label class="campo">Anotação (só sua)<textarea id="f-nota" placeholder="Ex.: texto em .bin, fonte sem acento, ideia de mod...">' + esc(val("nota", sl) || "") + "</textarea></label></div>" +
       '<div class="f-links">' +
-      '<a class="btn" target="_blank" rel="noopener" href="https://rawg.io/games/' + encodeURIComponent(sl) + '">Ver na RAWG</a>' +
+      (daWiki(j) ? "" : '<a class="btn" target="_blank" rel="noopener" href="https://rawg.io/games/' + encodeURIComponent(sl) + '">Ver na RAWG</a>') +
+      (j[12] ? '<a class="btn" target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/' + encodeURIComponent(j[12].replace(/ /g, "_")) + '">Wikipédia</a>' : "") +
       '<a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' + nm + '+PS4+trailer">▶ Trailer</a>' +
       '<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=' + nm + '+PS4+tradu%C3%A7%C3%A3o+PT-BR">🔎 Já tem tradução?</a>' +
       '<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=' + nm + '+PS4+mod+GoldHEN">🔎 Mods</a>' +
@@ -630,10 +677,15 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   document.addEventListener("click", function (e) {
     var est = e.target.closest("[data-estrela]");
     if (est) {
-      var sl = est.closest(".card").dataset.s, novo = !val("fav", sl);
+      var cardEl = est.closest(".card"), sl = cardEl.dataset.s, novo = !val("fav", sl);
+      var irmaos = Array.prototype.slice.call(document.querySelectorAll('.card[data-s="' + CSS.escape(sl) + '"]'));
+      var pos = irmaos.indexOf(cardEl);
       marcar("fav", sl, novo ? 1 : null);
       if (novo && val("nao", sl)) marcar("nao", sl, null);
       atualizarCards(sl);
+      // devolve o foco à mesma estrela sem rolar a página
+      var novoCard = document.querySelectorAll('.card[data-s="' + CSS.escape(sl) + '"]')[pos];
+      if (novoCard) novoCard.querySelector("[data-estrela]").focus({ preventScroll: true });
       return;
     }
     var ab = e.target.closest("[data-abrir]");
@@ -668,7 +720,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       op("q", "🎯 Quero traduzir", F.marca) + op("t", "🔧 Traduzindo", F.marca) + op("p", "✅ Jogável em PT-BR", F.marca) + op("mod", "🛠️ Quero fazer mod", F.marca) + op("nao", "✖ Os que dispensei", F.marca) + "</select></label>" +
       '<div class="campo">Gênero<div class="chips" id="ff-gen">' + gens + "</div></div>" +
       '<div class="duas"><label class="campo">Estilo<select id="ff-tag">' + tags + "</select></label>" +
-      '<label class="campo">Onde mais saiu<select id="ff-onde">' + op("", "Tanto faz", F.onde) + op("sopc", "Não saiu no PC", F.onde) + op("sonin", "Não saiu na Nintendo", F.onde) + op("so", "Só no PlayStation", F.onde) + "</select></label>" +
+      '<label class="campo">Onde mais saiu<select id="ff-onde">' + op("", "Tanto faz", F.onde) + op("sopc", "Não saiu no PC", F.onde) + op("sonin", "Não saiu na Nintendo", F.onde) + op("so", "Só no PlayStation", F.onde) + op("jp", "🇯🇵 Só saiu no Japão", F.onde) + "</select></label>" +
       '<label class="campo">Nota da crítica<select id="ff-meta">' + op(0, "Qualquer nota", F.meta) + op(60, "60 ou mais", F.meta) + op(75, "75 ou mais", F.meta) + op(85, "85 ou mais", F.meta) + "</select></label>" +
       '<label class="campo">Ordenar<select id="ff-ordem">' + op("pop", "Mais populares", F.ordem) + op("pv", "Para você (pelo que marquei)", F.ordem) + op("meta", "Nota da crítica", F.ordem) +
       op("nota", "Nota do público", F.ordem) + op("novo", "Mais novos", F.ordem) + op("velho", "Mais antigos", F.ordem) + op("az", "A–Z", F.ordem) + "</select></label></div>" +
@@ -777,6 +829,9 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       '<div class="num"><b>' + fmt(vivos.length) + "</b><span>jogos (sem demos/DLCs)</span></div>" +
       '<div class="num"><b>' + fmt(vivos.filter(semPC).length) + "</b><span>sem versão de PC</span></div>" +
       '<div class="num"><b>' + fmt(vivos.filter(soPS).length) + "</b><span>só no PlayStation</span></div>" +
+      '<div class="num"><b>' + fmt(vivos.filter(soJP).length) + "</b><span>🇯🇵 só saíram no Japão</span></div>" +
+      '<div class="num"><b>' + fmt(vivos.filter(daWiki).length) + "</b><span>vindos da Wikipédia</span></div>" +
+      '<div class="num"><b>' + fmt(vivos.filter(function (j) { return j[13]; }).length) + "</b><span>com datas por região</span></div>" +
       '<div class="num"><b>' + lista("fav").length + "</b><span>★ com interesse</span></div>" +
       '<div class="num"><b>' + (c.q + c.t) + "</b><span>🎯🔧 na fila de tradução</span></div>" +
       '<div class="num"><b>' + lista("mod").length + "</b><span>🛠️ pra fazer mod</span></div></div>" +
@@ -829,6 +884,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- novidades ----------
   var NOVIDADES = [
+    ["🇯🇵", "Só saiu no Japão", "Seção e filtro novos com os jogos que nunca saíram no Ocidente. Na ficha aparecem as datas no Japão, EUA e Europa."],
+    ["➕", "Os jogos que faltavam", "Comparei com a lista de jogos de PS4 da Wikipédia e entraram os que não estavam aqui (os sem foto na RAWG usam a imagem da Wikipédia)."],
     ["🎨", "Visual novo, azul e preto", "O mesmo jeito da Estante do Switch: catálogo em seções, lista completa e filtros numa folha."],
     ["🎯", "Marcar direto na página", "Na ☆ de cada jogo, ou na ficha: quero traduzir, traduzindo, em PT-BR e, separado, 🛠️ quero fazer mod."],
     ["🃏", "Avaliar jogos", "Um jogo por vez: arraste para a direita (quero) ou para a esquerda (não quero)."],
@@ -910,7 +967,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var k = { ArrowLeft: "nao", ArrowRight: "fav", ArrowDown: "depois", Backspace: "desfaz", t: "q", T: "q", m: "mod", M: "mod" }[e.key];
     if (k && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); decidir(k); }
   });
-  $("tinder").addEventListener("close", function () { montarSecoes(); if (modo === "lista") montarLista(); });
+  $("tinder").addEventListener("close", function () { if (modo === "cat") refazerSecoes(); else montarLista(); });
   function arrastar(el) {
     var x0, y0, dx = 0, dy = 0, ativo = false;
     el.addEventListener("pointerdown", function (e) { ativo = true; x0 = e.clientX; y0 = e.clientY; dx = dy = 0; el.setPointerCapture(e.pointerId); el.classList.add("arrasta"); el.classList.remove("volta"); });
@@ -961,7 +1018,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
         .then(function (txt) {
           var mudou = false;
           if (txt) { try { var d = JSON.parse(txt); if (d && d.M) mudou = juntar(d.M); } catch (e) {} }
-          if (mudou) { gravar(KEY, M); barra(); montarSecoes(); if (modo === "lista") montarLista(); }
+          if (mudou) { gravar(KEY, M); barra(); secoesVelhas = true; if (modo === "cat" && !document.querySelector("dialog[open]")) refazerSecoes(); }
           var f = {}; f[ARQ] = { content: conteudo() };
           return pedir("PATCH", "/gists/" + gist, { files: f });
         })
