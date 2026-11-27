@@ -4,327 +4,1035 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Estante do PS4</title>
-<meta name="description" content="Os jogos de PS4 por gênero, com os que eu quero trazer para o português.">
-<meta name="theme-color" content="#0b1530">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b4fd1'/%3E%3Ctext x='32' y='43' font-size='26' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'%3EPS4%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Os jogos de PS4 por gênero, com os que eu quero traduzir para o português e os que quero modificar.">
+<meta name="theme-color" content="#05070c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305070c'/%3E%3Crect x='3' y='3' width='58' height='58' rx='12' fill='none' stroke='%232f6bff' stroke-width='4'/%3E%3Ctext x='32' y='42' font-size='24' font-family='Arial' font-weight='700' fill='%23ffffff' text-anchor='middle'%3EPS4%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://media.rawg.io">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<script>try{var t=localStorage.getItem("estante-ps4-tema");if(t==="claro")document.documentElement.dataset.theme="light";else if(t==="escuro")document.documentElement.dataset.theme="dark";}catch(e){}</script>
+<script>try{var a=JSON.parse(localStorage.getItem("estante-ps4-v2-ajustes")||"{}");if(a.tema==="claro")document.documentElement.dataset.theme="light";}catch(e){}</script>
 <style>
+/* Estante do PS4 — 2.0 (27/11/2026): layout e funções da Estante do Switch, em azul e preto. */
 :root {
-  --bg: #eef1f6; --surface: #ffffff; --ink: #121a2b; --ink-forte: #070c18; --muted: #586379; --line: #d4dae5;
-  --accent: #0b4fd1; --accent-ink: #ffffff; --accent-soft: #e2eafc;
-  --q: #9a5a00; --q-bg: #fbeedb; --t: #6a3fc9; --t-bg: #ece4fb; --p: #1d7f4f; --p-bg: #e2f3e9;
-  --so: #b4245f; --so-bg: #fbe3ee; --meta-bom: #2f7d32; --meta-med: #a35f00; --meta-ruim: #b8322a;
-  --sombra: 0 10px 30px rgba(20, 30, 60, .16);
+  --bg: #05070c; --surface: #0d121c; --surface-2: #131a28; --line: #1f2a3d; --line-forte: #2c3a54;
+  --ink: #e8eef9; --ink-forte: #ffffff; --muted: #8f9bb3;
+  --accent: #2f6bff; --accent-2: #5b8cff; --accent-ink: #ffffff; --accent-soft: #0f1f45;
+  --q: #ffb547; --q-bg: #33240a; --t: #b69bff; --t-bg: #261c45; --p: #4fd18b; --p-bg: #0f2c1d;
+  --mod: #3fd0e0; --mod-bg: #0c2a30; --star: #ffcc4d; --star-bg: #33290c; --veto: #ff7d72; --veto-bg: #3b1714;
+  --meta-bom: #5fd068; --meta-med: #f2aa3f; --meta-ruim: #ff7d72;
+  --sombra: 0 14px 40px rgba(0, 0, 0, .55); --vidro: rgba(5, 7, 12, .82);
   --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #eef2f8; --surface: #ffffff; --surface-2: #f4f6fb; --line: #d6dce8; --line-forte: #b9c3d6;
+  --ink: #0d1424; --ink-forte: #050a14; --muted: #56617a;
+  --accent: #1f5fe0; --accent-2: #1f5fe0; --accent-ink: #ffffff; --accent-soft: #e3ebfd;
+  --q: #9a5a00; --q-bg: #fbeedb; --t: #6a3fc9; --t-bg: #ece4fb; --p: #1d7f4f; --p-bg: #e2f3e9;
+  --mod: #0b7a87; --mod-bg: #dcf3f5; --star: #9a6700; --star-bg: #fff3d1; --veto: #b8322a; --veto-bg: #fae3e1;
+  --meta-bom: #2f7d32; --meta-med: #a35f00; --meta-ruim: #b8322a;
+  --sombra: 0 12px 34px rgba(20, 30, 60, .18); --vidro: rgba(238, 242, 248, .88);
   color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0a0f1c; --surface: #141b2b; --ink: #e5eaf3; --ink-forte: #ffffff; --muted: #99a4b8; --line: #283246;
-    --accent: #6f9bff; --accent-ink: #0a0f1c; --accent-soft: #1a2647;
-    --q: #f2aa3f; --q-bg: #34250c; --t: #b69bff; --t-bg: #2a1f47; --p: #52cc8e; --p-bg: #11301f;
-    --so: #ff8fbf; --so-bg: #3a1526; --meta-bom: #6fd174; --meta-med: #f2aa3f; --meta-ruim: #ff7d72;
-    --sombra: 0 10px 30px rgba(0, 0, 0, .45); color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0a0f1c; --surface: #141b2b; --ink: #e5eaf3; --ink-forte: #ffffff; --muted: #99a4b8; --line: #283246;
-  --accent: #6f9bff; --accent-ink: #0a0f1c; --accent-soft: #1a2647;
-  --q: #f2aa3f; --q-bg: #34250c; --t: #b69bff; --t-bg: #2a1f47; --p: #52cc8e; --p-bg: #11301f;
-  --so: #ff8fbf; --so-bg: #3a1526; --meta-bom: #6fd174; --meta-med: #f2aa3f; --meta-ruim: #ff7d72;
-  --sombra: 0 10px 30px rgba(0, 0, 0, .45); color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
-a { color: var(--accent); }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+:root:not([data-theme="light"]) body { background: radial-gradient(1200px 500px at 50% -200px, #0d1d44 0%, var(--bg) 70%) no-repeat, var(--bg); }
+a { color: var(--accent-2); }
+h1, h2, h3 { font-family: var(--font-display); color: var(--ink-forte); margin: 0; }
+button { font: inherit; color: inherit; }
 .pular { position: absolute; left: -9999px; }
-.pular:focus { left: 12px; top: 12px; background: var(--surface); padding: 8px 12px; border-radius: 8px; z-index: 10; }
-.wrap { max-width: 1240px; margin: 0 auto; padding: 20px 18px 60px; }
-.cabeca { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-h1 { font-family: var(--font-display); font-size: clamp(30px, 5vw, 44px); line-height: 1.05; margin: 6px 0 6px; color: var(--ink-forte); letter-spacing: -.01em; }
-.sub { margin: 0; color: var(--muted); max-width: 62ch; }
+.pular:focus { left: 12px; top: 12px; background: var(--surface); padding: 8px 12px; border-radius: 8px; z-index: 60; }
+:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 22px 18px 40px; }
+
+/* ---------- topo ---------- */
+.titulo { display: flex; align-items: center; gap: 12px; }
+.logo { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: #fff; font: 700 13px/1 var(--font-display); letter-spacing: .02em; box-shadow: 0 0 0 3px var(--accent-soft); }
+h1 { font-size: clamp(26px, 4.4vw, 34px); letter-spacing: -.01em; }
+.sub { margin: 8px 0 18px; color: var(--muted); font-size: 14px; }
 .sub b { color: var(--ink); font-weight: 600; }
-.btn { font: inherit; font-size: 14px; font-weight: 500; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
-.btn:hover { border-color: var(--accent); }
-.btn:focus-visible, .chip:focus-visible, .st-btn:focus-visible, select:focus-visible, input:focus-visible, .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.abas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.aba { border: 0; background: transparent; border-radius: 10px; padding: 10px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.aba[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 18px rgba(47, 107, 255, .35); }
+.linha-busca { display: flex; gap: 8px; margin: 14px 0 12px; }
+.busca { flex: 1; position: relative; }
+.busca input { width: 100%; font: inherit; font-size: 16px; padding: 11px 14px 11px 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.busca input::placeholder { color: var(--muted); }
+.busca::before { content: ""; position: absolute; left: 14px; top: 50%; width: 15px; height: 15px; transform: translateY(-50%); border: 2px solid var(--muted); border-radius: 50%; box-sizing: border-box; clip-path: none; }
+.busca::after { content: ""; position: absolute; left: 26px; top: calc(50% + 5px); width: 7px; height: 2px; background: var(--muted); transform: rotate(45deg); border-radius: 2px; }
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 12px; padding: 9px 15px; font-weight: 600; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.btn:hover { border-color: var(--line-forte); }
+.btn.forte { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.forte:hover { filter: brightness(1.1); }
+.btn .n { background: var(--accent); color: var(--accent-ink); border-radius: 999px; font-size: 12px; padding: 0 7px; min-width: 20px; text-align: center; }
+.pilulas { display: flex; flex-wrap: wrap; gap: 8px; }
+.pilula { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 13px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.pilula:hover { border-color: var(--accent); }
+.ver-todos { display: flex; justify-content: space-between; align-items: center; width: 100%; margin: 16px 0 6px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--accent-2); font-weight: 600; cursor: pointer; text-align: left; }
+.ver-todos:hover { border-color: var(--accent); }
 
-.status-faixa { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 20px 0 6px; }
-.st-btn { font: inherit; text-align: left; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 14px; padding: 12px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
-.st-btn .n { font-family: var(--font-display); font-size: 26px; font-weight: 700; line-height: 1.1; }
-.st-btn .r { font-size: 13px; color: var(--muted); }
-.st-btn[data-s="q"] .n { color: var(--q); } .st-btn[data-s="t"] .n { color: var(--t); } .st-btn[data-s="p"] .n { color: var(--p); }
-.st-btn[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
-.dica { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+/* ---------- seções do catálogo ---------- */
+.secao { margin-top: 28px; }
+.secao-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.secao h2 { font-size: 20px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.secao h2 .c { font: 500 13px var(--font-body); color: var(--muted); }
+.secao .desc { margin: -6px 0 12px; color: var(--muted); font-size: 13px; }
+.ver { border: 0; background: none; color: var(--accent-2); font-weight: 600; cursor: pointer; white-space: nowrap; padding: 4px 0; }
+.grade { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px 14px; }
+.secao .grade > .card:nth-child(n+11) { display: none; }
 
-.busca { margin: 20px 0 12px; }
-.busca input { width: 100%; font: inherit; font-size: 16px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
-.rotulo { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 8px; }
+/* ---------- card ---------- */
+.card { position: relative; min-width: 0; }
+.capa { display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; aspect-ratio: 4 / 3; position: relative; cursor: pointer; background: var(--surface-2); box-shadow: 0 0 0 1px var(--line); transition: transform .15s ease, box-shadow .15s ease; }
+.capa:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px var(--accent), var(--sombra); }
+.capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.capa .sem { position: absolute; inset: 0; display: grid; place-items: center; font: 700 34px var(--font-display); color: var(--accent-2); background: linear-gradient(135deg, var(--accent-soft), var(--surface-2)); }
+.capa::after { content: ""; position: absolute; inset: auto 0 0 0; height: 46%; background: linear-gradient(transparent, rgba(0, 0, 0, .72)); pointer-events: none; }
+.selos-capa { position: absolute; left: 7px; right: 7px; bottom: 7px; display: flex; flex-wrap: wrap; gap: 4px; z-index: 1; }
+.sc { font-size: 11.5px; font-weight: 600; line-height: 1.2; border-radius: 6px; padding: 2px 6px; background: rgba(0, 0, 0, .6); color: #fff; backdrop-filter: blur(4px); }
+.sc.mb { color: #8ff097; } .sc.mm { color: #ffc56b; } .sc.mr { color: #ff9a90; }
+.sc.so { background: rgba(47, 107, 255, .85); }
+.estrela { position: absolute; top: 7px; left: 7px; z-index: 2; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); background: rgba(0, 0, 0, .55); color: #fff; font-size: 15px; line-height: 1; cursor: pointer; display: grid; place-items: center; backdrop-filter: blur(4px); }
+.estrela[aria-pressed="true"] { background: var(--star); border-color: var(--star); color: #1b1300; }
+.marcas { position: absolute; top: 7px; right: 7px; z-index: 2; display: flex; gap: 3px; }
+.marca { font-size: 13px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, .6); backdrop-filter: blur(4px); }
+.nome { margin: 7px 2px 0; font: 600 14px/1.3 var(--font-body); color: var(--ink-forte); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card.nao .capa { opacity: .45; }
+
+/* ---------- lista completa ---------- */
+.ativos { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 18px 0 8px; }
+.ativos p { margin: 0 6px 0 0; color: var(--muted); }
+.ativos p b { color: var(--ink); }
+.ch { border: 1px solid var(--accent); background: var(--accent-soft); color: var(--ink); border-radius: 999px; padding: 3px 10px; font-size: 13px; cursor: pointer; }
+.ch::after { content: " ×"; color: var(--muted); }
+#lista-grade { margin-top: 12px; }
+.vazio { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 50px 10px; }
+#fim-lista { height: 1px; }
+
+/* ---------- barra de baixo ---------- */
+.barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--vidro); backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding: 10px 18px calc(10px + env(safe-area-inset-bottom)); }
+.barra-in { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.barra p { margin: 0; font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.barra b { color: var(--ink); }
+.barra .btn { padding: 7px 13px; flex: none; }
+
+/* ---------- diálogos ---------- */
+dialog { padding: 0; border: 1px solid var(--line); border-radius: 18px; width: min(620px, calc(100vw - 20px)); max-height: calc(100dvh - 24px); background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+dialog::backdrop { background: rgba(2, 4, 10, .72); backdrop-filter: blur(3px); }
+.d-topo { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.d-topo h2 { font-size: 20px; }
+.x { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; font-size: 16px; }
+.d-corpo { padding: 16px; display: grid; gap: 14px; }
+.d-corpo > p { margin: 0; color: var(--muted); }
+.campo { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.campo select, .campo input[type="text"], .campo input[type="password"], textarea { font: inherit; font-size: 15px; font-weight: 400; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; width: 100%; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 6px 11px; cursor: pointer; }
-.chip .c { color: var(--muted); font-size: 12px; margin-left: 4px; }
+.chip { border: 1px solid var(--line); background: var(--surface-2); border-radius: 10px; padding: 5px 10px; font-size: 14px; cursor: pointer; }
+.chip .c { color: var(--muted); font-size: 12px; margin-left: 3px; }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .chip[aria-pressed="true"] .c { color: inherit; opacity: .8; }
-.filtros { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; margin-top: 14px; }
-.campo { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
-.campo select { font: inherit; font-size: 14px; font-weight: 400; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; min-width: 190px; }
-.marca { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink); padding-bottom: 8px; cursor: pointer; }
-.marca input { width: 17px; height: 17px; accent-color: var(--accent); }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.check { display: flex; gap: 10px; align-items: center; font-size: 15px; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.d-pe { position: sticky; bottom: 0; display: flex; gap: 8px; justify-content: flex-end; padding: 12px 16px; background: var(--surface); border-top: 1px solid var(--line); }
 
-.resumo { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 22px 0 12px; padding-top: 14px; border-top: 1px solid var(--line); }
-.resumo p { margin: 0; color: var(--muted); }
-.resumo b { color: var(--ink); }
-.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 14px; }
-.card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; text-decoration: none; color: inherit; transition: transform .15s ease, box-shadow .15s ease; }
-.card:hover { transform: translateY(-2px); box-shadow: var(--sombra); }
-.capa { position: relative; aspect-ratio: 3 / 2; background: var(--accent-soft); }
-.capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.capa .sem { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 34px; font-weight: 700; color: var(--accent); }
-.st { position: absolute; left: 8px; top: 8px; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 9px; }
-.st.q { background: var(--q-bg); color: var(--q); } .st.t { background: var(--t-bg); color: var(--t); } .st.p { background: var(--p-bg); color: var(--p); }
-.meta { position: absolute; right: 8px; top: 8px; font-size: 13px; font-weight: 700; background: var(--surface); border-radius: 8px; padding: 2px 7px; border: 2px solid currentColor; }
-.meta.b { color: var(--meta-bom); } .meta.m { color: var(--meta-med); } .meta.r { color: var(--meta-ruim); }
-.corpo { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-.corpo h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--ink-forte); }
-.linha { margin: 0; font-size: 13px; color: var(--muted); }
-.selos { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; }
-.selo { font-size: 12px; border-radius: 6px; padding: 1px 7px; background: var(--bg); color: var(--muted); }
-.selo.so { background: var(--so-bg); color: var(--so); font-weight: 600; }
-.vazio { text-align: center; color: var(--muted); padding: 50px 10px; }
-#mais { height: 1px; }
-footer { margin-top: 40px; color: var(--muted); font-size: 13px; text-align: center; }
-@media (max-width: 560px) {
-  .wrap { padding: 14px 12px 50px; }
-  .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .status-faixa { gap: 6px; }
-  .st-btn { padding: 9px 10px; } .st-btn .n { font-size: 21px; } .st-btn .r { font-size: 12px; }
-  .campo select { min-width: 0; width: 100%; }
-  .campo { flex: 1 1 45%; }
-  .corpo h3 { font-size: 14px; }
+/* ficha */
+#ficha { width: min(680px, calc(100vw - 20px)); }
+.f-capa { position: relative; aspect-ratio: 16 / 9; background: var(--surface-2); }
+.f-capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.f-capa .x { position: absolute; top: 12px; right: 12px; background: rgba(0, 0, 0, .6); color: #fff; border-color: rgba(255, 255, 255, .3); }
+.f-capa::after { content: ""; position: absolute; inset: auto 0 0 0; height: 40%; background: linear-gradient(transparent, var(--surface)); }
+.f-corpo { padding: 0 18px 18px; margin-top: -34px; position: relative; z-index: 1; display: grid; gap: 12px; }
+.f-corpo h2 { font-size: 26px; line-height: 1.15; }
+.f-linha { margin: 0; color: var(--muted); }
+.f-notas { display: flex; flex-wrap: wrap; gap: 8px; }
+.nota-box { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; background: var(--surface-2); font-size: 13px; color: var(--muted); }
+.nota-box b { font: 700 18px var(--font-display); color: var(--ink-forte); margin-right: 4px; }
+.nota-box.mb b { color: var(--meta-bom); } .nota-box.mm b { color: var(--meta-med); } .nota-box.mr b { color: var(--meta-ruim); }
+.selo { font-size: 12.5px; border-radius: 6px; padding: 2px 8px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.selo.so { background: var(--accent-soft); color: var(--accent-2); border-color: var(--accent); font-weight: 600; }
+.f-acoes { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
+.f-acoes h3 { font: 600 12px var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tog { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 8px 6px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-align: center; }
+.tog[aria-pressed="true"][data-v="q"] { background: var(--q-bg); color: var(--q); border-color: var(--q); }
+.tog[aria-pressed="true"][data-v="t"] { background: var(--t-bg); color: var(--t); border-color: var(--t); }
+.tog[aria-pressed="true"][data-v="p"] { background: var(--p-bg); color: var(--p); border-color: var(--p); }
+.tog[aria-pressed="true"][data-v=""] { background: var(--surface-2); border-color: var(--line-forte); }
+.tog.fav[aria-pressed="true"] { background: var(--star-bg); color: var(--star); border-color: var(--star); }
+.tog.mod[aria-pressed="true"] { background: var(--mod-bg); color: var(--mod); border-color: var(--mod); }
+.tog.nao[aria-pressed="true"] { background: var(--veto-bg); color: var(--veto); border-color: var(--veto); }
+.tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.f-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.f-links .btn { font-size: 13.5px; padding: 7px 12px; }
+textarea { min-height: 70px; resize: vertical; }
+
+/* listas dentro dos diálogos */
+.linha-j { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); cursor: pointer; text-align: left; }
+.linha-j:hover { border-color: var(--accent); }
+.linha-j img, .linha-j .mini { width: 64px; height: 44px; border-radius: 8px; object-fit: cover; background: var(--accent-soft); }
+.linha-j .t { font-weight: 600; color: var(--ink-forte); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linha-j .i { font-size: 12.5px; color: var(--muted); }
+.grupo h3 { font-size: 16px; margin: 4px 0 8px; display: flex; gap: 8px; align-items: baseline; }
+.grupo h3 .c { font: 500 13px var(--font-body); color: var(--muted); }
+.grupo .itens { display: grid; gap: 6px; }
+
+/* estatísticas */
+.numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.num { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface-2); }
+.num b { display: block; font: 700 24px/1.1 var(--font-display); color: var(--ink-forte); }
+.num span { font-size: 12.5px; color: var(--muted); }
+.barras { display: grid; gap: 5px; }
+.barra-l { display: grid; grid-template-columns: 112px minmax(0, 1fr) 54px; gap: 8px; align-items: center; font-size: 13px; }
+.barra-l .trilho { height: 10px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
+.barra-l .trilho, .barra-l .enche { display: block; }
+.barra-l .enche { height: 100%; border-radius: 6px; background: var(--accent); min-width: 2px; }
+.barra-l .v { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* avaliar (tinder) */
+#tinder { width: min(520px, calc(100vw - 16px)); overflow: hidden; }
+.t-palco { position: relative; padding: 14px 16px 6px; min-height: 380px; }
+.t-cartao { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); touch-action: none; user-select: none; cursor: grab; }
+.t-cartao.arrasta { transition: none; cursor: grabbing; }
+.t-cartao.volta { transition: transform .25s ease; }
+.t-cartao img, .t-cartao .sem-t { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; pointer-events: none; background: var(--accent-soft); }
+.t-info { padding: 12px 14px 14px; display: grid; gap: 6px; }
+.t-info h3 { font-size: 21px; line-height: 1.2; }
+.t-info p { margin: 0; color: var(--muted); font-size: 14px; }
+.t-carimbo { position: absolute; top: 18px; padding: 4px 12px; border: 3px solid; border-radius: 10px; font: 700 22px var(--font-display); opacity: 0; transform: rotate(-12deg); z-index: 2; background: rgba(0, 0, 0, .45); }
+.t-carimbo.sim { left: 16px; color: var(--star); }
+.t-carimbo.nao { right: 16px; color: var(--veto); transform: rotate(12deg); }
+.t-botoes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 10px 16px 6px; }
+.t-b { border: 1px solid var(--line); background: var(--surface-2); border-radius: 14px; padding: 8px 4px; cursor: pointer; display: grid; gap: 2px; justify-items: center; font-size: 12px; font-weight: 600; color: var(--muted); }
+.t-b span { font-size: 22px; line-height: 1.1; }
+.t-b:hover { border-color: var(--accent); }
+.t-rodape { display: flex; justify-content: space-between; align-items: center; padding: 6px 16px 14px; font-size: 13px; color: var(--muted); gap: 10px; }
+
+/* novidades */
+.nov { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: start; }
+.nov .ic { font-size: 22px; line-height: 1.2; }
+.nov b { display: block; color: var(--ink-forte); }
+.nov span { color: var(--muted); font-size: 14px; }
+.etiqueta { font: 600 11.5px var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+
+.aviso { padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 8px; font-size: 14px; color: var(--ink); }
+.msg-ok { color: var(--p); font-weight: 600; } .msg-erro { color: var(--veto); font-weight: 600; }
+footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: center; }
+
+@media (max-width: 1000px) { .grade { grid-template-columns: repeat(4, minmax(0, 1fr)); } .secao .grade > .card:nth-child(n+9) { display: none; } }
+@media (max-width: 760px) { .grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } .secao .grade > .card:nth-child(n+7) { display: none; } }
+@media (max-width: 520px) {
+  .wrap { padding: 16px 12px 30px; }
+  .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
+  .secao .grade > .card:nth-child(n+5) { display: none; }
+  .pilula { font-size: 13px; padding: 5px 11px; }
+  .duas, .seg { grid-template-columns: 1fr 1fr; }
+  .numeros { grid-template-columns: 1fr 1fr; }
+  .barra p { font-size: 14px; gap: 2px 12px; }
+  .barra .pal { display: none; }
+  .barra-l { grid-template-columns: 92px minmax(0, 1fr) 46px; }
+  .t-botoes { gap: 5px; padding: 10px 10px 6px; }
 }
-@media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .capa, .t-cartao.volta { transition: none; } .capa:hover { transform: none; } }
 </style>
 </head>
 <body>
-<a class="pular" href="#grade">Pular para os jogos</a>
+<a class="pular" href="#conteudo">Pular para os jogos</a>
 <main class="wrap">
-  <header class="cabeca">
-    <div>
-      <h1>Estante do PS4</h1>
-      <p class="sub" id="sub">Carregando os jogos…</p>
+  <header>
+    <div class="titulo"><span class="logo" aria-hidden="true">PS4</span><h1>Estante do PS4</h1></div>
+    <p class="sub" id="sub">Carregando os jogos…</p>
+    <div class="abas" role="tablist" aria-label="Modo de ver">
+      <button class="aba" role="tab" id="aba-cat" aria-selected="true" aria-controls="v-cat" type="button">🗂️ Catálogo</button>
+      <button class="aba" role="tab" id="aba-lista" aria-selected="false" aria-controls="v-lista" type="button">☰ Lista completa</button>
     </div>
-    <button class="btn" id="tema" type="button">Tema</button>
+    <div class="linha-busca">
+      <div class="busca"><label for="busca" class="pular">Buscar jogo</label><input id="busca" type="search" placeholder="Buscar jogo" autocomplete="off"></div>
+      <button class="btn" id="btn-filtros" type="button">Filtros <span class="n" id="filtros-n" hidden>0</span></button>
+    </div>
+    <nav class="pilulas" aria-label="Ferramentas">
+      <button class="pilula" type="button" data-acao="pravoce">✨ Para você</button>
+      <button class="pilula" type="button" data-acao="avaliar">🃏 Avaliar jogos</button>
+      <button class="pilula" type="button" data-acao="roleta">🎲 Roleta</button>
+      <button class="pilula" type="button" data-acao="historico">🕘 Histórico</button>
+      <button class="pilula" type="button" data-acao="stats">📊 Estatísticas</button>
+      <button class="pilula" type="button" data-acao="projeto">🎯 Meu projeto</button>
+      <button class="pilula" type="button" data-acao="novidades">📰 Novidades</button>
+      <button class="pilula" type="button" data-acao="sync">☁️ Sincronizar</button>
+      <button class="pilula" type="button" data-acao="ajustes">⚙️ Ajustes</button>
+    </nav>
   </header>
 
-  <section aria-label="Meu projeto de tradução">
-    <div class="status-faixa">
-      <button class="st-btn" data-s="q" aria-pressed="false" type="button"><span class="n" id="n-q">0</span><span class="r">🎯 Quero traduzir</span></button>
-      <button class="st-btn" data-s="t" aria-pressed="false" type="button"><span class="n" id="n-t">0</span><span class="r">🔧 Traduzindo</span></button>
-      <button class="st-btn" data-s="p" aria-pressed="false" type="button"><span class="n" id="n-p">0</span><span class="r">✅ Jogável em PT-BR</span></button>
-    </div>
-    <p class="dica" id="dica-status"></p>
-  </section>
-
-  <div class="busca">
-    <label class="rotulo" for="q" style="display:block;margin-top:0">Buscar</label>
-    <input id="q" type="search" placeholder="Nome do jogo…" autocomplete="off">
+  <div id="conteudo">
+    <section id="v-cat" role="tabpanel" aria-labelledby="aba-cat">
+      <button class="ver-todos" id="ver-todos" type="button"><span id="ver-todos-t">Ver todos os jogos</span><span aria-hidden="true">›</span></button>
+      <div id="secoes"></div>
+    </section>
+    <section id="v-lista" role="tabpanel" aria-labelledby="aba-lista" hidden>
+      <div class="ativos" id="ativos"></div>
+      <div class="grade" id="lista-grade"></div>
+      <div id="fim-lista"></div>
+    </section>
   </div>
 
-  <div class="rotulo" id="rot-gen">Gênero</div>
-  <div class="chips" id="generos" role="group" aria-labelledby="rot-gen"></div>
-
-  <div class="filtros">
-    <label class="campo">Ordenar
-      <select id="ordem">
-        <option value="pop">Mais populares</option>
-        <option value="meta">Melhor nota da crítica</option>
-        <option value="nota">Melhor nota do público</option>
-        <option value="novo">Mais novos</option>
-        <option value="velho">Mais antigos</option>
-        <option value="az">A–Z</option>
-      </select>
-    </label>
-    <label class="campo">Onde mais saiu
-      <select id="onde">
-        <option value="">Tanto faz</option>
-        <option value="sopc">Não saiu no PC</option>
-        <option value="sosw">Não saiu na Nintendo</option>
-        <option value="so">Só no PlayStation</option>
-      </select>
-    </label>
-    <label class="campo">Estilo
-      <select id="estilo"><option value="">Qualquer um</option></select>
-    </label>
-    <label class="marca"><input type="checkbox" id="obscuros"> Esconder os quase desconhecidos</label>
-  </div>
-
-  <div class="resumo">
-    <p id="conta" aria-live="polite"></p>
-    <button class="btn" id="limpar" type="button">Limpar filtros</button>
-  </div>
-  <div class="grade" id="grade"></div>
-  <div id="mais"></div>
-
-  <footer>
-    Dados e capas: <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a> · Estante do PS4 <span id="ver"></span> ·
-    <a href="https://luisgabriel102.github.io/">todas as páginas</a>
-  </footer>
+  <footer>Dados e capas: <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a> · Estante do PS4 <span id="ver"></span> · <a href="https://luisgabriel102.github.io/">todas as páginas</a></footer>
 </main>
-<script src="dados.js?v=58eed1aa"></script>
+
+<div class="barra" role="region" aria-label="Minhas marcações">
+  <div class="barra-in"><p id="barra-t"></p><button class="btn forte" type="button" data-acao="projeto">Meu projeto</button></div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-t"><div class="d-topo"><h2 id="dlg-t"></h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="dlg-c"></div></dialog>
+<dialog id="ficha" aria-label="Ficha do jogo"><div id="ficha-c"></div></dialog>
+<dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
+
+<script src="dados.js?v=19c23b96"></script>
 <script>
 (function () {
   "use strict";
-  var E = window.ESTANTE, J = E.jogos;
-  var POR_VEZ = 48, POP_MIN = 10;
-  var NOME_ST = { q: "🎯 Quero traduzir", t: "🔧 Traduzindo", p: "✅ Jogável em PT-BR" };
+  var E = window.ESTANTE, J = E.jogos, VERSAO = E.versao;
+  var KEY = "estante-ps4-v2";
   var $ = function (id) { return document.getElementById(id); };
   var fmt = function (n) { return n.toLocaleString("pt-BR"); };
-  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var tira = function (s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); };
+  function ler(k, p) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? p : v; } catch (e) { return p; } }
+  function gravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
-  // índice de busca pronto uma vez só
-  J.forEach(function (j) { j.b = tira(j[0]); });
+  // ---------- jogos ----------
+  var POR_SLUG = {};
+  J.forEach(function (j, i) { j.i = i; j.b = tira(j[0]); POR_SLUG[j[1]] = j; });
+  var IMG = function (j) { return j[6] ? "https://media.rawg.io/media/crop/600/400/" + j[6] : ""; };
+  var ANO = function (j) { return j[2] ? j[2].slice(0, 4) : ""; };
+  var semPC = function (j) { return j[8].indexOf("c") < 0; };
+  var soPS = function (j) { return j[8] === ""; };
+  var TAG = {}; E.tags.forEach(function (t, i) { TAG[t] = i; });
+  var TAGJP = [TAG.JRPG, TAG.Anime, TAG["Visual novel"]];  // estilo -2 = "JRPG, anime ou visual novel"
+  var NOME_TAG = function (t) { return t === -2 ? "JRPG, anime ou visual novel" : E.tags[t]; };
 
-  var est = { q: "", gen: -1, ordem: "pop", onde: "", estilo: "", obscuros: false, st: "" };
-  var lista = [], mostrados = 0;
+  // ---------- marcações (salvas no aparelho e sincronizáveis) ----------
+  // cada mapa: slug -> {v: valor ou null (apagado), t: quando mudou}; a junção com a nuvem fica com o mais recente
+  var MAPAS = ["fav", "st", "mod", "nao", "nota"];
+  var M = ler(KEY, null);
+  if (!M || typeof M !== "object") M = {};
+  MAPAS.forEach(function (k) { if (!M[k] || typeof M[k] !== "object") M[k] = {}; });
+  (function semente() {
+    var s = E.semente || {}, mudou = false;
+    Object.keys(s.st || {}).forEach(function (sl) { if (!M.st[sl] && POR_SLUG[sl]) { M.st[sl] = { v: s.st[sl], t: 0 }; mudou = true; } });
+    (s.mod || []).forEach(function (sl) { if (!M.mod[sl] && POR_SLUG[sl]) { M.mod[sl] = { v: 1, t: 0 }; mudou = true; } });
+    if (mudou) gravar(KEY, M);
+  })();
+  var A = ler(KEY + "-ajustes", {});
+  var HIST = ler(KEY + "-hist", []);
+  var DEPOIS = ler(KEY + "-depois", {});
+  function val(mapa, sl) { var e = M[mapa][sl]; return e && e.v != null ? e.v : null; }
+  function marcar(mapa, sl, v) {
+    M[mapa][sl] = { v: v == null || v === "" || v === false ? null : v, t: Date.now() };
+    gravar(KEY, M); depoisDeMudar(); if (window.SYNC) window.SYNC.agendar();
+  }
+  function lista(mapa) { return Object.keys(M[mapa]).filter(function (sl) { return M[mapa][sl].v != null && POR_SLUG[sl]; }); }
 
-  // ---- cabeçalho ----
-  var foraPC = J.filter(function (j) { return j[8].indexOf("c") < 0; }).length;
-  $("sub").innerHTML = "<b>" + fmt(J.length) + "</b> jogos de PS4, por gênero. <b>" + fmt(foraPC) +
-    "</b> nunca saíram no PC: são os que só dá para jogar no console. Atualizado em " + E.data + ".";
-  $("ver").textContent = E.versao;
-  var nst = { q: 0, t: 0, p: 0 };
-  J.forEach(function (j) { if (j[10]) nst[j[10]]++; });
-  ["q", "t", "p"].forEach(function (s) { $("n-" + s).textContent = fmt(nst[s]); });
-  if (!nst.q && !nst.t && !nst.p) $("dica-status").textContent = "Ainda nenhum jogo marcado. Os jogos entram aqui pelo status.txt.";
+  var NOME_ST = { q: "🎯 Quero traduzir", t: "🔧 Traduzindo", p: "✅ Jogável em PT-BR" };
+  var ICONE_ST = { q: "🎯", t: "🔧", p: "✅" };
 
-  // ---- gêneros ----
-  var contaGen = E.generos.map(function () { return 0; });
-  J.forEach(function (j) { j[7].forEach(function (g) { contaGen[g]++; }); });
-  var ordemGen = E.generos.map(function (_, i) { return i; }).sort(function (a, b) { return contaGen[b] - contaGen[a]; });
-  var html = '<button class="chip" type="button" data-g="-1" aria-pressed="true">Todos<span class="c">' + fmt(J.length) + "</span></button>";
-  ordemGen.forEach(function (i) {
-    html += '<button class="chip" type="button" data-g="' + i + '" aria-pressed="false">' + esc(E.generos[i]) + '<span class="c">' + fmt(contaGen[i]) + "</span></button>";
-  });
-  $("generos").innerHTML = html;
-
-  // ---- estilos (tags) ----
-  var contaTag = E.tags.map(function () { return 0; });
-  J.forEach(function (j) { j[9].forEach(function (t) { contaTag[t]++; }); });
-  var ordemTag = E.tags.map(function (_, i) { return i; }).sort(function (a, b) { return E.tags[a].localeCompare(E.tags[b], "pt"); });
-  ordemTag.forEach(function (i) {
-    var o = document.createElement("option");
-    o.value = i; o.textContent = E.tags[i] + " (" + fmt(contaTag[i]) + ")";
-    $("estilo").appendChild(o);
-  });
-
-  // ---- filtro + ordem ----
-  function filtrar() {
-    var q = tira(est.q.trim()), g = est.gen, t = est.estilo === "" ? -1 : +est.estilo;
-    lista = J.filter(function (j) {
-      if (est.st && j[10] !== est.st) return false;
-      if (q && j.b.indexOf(q) < 0) return false;
-      if (g >= 0 && j[7].indexOf(g) < 0) return false;
-      if (t >= 0 && j[9].indexOf(t) < 0) return false;
-      if (est.onde === "sopc" && j[8].indexOf("c") >= 0) return false;
-      if (est.onde === "sosw" && j[8].indexOf("n") >= 0) return false;
-      if (est.onde === "so" && j[8] !== "") return false;
-      if (est.obscuros && j[5] < POP_MIN) return false;
-      return true;
-    });
-    var o = est.ordem;
-    lista.sort(function (a, b) {
-      if (o === "pop") return b[5] - a[5];
-      if (o === "meta") return (b[3] - a[3]) || (b[5] - a[5]);
-      if (o === "nota") { var fa = a[5] >= 50, fb = b[5] >= 50; if (fa !== fb) return fa ? -1 : 1; return (b[4] - a[4]) || (b[5] - a[5]); }
-      if (o === "novo") return (b[2] || "").localeCompare(a[2] || "");
-      if (o === "velho") { if (!a[2] !== !b[2]) return a[2] ? -1 : 1; return a[2].localeCompare(b[2]); }
+  // ---------- filtros da lista ----------
+  var PADRAO = { gen: -1, tag: -1, onde: "", marca: "", ordem: "pop", meta: 0, extra: true, obscuro: false, nao: true };
+  var F = Object.assign({}, PADRAO, ler(KEY + "-filtros", {}));
+  var busca = "";
+  function passaBase(j, f) {
+    if (f.extra && j[10]) return false;
+    if (f.obscuro && j[5] < 10) return false;
+    if (f.nao && f.marca !== "nao" && val("nao", j[1])) return false;
+    return true;
+  }
+  function passa(j, f, q) {
+    if (!passaBase(j, f)) return false;
+    if (q && j.b.indexOf(q) < 0) return false;
+    if (f.gen >= 0 && j[7].indexOf(f.gen) < 0) return false;
+    if (f.tag === -2) { if (!TAGJP.some(function (t) { return j[9].indexOf(t) >= 0; })) return false; }
+    else if (f.tag >= 0 && j[9].indexOf(f.tag) < 0) return false;
+    if (f.onde === "sopc" && !semPC(j)) return false;
+    if (f.onde === "sonin" && j[8].indexOf("n") >= 0) return false;
+    if (f.onde === "so" && !soPS(j)) return false;
+    if (f.meta && j[3] < f.meta) return false;
+    if (f.marca) {
+      if (f.marca === "fav" && !val("fav", j[1])) return false;
+      if (f.marca === "mod" && !val("mod", j[1])) return false;
+      if (f.marca === "nao" && !val("nao", j[1])) return false;
+      if ("qtp".indexOf(f.marca) >= 0 && val("st", j[1]) !== f.marca) return false;
+      if (f.marca === "alguma" && !temMarca(j[1])) return false;
+    }
+    return true;
+  }
+  function temMarca(sl) { return !!(val("fav", sl) || val("st", sl) || val("mod", sl)); }
+  function ordenar(arr, ordem) {
+    var pv = ordem === "pv" ? gosto() : null;
+    arr.sort(function (a, b) {
+      if (ordem === "pop") return b[5] - a[5];
+      if (ordem === "pv") return pv(b) - pv(a);
+      if (ordem === "meta") return (b[3] - a[3]) || (b[5] - a[5]);
+      if (ordem === "nota") { var fa = a[5] >= 50, fb = b[5] >= 50; if (fa !== fb) return fa ? -1 : 1; return (b[4] - a[4]) || (b[5] - a[5]); }
+      if (ordem === "novo") return (b[2] || "").localeCompare(a[2] || "");
+      if (ordem === "velho") { if (!a[2] !== !b[2]) return a[2] ? -1 : 1; return a[2].localeCompare(b[2]); }
       return a[0].localeCompare(b[0], "pt");
     });
-    mostrados = 0;
-    $("grade").innerHTML = lista.length ? "" : '<p class="vazio">Nenhum jogo com esses filtros.</p>';
-    var partes = [];
-    if (est.st) partes.push(NOME_ST[est.st]);
-    if (g >= 0) partes.push(E.generos[g]);
-    if (t >= 0) partes.push(E.tags[t]);
-    $("conta").innerHTML = "<b>" + fmt(lista.length) + "</b> " + (lista.length === 1 ? "jogo" : "jogos") + (partes.length ? " · " + esc(partes.join(" · ")) : "");
-    mais();
+    return arr;
+  }
+  function filtrados(f, q) { return J.filter(function (j) { return passa(j, f, q); }); }
+  function nFiltros() {
+    var n = 0;
+    if (F.gen >= 0) n++; if (F.tag !== -1) n++; if (F.onde) n++; if (F.marca) n++; if (F.meta) n++; if (F.obscuro) n++;
+    if (!F.extra) n++; if (!F.nao) n++;
+    return n;
   }
 
-  function capa(j) {
-    if (!j[6]) return '<div class="sem" aria-hidden="true">' + esc(j[0].charAt(0)) + "</div>";
-    return '<img loading="lazy" decoding="async" alt="" src="https://media.rawg.io/media/crop/600/400/' + j[6] + '" onerror="this.remove()">';
+  // ---------- "Para você": parecido com o que você marcou ----------
+  function gosto() {
+    var base = {};
+    lista("fav").forEach(function (sl) { base[sl] = 2; });
+    lista("st").forEach(function (sl) { base[sl] = (base[sl] || 0) + 1.5; });
+    lista("mod").forEach(function (sl) { base[sl] = (base[sl] || 0) + 1; });
+    var gw = E.generos.map(function () { return 0; }), tw = E.tags.map(function () { return 0; }), tot = 0, semPCfav = 0;
+    Object.keys(base).forEach(function (sl) {
+      var j = POR_SLUG[sl], p = base[sl]; tot += p;
+      j[7].forEach(function (g) { gw[g] += p; }); j[9].forEach(function (t) { tw[t] += p; });
+      if (semPC(j)) semPCfav += p;
+    });
+    var dados = { tot: tot };
+    var f = function (j) {
+      if (!tot) return Math.log10(j[5] + 1);
+      var s = 0;
+      j[7].forEach(function (g) { s += gw[g] / tot; });
+      j[9].forEach(function (t) { s += 1.6 * tw[t] / tot; });
+      s += 0.22 * Math.log10(j[5] + 1);
+      if (j[3]) s += (j[3] - 70) / 120;
+      if (semPC(j)) s += 0.25 * semPCfav / tot;
+      return s;
+    };
+    f.tot = tot;
+    return f;
+  }
+  function recomendados(n) {
+    var g = gosto();
+    var arr = J.filter(function (j) { return passaBase(j, { extra: true, obscuro: true, nao: true }) && !temMarca(j[1]); });
+    arr.forEach(function (j) { j.pv = g(j); });
+    arr.sort(function (a, b) { return b.pv - a.pv; });
+    return arr.slice(0, n);
   }
 
+  // ---------- card ----------
   function card(j) {
-    var ano = j[2] ? j[2].slice(0, 4) : "sem data";
-    var gens = j[7].slice(0, 2).map(function (g) { return E.generos[g]; }).join(", ");
+    var sl = j[1], st = val("st", sl), fav = !!val("fav", sl), mod = !!val("mod", sl);
+    var img = IMG(j);
     var selos = "";
-    if (j[8] === "") selos += '<span class="selo so">Só no PlayStation</span>';
-    else if (j[8].indexOf("c") < 0) selos += '<span class="selo so">Sem versão de PC</span>';
-    var tb = [];
-    if (j[8].indexOf("c") >= 0) tb.push("PC");
-    if (j[8].indexOf("x") >= 0) tb.push("Xbox");
-    if (j[8].indexOf("n") >= 0) tb.push("Nintendo");
-    if (tb.length) selos += '<span class="selo">Também: ' + tb.join(" · ") + "</span>";
-    var m = j[3] ? '<span class="meta ' + (j[3] >= 75 ? "b" : j[3] >= 50 ? "m" : "r") + '" title="Nota da crítica (Metacritic)">' + j[3] + "</span>" : "";
-    var st = j[10] ? '<span class="st ' + j[10] + '">' + NOME_ST[j[10]] + "</span>" : "";
-    return '<a class="card" href="https://rawg.io/games/' + encodeURIComponent(j[1]) + '" target="_blank" rel="noopener">' +
-      '<div class="capa">' + capa(j) + st + m + "</div>" +
-      '<div class="corpo"><h3>' + esc(j[0]) + '</h3><p class="linha">' + ano + (gens ? " · " + esc(gens) : "") + "</p>" +
-      (selos ? '<div class="selos">' + selos + "</div>" : "") + "</div></a>";
+    if (j[3]) selos += '<span class="sc ' + (j[3] >= 75 ? "mb" : j[3] >= 50 ? "mm" : "mr") + '" title="Nota da crítica">' + j[3] + "</span>";
+    if (soPS(j)) selos += '<span class="sc so">Só PS</span>';
+    else if (semPC(j)) selos += '<span class="sc so">Sem PC</span>';
+    if (ANO(j)) selos += '<span class="sc">' + ANO(j) + "</span>";
+    var marcas = (st ? '<span class="marca" title="' + NOME_ST[st] + '">' + ICONE_ST[st] + "</span>" : "") + (mod ? '<span class="marca" title="Quero fazer mod">🛠️</span>' : "");
+    return '<div class="card' + (val("nao", sl) ? " nao" : "") + '" data-s="' + esc(sl) + '">' +
+      '<button class="capa" type="button" data-abrir aria-label="Abrir ' + esc(j[0]) + '">' +
+      (img ? '<img loading="lazy" decoding="async" alt="" src="' + img + '" onerror="this.remove()">' : '<span class="sem" aria-hidden="true">' + esc(j[0].charAt(0)) + "</span>") +
+      '<span class="selos-capa">' + selos + "</span></button>" +
+      '<button class="estrela" type="button" data-estrela aria-pressed="' + fav + '" aria-label="Tenho interesse em ' + esc(j[0]) + '">' + (fav ? "★" : "☆") + "</button>" +
+      (marcas ? '<span class="marcas">' + marcas + "</span>" : "") +
+      '<p class="nome">' + esc(j[0]) + "</p></div>";
   }
 
+  // ---------- catálogo em seções ----------
+  var SECOES = [];
+  function montarSecoes() {
+    var base = { extra: true, obscuro: false, nao: true };
+    var vivos = J.filter(function (j) { return passaBase(j, base); });
+    var porPop = vivos.slice().sort(function (a, b) { return b[5] - a[5]; });
+    var S = [];
+    var pega = function (fn) { return porPop.filter(fn); };
+    var favs = J.filter(function (j) { return val("fav", j[1]); }).sort(function (a, b) { return (M.fav[b[1]].t - M.fav[a[1]].t); });
+    if (favs.length) S.push({ id: "fav", t: "★ Seus interesses", jogos: favs, ver: { marca: "fav", ordem: "pop" } });
+    ["t", "q", "p"].forEach(function (s) {
+      var a = J.filter(function (j) { return val("st", j[1]) === s; });
+      if (a.length) S.push({ id: s, t: NOME_ST[s], jogos: a, ver: { marca: s, ordem: "pop" } });
+    });
+    var mods = J.filter(function (j) { return val("mod", j[1]); });
+    if (mods.length) S.push({ id: "mod", t: "🛠️ Quero fazer mod", jogos: mods, ver: { marca: "mod", ordem: "pop" } });
+    var g = gosto();
+    if (g.tot >= 3) S.push({ id: "pv", t: "✨ Para você", d: "Parecidos com o que você marcou.", jogos: recomendados(40), ver: { ordem: "pv", obscuro: true } });
+    S.push({ id: "so", t: "🔒 Só no PlayStation", d: "Não saíram no PC, no Xbox nem na Nintendo.", jogos: pega(soPS), ver: { onde: "so", ordem: "pop" } });
+    S.push({ id: "jp", t: "🎌 JRPG, anime e visual novel sem versão de PC", d: "Os candidatos mais fortes para tradução.", jogos: pega(function (j) { return semPC(j) && TAGJP.some(function (t) { return j[9].indexOf(t) >= 0; }); }), ver: { onde: "sopc", tag: -2, ordem: "pop" } });
+    S.push({ id: "pc", t: "🖥️ Sem versão de PC", d: "Os mais populares que você não joga na Steam.", jogos: pega(semPC), ver: { onde: "sopc", ordem: "pop" } });
+    S.push({ id: "meta", t: "🏆 Os mais bem avaliados", jogos: vivos.filter(function (j) { return j[3]; }).sort(function (a, b) { return b[3] - a[3]; }), ver: { meta: 85, ordem: "meta" } });
+    var conta = E.generos.map(function () { return 0; });
+    vivos.forEach(function (j) { j[7].forEach(function (x) { conta[x]++; }); });
+    E.generos.map(function (_, i) { return i; }).sort(function (a, b) { return conta[b] - conta[a]; }).forEach(function (i) {
+      S.push({ id: "g" + i, t: E.generos[i], jogos: pega(function (j) { return j[7].indexOf(i) >= 0; }), ver: { gen: i, ordem: "pop" } });
+    });
+    SECOES = S;
+    $("secoes").innerHTML = S.map(function (s, n) {
+      return '<section class="secao" aria-labelledby="sec-' + s.id + '"><div class="secao-topo"><h2 id="sec-' + s.id + '">' + esc(s.t) + ' <span class="c">' + fmt(s.jogos.length) + (s.jogos.length === 1 ? " jogo" : " jogos") + "</span></h2>" +
+        '<button class="ver" type="button" data-ver="' + n + '">Ver tudo ›</button></div>' + (s.d ? '<p class="desc">' + esc(s.d) + "</p>" : "") +
+        '<div class="grade">' + s.jogos.slice(0, 10).map(card).join("") + "</div></section>";
+    }).join("");
+    $("ver-todos-t").textContent = "Ver todos os " + fmt(vivos.length) + " jogos";
+  }
+
+  // ---------- lista completa ----------
+  var LISTA = [], mostrados = 0;
+  function montarLista() {
+    var q = tira(busca.trim());
+    LISTA = ordenar(filtrados(F, q), F.ordem);
+    mostrados = 0;
+    $("lista-grade").innerHTML = LISTA.length ? "" : '<p class="vazio">Nenhum jogo com esses filtros.</p>';
+    var ch = [];
+    if (q) ch.push(["busca", "“" + busca.trim() + "”"]);
+    if (F.marca) ch.push(["marca", { fav: "★ Interesses", q: NOME_ST.q, t: NOME_ST.t, p: NOME_ST.p, mod: "🛠️ Quero fazer mod", nao: "✖ Dispensados", alguma: "Qualquer marcação" }[F.marca]]);
+    if (F.gen >= 0) ch.push(["gen", E.generos[F.gen]]);
+    if (F.tag !== -1) ch.push(["tag", NOME_TAG(F.tag)]);
+    if (F.onde) ch.push(["onde", { sopc: "Sem versão de PC", sonin: "Não saiu na Nintendo", so: "Só no PlayStation" }[F.onde]]);
+    if (F.meta) ch.push(["meta", "Crítica " + F.meta + "+"]);
+    if (F.obscuro) ch.push(["obscuro", "Sem os desconhecidos"]);
+    if (!F.extra) ch.push(["extra", "Com demos e DLCs"]);
+    if (!F.nao) ch.push(["nao", "Com os dispensados"]);
+    var ord = { pop: "mais populares", pv: "parecidos com o que você marcou", meta: "nota da crítica", nota: "nota do público", novo: "mais novos", velho: "mais antigos", az: "A–Z" }[F.ordem];
+    $("ativos").innerHTML = "<p><b>" + fmt(LISTA.length) + "</b> " + (LISTA.length === 1 ? "jogo" : "jogos") + " · " + ord + "</p>" +
+      ch.map(function (c) { return '<button class="ch" type="button" data-tira="' + c[0] + '" aria-label="Tirar filtro ' + esc(c[1]) + '">' + esc(c[1]) + "</button>"; }).join("");
+    mais();
+    var n = nFiltros(); $("filtros-n").hidden = !n; $("filtros-n").textContent = n;
+    gravar(KEY + "-filtros", F);
+  }
   function mais() {
-    if (mostrados >= lista.length) return;
-    var fim = Math.min(lista.length, mostrados + POR_VEZ), h = "";
-    for (var i = mostrados; i < fim; i++) h += card(lista[i]);
-    $("grade").insertAdjacentHTML("beforeend", h);
+    if (mostrados >= LISTA.length) return;
+    var fim = Math.min(LISTA.length, mostrados + 40), h = "";
+    for (var i = mostrados; i < fim; i++) h += card(LISTA[i]);
+    $("lista-grade").insertAdjacentHTML("beforeend", h);
     mostrados = fim;
   }
-  new IntersectionObserver(function (e) { if (e[0].isIntersecting) mais(); }, { rootMargin: "900px" }).observe($("mais"));
+  new IntersectionObserver(function (e) { if (e[0].isIntersecting && !$("v-lista").hidden) mais(); }, { rootMargin: "1200px" }).observe($("fim-lista"));
 
-  // ---- eventos ----
-  var tempo;
-  $("q").addEventListener("input", function () { clearTimeout(tempo); tempo = setTimeout(function () { est.q = $("q").value; filtrar(); }, 150); });
-  $("generos").addEventListener("click", function (e) {
-    var b = e.target.closest(".chip"); if (!b) return;
-    est.gen = +b.dataset.g;
-    $("generos").querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", c === b ? "true" : "false"); });
-    filtrar();
+  var modo = "cat";
+  function irPara(m, rolar) {
+    modo = m;
+    $("aba-cat").setAttribute("aria-selected", m === "cat"); $("aba-lista").setAttribute("aria-selected", m === "lista");
+    $("v-cat").hidden = m !== "cat"; $("v-lista").hidden = m !== "lista";
+    if (m === "lista") montarLista();
+    if (rolar) window.scrollTo({ top: 0 });
+  }
+  function verComo(f) { F = Object.assign({}, PADRAO, f); busca = ""; $("busca").value = ""; irPara("lista", true); }
+
+  // ---------- barra de baixo ----------
+  function barra() {
+    var nf = lista("fav").length, nm = lista("mod").length, c = { q: 0, t: 0, p: 0 };
+    lista("st").forEach(function (sl) { c[val("st", sl)]++; });
+    var tudo = nf + nm + c.q + c.t + c.p;
+    $("barra-t").innerHTML = tudo ?
+      '<span title="Interesse">★ <b>' + nf + '</b><span class="pal"> interesse</span></span><span title="Quero traduzir">🎯 <b>' + c.q + '</b><span class="pal"> pra traduzir</span></span>' +
+      '<span title="Traduzindo">🔧 <b>' + c.t + '</b><span class="pal"> traduzindo</span></span><span title="Jogável em PT-BR">✅ <b>' + c.p + '</b><span class="pal"> em PT-BR</span></span>' +
+      '<span title="Quero fazer mod">🛠️ <b>' + nm + '</b><span class="pal"> pra mod</span></span>' :
+      "<span>Toque na ☆ de um jogo para marcar interesse, ou abra a ficha para marcar tradução e mod.</span>";
+  }
+  function depoisDeMudar() {
+    barra();
+    clearTimeout(depoisDeMudar.t);
+    depoisDeMudar.t = setTimeout(function () { montarSecoes(); }, 30);
+  }
+  // atualiza só os cards de um jogo na tela (sem perder a rolagem)
+  function atualizarCards(sl) {
+    var j = POR_SLUG[sl];
+    document.querySelectorAll('.card[data-s="' + CSS.escape(sl) + '"]').forEach(function (el) { el.outerHTML = card(j); });
+  }
+
+  // ---------- diálogos ----------
+  function abrirDlg(titulo, html, pe) {
+    $("dlg-t").textContent = titulo;
+    $("dlg-c").innerHTML = '<div class="d-corpo">' + html + "</div>" + (pe ? '<div class="d-pe">' + pe + "</div>" : "");
+    if (!$("dlg").open) $("dlg").showModal();
+    $("dlg").scrollTop = 0;
+  }
+  document.addEventListener("click", function (e) {
+    var f = e.target.closest("[data-fechar]");
+    if (f) f.closest("dialog").close();
   });
-  document.querySelectorAll(".st-btn").forEach(function (b) {
-    b.addEventListener("click", function () {
-      est.st = est.st === b.dataset.s ? "" : b.dataset.s;
-      document.querySelectorAll(".st-btn").forEach(function (c) { c.setAttribute("aria-pressed", c.dataset.s === est.st ? "true" : "false"); });
-      filtrar();
+  ["dlg", "ficha", "tinder"].forEach(function (id) {
+    $(id).addEventListener("click", function (e) { if (e.target === this) this.close(); });
+  });
+
+  // ---------- ficha ----------
+  var fichaSlug = null, fichaRoleta = false;
+  function abrirFicha(sl, deRoleta) {
+    var j = POR_SLUG[sl]; if (!j) return;
+    fichaSlug = sl; fichaRoleta = !!deRoleta;
+    HIST = [sl].concat(HIST.filter(function (x) { return x !== sl; })).slice(0, 60); gravar(KEY + "-hist", HIST);
+    montarFicha();
+    if (!$("ficha").open) $("ficha").showModal();
+    $("ficha").scrollTop = 0;
+  }
+  function montarFicha() {
+    var j = POR_SLUG[fichaSlug], sl = j[1], st = val("st", sl) || "";
+    var gens = j[7].map(function (g) { return E.generos[g]; }).join(", ");
+    var tb = []; if (j[8].indexOf("c") >= 0) tb.push("PC"); if (j[8].indexOf("x") >= 0) tb.push("Xbox"); if (j[8].indexOf("n") >= 0) tb.push("Nintendo");
+    var selos = soPS(j) ? '<span class="selo so">Só no PlayStation</span>' : semPC(j) ? '<span class="selo so">Sem versão de PC</span>' : "";
+    if (tb.length) selos += '<span class="selo">Também saiu: ' + tb.join(" · ") + "</span>";
+    if (j[10]) selos += '<span class="selo">Edição, demo ou DLC</span>';
+    var estilos = j[9].map(function (t) { return '<span class="selo">' + esc(E.tags[t]) + "</span>"; }).join("");
+    var nm = encodeURIComponent(j[0]);
+    var dt = j[2] ? new Date(j[2] + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }) : "sem data";
+    $("ficha-c").innerHTML =
+      '<div class="f-capa">' + (IMG(j) ? '<img alt="" src="' + IMG(j) + '">' : "") + '<button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div>' +
+      '<div class="f-corpo"><h2>' + esc(j[0]) + "</h2>" +
+      '<p class="f-linha">' + esc(dt) + (gens ? " · " + esc(gens) : "") + "</p>" +
+      '<div class="f-notas">' +
+      (j[3] ? '<span class="nota-box ' + (j[3] >= 75 ? "mb" : j[3] >= 50 ? "mm" : "mr") + '"><b>' + j[3] + "</b>crítica</span>" : "") +
+      (j[4] && j[5] >= 20 ? '<span class="nota-box"><b>' + (j[4] / 100).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "</b>público (de 5)</span>" : "") +
+      '<span class="nota-box"><b>' + fmt(j[5]) + "</b>pessoas têm na RAWG</span></div>" +
+      (selos ? '<div class="chips">' + selos + "</div>" : "") +
+      (estilos ? '<div class="chips">' + estilos + "</div>" : "") +
+      '<div class="f-acoes">' +
+      '<h3>Interesse</h3><div class="tres">' +
+      '<button class="tog fav" type="button" data-f="fav" aria-pressed="' + !!val("fav", sl) + '">★ Tenho interesse</button>' +
+      '<button class="tog mod" type="button" data-f="mod" aria-pressed="' + !!val("mod", sl) + '">🛠️ Quero fazer mod</button>' +
+      '<button class="tog nao" type="button" data-f="nao" aria-pressed="' + !!val("nao", sl) + '">✖ Não me interessa</button></div>' +
+      '<h3>Tradução</h3><div class="seg">' +
+      [["", "Nada"], ["q", "🎯 Quero traduzir"], ["t", "🔧 Traduzindo"], ["p", "✅ Em PT-BR"]].map(function (o) {
+        return '<button class="tog" type="button" data-st="' + o[0] + '" data-v="' + o[0] + '" aria-pressed="' + (st === o[0]) + '">' + o[1] + "</button>";
+      }).join("") + "</div>" +
+      '<label class="campo">Anotação (só sua)<textarea id="f-nota" placeholder="Ex.: texto em .bin, fonte sem acento, ideia de mod...">' + esc(val("nota", sl) || "") + "</textarea></label></div>" +
+      '<div class="f-links">' +
+      '<a class="btn" target="_blank" rel="noopener" href="https://rawg.io/games/' + encodeURIComponent(sl) + '">Ver na RAWG</a>' +
+      '<a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' + nm + '+PS4+trailer">▶ Trailer</a>' +
+      '<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=' + nm + '+PS4+tradu%C3%A7%C3%A3o+PT-BR">🔎 Já tem tradução?</a>' +
+      '<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=' + nm + '+PS4+mod+GoldHEN">🔎 Mods</a>' +
+      (fichaRoleta ? '<button class="btn forte" type="button" data-acao="roleta">🎲 Girar de novo</button>' : "") +
+      "</div></div>";
+  }
+  $("ficha").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-f],[data-st]"); if (!b || !fichaSlug) return;
+    if (b.dataset.f) {
+      var k = b.dataset.f, novo = !val(k, fichaSlug);
+      marcar(k, fichaSlug, novo ? 1 : null);
+      if (k === "nao" && novo && val("fav", fichaSlug)) marcar("fav", fichaSlug, null);
+      if (k === "fav" && novo && val("nao", fichaSlug)) marcar("nao", fichaSlug, null);
+    } else {
+      marcar("st", fichaSlug, b.dataset.st || null);
+      if (b.dataset.st && val("nao", fichaSlug)) marcar("nao", fichaSlug, null);
+    }
+    var y = $("ficha").scrollTop; montarFicha(); $("ficha").scrollTop = y;
+    atualizarCards(fichaSlug);
+  });
+  $("ficha").addEventListener("input", function (e) {
+    if (e.target.id !== "f-nota") return;
+    clearTimeout(montarFicha.t); var sl = fichaSlug, v = e.target.value;
+    montarFicha.t = setTimeout(function () { marcar("nota", sl, v.trim() ? v : null); }, 600);
+  });
+
+  // ---------- cliques nos cards ----------
+  document.addEventListener("click", function (e) {
+    var est = e.target.closest("[data-estrela]");
+    if (est) {
+      var sl = est.closest(".card").dataset.s, novo = !val("fav", sl);
+      marcar("fav", sl, novo ? 1 : null);
+      if (novo && val("nao", sl)) marcar("nao", sl, null);
+      atualizarCards(sl);
+      return;
+    }
+    var ab = e.target.closest("[data-abrir]");
+    if (ab) { abrirFicha(ab.closest(".card").dataset.s); return; }
+    var lj = e.target.closest("[data-j]");
+    if (lj) { abrirFicha(lj.dataset.j); return; }
+    var v = e.target.closest("[data-ver]");
+    if (v) { verComo(SECOES[+v.dataset.ver].ver); return; }
+    var ac = e.target.closest("[data-acao]");
+    if (ac) { ACOES[ac.dataset.acao](); return; }
+    var t = e.target.closest("[data-tira]");
+    if (t) {
+      var k = t.dataset.tira;
+      if (k === "busca") { busca = ""; $("busca").value = ""; } else F[k] = PADRAO[k];
+      montarLista();
+    }
+  });
+
+  // ---------- filtros (folha) ----------
+  function abrirFiltros() {
+    var conta = E.generos.map(function () { return 0; });
+    J.forEach(function (j) { if (passaBase(j, F)) j[7].forEach(function (g) { conta[g]++; }); });
+    var gens = '<button class="chip" type="button" data-fg="-1" aria-pressed="' + (F.gen < 0) + '">Todos</button>' +
+      E.generos.map(function (_, i) { return i; }).sort(function (a, b) { return conta[b] - conta[a]; }).map(function (i) {
+        return '<button class="chip" type="button" data-fg="' + i + '" aria-pressed="' + (F.gen === i) + '">' + esc(E.generos[i]) + '<span class="c">' + fmt(conta[i]) + "</span></button>";
+      }).join("");
+    var tags = '<option value="-1">Qualquer um</option><option value="-2"' + (F.tag === -2 ? " selected" : "") + ">JRPG, anime ou visual novel (juntos)</option>" + E.tags.map(function (t, i) { return [t, i]; }).sort(function (a, b) { return a[0].localeCompare(b[0], "pt"); })
+      .map(function (x) { return '<option value="' + x[1] + '"' + (F.tag === x[1] ? " selected" : "") + ">" + esc(x[0]) + "</option>"; }).join("");
+    var op = function (v, t, atual) { return '<option value="' + v + '"' + (String(atual) === String(v) ? " selected" : "") + ">" + t + "</option>"; };
+    abrirDlg("Filtros",
+      '<label class="campo">Mostrar<select id="ff-marca">' + op("", "Todos os jogos", F.marca) + op("alguma", "Qualquer marcação minha", F.marca) + op("fav", "★ Meus interesses", F.marca) +
+      op("q", "🎯 Quero traduzir", F.marca) + op("t", "🔧 Traduzindo", F.marca) + op("p", "✅ Jogável em PT-BR", F.marca) + op("mod", "🛠️ Quero fazer mod", F.marca) + op("nao", "✖ Os que dispensei", F.marca) + "</select></label>" +
+      '<div class="campo">Gênero<div class="chips" id="ff-gen">' + gens + "</div></div>" +
+      '<div class="duas"><label class="campo">Estilo<select id="ff-tag">' + tags + "</select></label>" +
+      '<label class="campo">Onde mais saiu<select id="ff-onde">' + op("", "Tanto faz", F.onde) + op("sopc", "Não saiu no PC", F.onde) + op("sonin", "Não saiu na Nintendo", F.onde) + op("so", "Só no PlayStation", F.onde) + "</select></label>" +
+      '<label class="campo">Nota da crítica<select id="ff-meta">' + op(0, "Qualquer nota", F.meta) + op(60, "60 ou mais", F.meta) + op(75, "75 ou mais", F.meta) + op(85, "85 ou mais", F.meta) + "</select></label>" +
+      '<label class="campo">Ordenar<select id="ff-ordem">' + op("pop", "Mais populares", F.ordem) + op("pv", "Para você (pelo que marquei)", F.ordem) + op("meta", "Nota da crítica", F.ordem) +
+      op("nota", "Nota do público", F.ordem) + op("novo", "Mais novos", F.ordem) + op("velho", "Mais antigos", F.ordem) + op("az", "A–Z", F.ordem) + "</select></label></div>" +
+      '<label class="check"><input type="checkbox" id="ff-extra"' + (F.extra ? " checked" : "") + "> Esconder demos, DLCs e edições repetidas</label>" +
+      '<label class="check"><input type="checkbox" id="ff-nao"' + (F.nao ? " checked" : "") + "> Esconder os que dispensei</label>" +
+      '<label class="check"><input type="checkbox" id="ff-obscuro"' + (F.obscuro ? " checked" : "") + "> Esconder os quase desconhecidos</label>",
+      '<button class="btn" type="button" id="ff-limpar">Limpar</button><button class="btn forte" type="button" id="ff-ver">Ver jogos</button>');
+    var ler = function () {
+      F.marca = $("ff-marca").value; F.tag = +$("ff-tag").value; F.onde = $("ff-onde").value; F.meta = +$("ff-meta").value; F.ordem = $("ff-ordem").value;
+      F.extra = $("ff-extra").checked; F.nao = $("ff-nao").checked; F.obscuro = $("ff-obscuro").checked;
+      var n = filtrados(F, tira(busca.trim())).length;
+      $("ff-ver").textContent = "Ver " + fmt(n) + (n === 1 ? " jogo" : " jogos");
+    };
+    $("dlg-c").onchange = ler;
+    if (!filtrosAntes) filtrosAntes = JSON.stringify(F);
+    $("ff-gen").onclick = function (e) {
+      var b = e.target.closest("[data-fg]"); if (!b) return;
+      F.gen = +b.dataset.fg;
+      this.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", c === b); });
+      ler();
+    };
+    $("ff-limpar").onclick = function () { F = Object.assign({}, PADRAO); abrirFiltros(); };
+    $("ff-ver").onclick = function () { ler(); filtrosAntes = null; $("dlg").close(); irPara("lista", true); };
+    ler();
+  }
+  // fechar a folha no ✕ (sem "Ver jogos") desfaz o que foi mexido nela
+  var filtrosAntes = null;
+  $("btn-filtros").addEventListener("click", function () { filtrosAntes = null; abrirFiltros(); });
+  $("dlg").addEventListener("close", function () {
+    $("dlg-c").onchange = null;
+    if (filtrosAntes) { F = JSON.parse(filtrosAntes); filtrosAntes = null; }
+  });
+
+  // ---------- linhas de jogo em listas ----------
+  function linhaJ(j, extra) {
+    return '<button class="linha-j" type="button" data-j="' + esc(j[1]) + '">' + (IMG(j) ? '<img loading="lazy" alt="" src="' + IMG(j) + '">' : '<span class="mini"></span>') +
+      '<span style="min-width:0"><span class="t" style="display:block">' + esc(j[0]) + '</span><span class="i">' + (ANO(j) || "sem data") +
+      (j[7].length ? " · " + esc(E.generos[j[7][0]]) : "") + (semPC(j) ? " · sem PC" : "") + "</span></span>" + (extra || "") + "</button>";
+  }
+
+  // ---------- ações das pílulas ----------
+  var ACOES = {};
+  ACOES.pravoce = function () {
+    var g = gosto();
+    if (g.tot < 3) {
+      abrirDlg("✨ Para você", '<p>Marque pelo menos <b>3 jogos</b> (★ interesse, tradução ou mod) e eu monto aqui os parecidos com o seu gosto.</p>' +
+        '<p>O jeito mais rápido é o <b>🃏 Avaliar jogos</b>: um jogo por vez, é só dizer sim ou não.</p>',
+        '<button class="btn forte" type="button" data-acao="avaliar">🃏 Avaliar jogos</button>');
+      return;
+    }
+    verComo({ ordem: "pv", obscuro: true });
+  };
+  ACOES.roleta = function () {
+    var base = filtrados(F, tira(busca.trim())).filter(function (j) { return !val("nao", j[1]); });
+    if (!base.length) base = J.filter(function (j) { return passaBase(j, PADRAO); });
+    var pool = base.filter(function (j) { return j[5] >= 20; }); if (!pool.length) pool = base;
+    $("dlg").close();
+    abrirFicha(pool[Math.floor(Math.random() * pool.length)][1], true);
+  };
+  ACOES.historico = function () {
+    var hs = HIST.filter(function (sl) { return POR_SLUG[sl]; });
+    abrirDlg("🕘 Histórico", hs.length ? '<p>Os jogos que você abriu, do mais recente.</p><div class="grupo"><div class="itens">' + hs.map(function (sl) { return linhaJ(POR_SLUG[sl]); }).join("") + "</div></div>" : "<p>Você ainda não abriu nenhum jogo neste aparelho.</p>",
+      hs.length ? '<button class="btn" type="button" id="h-limpar">Limpar histórico</button>' : "");
+    if (hs.length) $("h-limpar").onclick = function () { HIST = []; gravar(KEY + "-hist", HIST); ACOES.historico(); };
+  };
+  ACOES.projeto = function () {
+    var grupos = [["t", NOME_ST.t], ["q", NOME_ST.q], ["mod", "🛠️ Quero fazer mod"], ["p", NOME_ST.p], ["fav", "★ Interesses"]];
+    var total = 0;
+    var html = grupos.map(function (g) {
+      var js = (g[0] === "mod" || g[0] === "fav" ? lista(g[0]) : lista("st").filter(function (sl) { return val("st", sl) === g[0]; })).map(function (sl) { return POR_SLUG[sl]; });
+      total += js.length;
+      if (!js.length) return "";
+      js.sort(function (a, b) { return a[0].localeCompare(b[0], "pt"); });
+      return '<div class="grupo"><h3>' + g[1] + ' <span class="c">' + js.length + '</span></h3><div class="itens">' + js.map(function (j) {
+        var n = val("nota", j[1]); return linhaJ(j, n ? '<span class="i" title="' + esc(n) + '">📝</span>' : "");
+      }).join("") + "</div></div>";
+    }).join("");
+    abrirDlg("🎯 Meu projeto", total ? '<p>Tudo o que você marcou. Toque num jogo para abrir a ficha.</p>' + html :
+      '<p>Nada marcado ainda. Abra um jogo e escolha <b>🎯 Quero traduzir</b>, <b>🛠️ Quero fazer mod</b> ou toque na ☆.</p>',
+      total ? '<span class="i" id="pj-msg" style="margin-right:auto;align-self:center;color:var(--muted);font-size:13px"></span><button class="btn" type="button" id="pj-copiar">Copiar para o status.txt</button>' : "");
+    if (total) $("pj-copiar").onclick = function () {
+      var linhas = ["# Estante do PS4: marcações copiadas em " + new Date().toLocaleString("pt-BR")];
+      lista("st").forEach(function (sl) { linhas.push({ q: "quero", t: "traduzindo", p: "pronto" }[val("st", sl)] + " | " + POR_SLUG[sl][0]); });
+      lista("mod").forEach(function (sl) { linhas.push("mod | " + POR_SLUG[sl][0]); });
+      var txt = linhas.join("\n") + "\n";
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { $("pj-msg").textContent = "Copiado! Cole no status.txt."; },
+        function () { $("pj-msg").textContent = "Não deu para copiar neste navegador."; });
+    };
+  };
+  ACOES.stats = function () {
+    var vivos = J.filter(function (j) { return passaBase(j, PADRAO); });
+    var cg = E.generos.map(function () { return 0; }); vivos.forEach(function (j) { j[7].forEach(function (g) { cg[g]++; }); });
+    var anos = {}; vivos.forEach(function (j) { var a = ANO(j); if (a >= "2013" && a <= "2026") anos[a] = (anos[a] || 0) + 1; });
+    var barras = function (pares) {
+      var mx = Math.max.apply(null, pares.map(function (p) { return p[1]; }).concat([1]));
+      return '<div class="barras">' + pares.map(function (p) {
+        return '<div class="barra-l"><span>' + esc(p[0]) + '</span><span class="trilho"><span class="enche" style="width:' + (100 * p[1] / mx).toFixed(1) + '%"></span></span><span class="v">' + fmt(p[1]) + "</span></div>";
+      }).join("") + "</div>";
+    };
+    var c = { q: 0, t: 0, p: 0 }; lista("st").forEach(function (sl) { c[val("st", sl)]++; });
+    var mg = E.generos.map(function () { return 0; }), nm = 0;
+    J.forEach(function (j) { if (temMarca(j[1])) { nm++; j[7].forEach(function (g) { mg[g]++; }); } });
+    var ordG = E.generos.map(function (g, i) { return [g, cg[i]]; }).sort(function (a, b) { return b[1] - a[1]; });
+    abrirDlg("📊 Estatísticas",
+      '<div class="numeros">' +
+      '<div class="num"><b>' + fmt(vivos.length) + "</b><span>jogos (sem demos/DLCs)</span></div>" +
+      '<div class="num"><b>' + fmt(vivos.filter(semPC).length) + "</b><span>sem versão de PC</span></div>" +
+      '<div class="num"><b>' + fmt(vivos.filter(soPS).length) + "</b><span>só no PlayStation</span></div>" +
+      '<div class="num"><b>' + lista("fav").length + "</b><span>★ com interesse</span></div>" +
+      '<div class="num"><b>' + (c.q + c.t) + "</b><span>🎯🔧 na fila de tradução</span></div>" +
+      '<div class="num"><b>' + lista("mod").length + "</b><span>🛠️ pra fazer mod</span></div></div>" +
+      (nm ? "<h3>Gêneros do que você marcou</h3>" + barras(E.generos.map(function (g, i) { return [g, mg[i]]; }).filter(function (p) { return p[1]; }).sort(function (a, b) { return b[1] - a[1]; })) : "") +
+      "<h3>Jogos por gênero</h3>" + barras(ordG) +
+      "<h3>Lançamentos por ano</h3>" + barras(Object.keys(anos).sort().map(function (a) { return [a, anos[a]]; })));
+  };
+  ACOES.ajustes = function () {
+    var nNao = lista("nao").length;
+    abrirDlg("⚙️ Ajustes",
+      '<div class="campo">Tema<div class="chips"><button class="chip" type="button" data-tema="escuro" aria-pressed="' + (A.tema !== "claro") + '">Azul e preto</button><button class="chip" type="button" data-tema="claro" aria-pressed="' + (A.tema === "claro") + '">Claro</button></div></div>' +
+      '<div class="campo">Dispensados<p style="margin:0;font-weight:400;color:var(--ink)">' + nNao + ' jogo(s) marcados com ✖ (também pelo Avaliar).</p>' +
+      (nNao ? '<div><button class="btn" type="button" id="aj-nao">Trazer todos de volta</button></div>' : "") + "</div>" +
+      '<div class="campo">Cópia de segurança<p style="margin:0;font-weight:400;color:var(--ink)">Baixa um arquivo com todas as suas marcações e anotações, ou carrega um de volta.</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="aj-baixar">⬇ Baixar arquivo</button><label class="btn" style="cursor:pointer">⬆ Carregar arquivo<input type="file" id="aj-carregar" accept=".json" hidden></label></div><span id="aj-msg"></span></div>');
+    $("dlg-c").querySelectorAll("[data-tema]").forEach(function (b) {
+      b.onclick = function () {
+        A.tema = b.dataset.tema; gravar(KEY + "-ajustes", A);
+        if (A.tema === "claro") document.documentElement.dataset.theme = "light"; else delete document.documentElement.dataset.theme;
+        ACOES.ajustes();
+      };
     });
+    if (nNao) $("aj-nao").onclick = function () { lista("nao").forEach(function (sl) { M.nao[sl] = { v: null, t: Date.now() }; }); gravar(KEY, M); depoisDeMudar(); if (window.SYNC) window.SYNC.agendar(); ACOES.ajustes(); };
+    $("aj-baixar").onclick = function () {
+      var blob = new Blob([JSON.stringify({ app: "estante-ps4", versao: 1, M: M }, null, 1)], { type: "application/json" });
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "estante-ps4-marcacoes.json"; a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    };
+    $("aj-carregar").onchange = function () {
+      var arq = this.files[0]; if (!arq) return;
+      arq.text().then(function (t) {
+        var d = JSON.parse(t); if (!d || d.app !== "estante-ps4" || !d.M) throw new Error();
+        juntar(d.M); gravar(KEY, M); depoisDeMudar(); if (window.SYNC) window.SYNC.agendar();
+        $("aj-msg").className = "msg-ok"; $("aj-msg").textContent = "Marcações carregadas.";
+      }).catch(function () { $("aj-msg").className = "msg-erro"; $("aj-msg").textContent = "Esse arquivo não é uma cópia da Estante do PS4."; });
+    };
+  };
+  // junta outro conjunto de marcações: item a item, fica o mais recente
+  function juntar(outro) {
+    var mudou = false;
+    MAPAS.forEach(function (k) {
+      var o = (outro && outro[k]) || {};
+      Object.keys(o).forEach(function (sl) {
+        var e = o[sl]; if (!e || typeof e.t !== "number") return;
+        if (!M[k][sl] || e.t > M[k][sl].t) { M[k][sl] = { v: e.v == null ? null : e.v, t: e.t }; mudou = true; }
+      });
+    });
+    return mudou;
+  }
+
+  // ---------- novidades ----------
+  var NOVIDADES = [
+    ["🎨", "Visual novo, azul e preto", "O mesmo jeito da Estante do Switch: catálogo em seções, lista completa e filtros numa folha."],
+    ["🎯", "Marcar direto na página", "Na ☆ de cada jogo, ou na ficha: quero traduzir, traduzindo, em PT-BR e, separado, 🛠️ quero fazer mod."],
+    ["🃏", "Avaliar jogos", "Um jogo por vez: arraste para a direita (quero) ou para a esquerda (não quero)."],
+    ["✨", "Para você", "Depois de 3 marcações, aparecem os parecidos com o seu gosto."],
+    ["🎲", "Roleta, Histórico e Estatísticas", "Sorteia um jogo, guarda os que você abriu e mostra os números."],
+    ["☁️", "Sincronizar", "As marcações passam entre o celular e o PC, como na Estante do Switch."],
+    ["🧹", "Sem repetidos", "Demos, betas, DLCs e edições repetidas ficam escondidos (dá para mostrar nos Filtros)."]
+  ];
+  ACOES.novidades = function () {
+    abrirDlg("📰 Novidades", '<span class="etiqueta">Versão ' + esc(VERSAO) + " · " + esc(E.data) + "</span>" +
+      NOVIDADES.map(function (n) { return '<div class="nov"><span class="ic" aria-hidden="true">' + n[0] + "</span><div><b>" + esc(n[1]) + "</b><span>" + esc(n[2]) + "</span></div></div>"; }).join(""),
+      '<button class="btn forte" type="button" data-fechar>Entendi, vamos lá</button>');
+    gravar(KEY + "-visto", VERSAO);
+  };
+
+  // ---------- avaliar jogos (Tinder) ----------
+  var T = { fila: [], i: 0, feitos: [], n: 0 };
+  function filaTinder() {
+    var g = gosto(), agora = Date.now();
+    var base = filtrados(Object.assign({}, F, { marca: "", nao: true }), tira(busca.trim())).filter(function (j) {
+      return !temMarca(j[1]) && !(DEPOIS[j[1]] && agora - DEPOIS[j[1]] < 7 * 864e5) && j[5] >= 5;
+    });
+    if (g.tot >= 3) { base.forEach(function (j) { j.pv = g(j); }); base.sort(function (a, b) { return b.pv - a.pv; }); }
+    else base.sort(function (a, b) { return b[5] - a[5]; });
+    return base.slice(0, 400);
+  }
+  ACOES.avaliar = function () {
+    if ($("dlg").open) $("dlg").close();
+    T = { fila: filaTinder(), i: 0, feitos: [], n: 0 };
+    desenharTinder();
+    if (!$("tinder").open) $("tinder").showModal();
+  };
+  function desenharTinder() {
+    var j = T.fila[T.i];
+    if (!j) {
+      $("tinder-c").innerHTML = '<div class="d-corpo"><p>Acabaram os jogos desta fila' + (nFiltros() ? " (com os seus filtros)" : "") + ". Você avaliou <b>" + T.n + "</b>.</p></div>" +
+        '<div class="d-pe"><button class="btn forte" type="button" data-fechar>Fechar</button></div>';
+      return;
+    }
+    var gens = j[7].slice(0, 3).map(function (g) { return E.generos[g]; }).join(", ");
+    var est = j[9].slice(0, 4).map(function (t) { return E.tags[t]; }).join(" · ");
+    $("tinder-c").innerHTML =
+      '<div class="t-palco"><div class="t-cartao" id="t-cartao">' +
+      '<span class="t-carimbo sim" id="t-sim">QUERO</span><span class="t-carimbo nao" id="t-nao">NÃO</span>' +
+      (IMG(j) ? '<img alt="" src="' + IMG(j) + '">' : '<div class="sem-t"></div>') +
+      '<div class="t-info"><h3>' + esc(j[0]) + "</h3><p>" + (ANO(j) || "sem data") + (gens ? " · " + esc(gens) : "") + (j[3] ? " · crítica " + j[3] : "") + "</p>" +
+      '<p>' + (soPS(j) ? "🔒 Só no PlayStation" : semPC(j) ? "🔒 Sem versão de PC" : "Também saiu no PC") + (est ? " · " + esc(est) : "") + "</p></div></div></div>" +
+      '<div class="t-botoes">' +
+      '<button class="t-b" type="button" data-t="nao" title="Não quero (←)"><span>✖</span>Não</button>' +
+      '<button class="t-b" type="button" data-t="depois" title="Depois (↓)"><span>⏭</span>Depois</button>' +
+      '<button class="t-b" type="button" data-t="fav" title="Quero (→)"><span>⭐</span>Quero</button>' +
+      '<button class="t-b" type="button" data-t="q" title="Quero traduzir (T)"><span>🎯</span>Traduzir</button>' +
+      '<button class="t-b" type="button" data-t="mod" title="Quero fazer mod (M)"><span>🛠️</span>Mod</button></div>' +
+      '<div class="t-rodape"><span>' + T.n + " avaliado(s) · faltam " + fmt(T.fila.length - T.i) + '</span><span><button class="btn" type="button" data-t="desfaz"' + (T.feitos.length ? "" : " disabled") + '>↶ Desfazer</button> <button class="btn" type="button" data-t="ficha">Ficha</button></span></div>';
+    arrastar($("t-cartao"));
+  }
+  function decidir(acao) {
+    var j = T.fila[T.i]; if (!j && acao !== "desfaz") return;
+    if (acao === "desfaz") {
+      var u = T.feitos.pop(); if (!u) return;
+      if (u.k === "depois") { delete DEPOIS[u.sl]; gravar(KEY + "-depois", DEPOIS); }
+      else {
+        // volta ao valor de antes, com data nova (para a nuvem também desfazer)
+        M[u.k][u.sl] = { v: u.antes && u.antes.v != null ? u.antes.v : null, t: Date.now() };
+        gravar(KEY, M); depoisDeMudar(); if (window.SYNC) window.SYNC.agendar();
+      }
+      T.i--; T.n--; desenharTinder(); return;
+    }
+    if (acao === "ficha") { abrirFicha(j[1]); return; }
+    var sl = j[1];
+    if (acao === "depois") { T.feitos.push({ k: "depois", sl: sl }); DEPOIS[sl] = Date.now(); gravar(KEY + "-depois", DEPOIS); }
+    else if (acao === "q") { T.feitos.push({ k: "st", sl: sl, antes: M.st[sl] }); marcar("st", sl, "q"); }
+    else { T.feitos.push({ k: acao, sl: sl, antes: M[acao][sl] }); marcar(acao, sl, 1); }
+    T.i++; T.n++;
+    desenharTinder();
+  }
+  $("tinder").addEventListener("click", function (e) { var b = e.target.closest("[data-t]"); if (b && !b.disabled) decidir(b.dataset.t); });
+  $("tinder").addEventListener("keydown", function (e) {
+    var k = { ArrowLeft: "nao", ArrowRight: "fav", ArrowDown: "depois", Backspace: "desfaz", t: "q", T: "q", m: "mod", M: "mod" }[e.key];
+    if (k && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); decidir(k); }
   });
-  $("ordem").addEventListener("change", function () { est.ordem = this.value; filtrar(); });
-  $("onde").addEventListener("change", function () { est.onde = this.value; filtrar(); });
-  $("estilo").addEventListener("change", function () { est.estilo = this.value; filtrar(); });
-  $("obscuros").addEventListener("change", function () { est.obscuros = this.checked; filtrar(); });
-  $("limpar").addEventListener("click", function () {
-    est = { q: "", gen: -1, ordem: "pop", onde: "", estilo: "", obscuros: false, st: "" };
-    $("q").value = ""; $("ordem").value = "pop"; $("onde").value = ""; $("estilo").value = ""; $("obscuros").checked = false;
-    $("generos").querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", c.dataset.g === "-1" ? "true" : "false"); });
-    document.querySelectorAll(".st-btn").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
-    filtrar();
+  $("tinder").addEventListener("close", function () { montarSecoes(); if (modo === "lista") montarLista(); });
+  function arrastar(el) {
+    var x0, y0, dx = 0, dy = 0, ativo = false;
+    el.addEventListener("pointerdown", function (e) { ativo = true; x0 = e.clientX; y0 = e.clientY; dx = dy = 0; el.setPointerCapture(e.pointerId); el.classList.add("arrasta"); el.classList.remove("volta"); });
+    el.addEventListener("pointermove", function (e) {
+      if (!ativo) return; dx = e.clientX - x0; dy = e.clientY - y0;
+      el.style.transform = "translate(" + dx + "px," + Math.min(dy, 40) + "px) rotate(" + dx / 18 + "deg)";
+      $("t-sim").style.opacity = Math.max(0, Math.min(1, dx / 100)); $("t-nao").style.opacity = Math.max(0, Math.min(1, -dx / 100));
+    });
+    var solta = function () {
+      if (!ativo) return; ativo = false; el.classList.remove("arrasta");
+      if (dx > 110) decidir("fav"); else if (dx < -110) decidir("nao"); else if (dy < -110) decidir("depois");
+      else { el.classList.add("volta"); el.style.transform = ""; $("t-sim").style.opacity = 0; $("t-nao").style.opacity = 0; }
+    };
+    el.addEventListener("pointerup", solta); el.addEventListener("pointercancel", solta);
+  }
+
+  // ---------- sincronizar (gist secreto do próprio GitHub, como na Estante do Switch) ----------
+  window.SYNC = (function () {
+    var ARQ = "estante-ps4-sync.json", K_TOK = KEY + "-sync-token", K_GIST = KEY + "-sync-gist", K_QUANDO = KEY + "-sync-quando";
+    var API = "https://api.github.com";
+    var tok = ler(K_TOK, ""), gist = ler(K_GIST, ""), timer = null, rodando = false, ultimoErro = "";
+    function cab() { return { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "Content-Type": "application/json" }; }
+    function pedir(met, url, corpo) {
+      return fetch(API + url, { method: met, headers: cab(), body: corpo ? JSON.stringify(corpo) : undefined, cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error(r.status === 401 ? "A chave do GitHub não vale mais (crie outra)." : "GitHub respondeu " + r.status + ".");
+        return r.json();
+      });
+    }
+    function conteudo() { var o = {}; MAPAS.forEach(function (k) { o[k] = M[k]; }); return JSON.stringify({ app: "estante-ps4", versao: 1, M: o }); }
+    function lerGist(g) {
+      var f = g.files && g.files[ARQ]; if (!f) return Promise.resolve(null);
+      if (!f.truncated) return Promise.resolve(f.content);
+      return fetch(f.raw_url, { cache: "no-store" }).then(function (r) { return r.text(); });
+    }
+    function achar() {
+      return pedir("GET", "/gists?per_page=100").then(function (gs) {
+        var g = gs.filter(function (x) { return x.files && x.files[ARQ]; })[0];
+        if (g) return g.id;
+        return pedir("POST", "/gists", { description: "Estante do PS4: marcações (sincronização)", public: false, files: (function () { var f = {}; f[ARQ] = { content: conteudo() }; return f; })() }).then(function (n) { return n.id; });
+      });
+    }
+    function agora() {
+      if (!tok || rodando) return Promise.resolve();
+      rodando = true;
+      var p = gist ? Promise.resolve(gist) : achar().then(function (id) { gist = id; gravar(K_GIST, id); return id; });
+      return p.then(function (id) { return pedir("GET", "/gists/" + id); })
+        .then(lerGist)
+        .then(function (txt) {
+          var mudou = false;
+          if (txt) { try { var d = JSON.parse(txt); if (d && d.M) mudou = juntar(d.M); } catch (e) {} }
+          if (mudou) { gravar(KEY, M); barra(); montarSecoes(); if (modo === "lista") montarLista(); }
+          var f = {}; f[ARQ] = { content: conteudo() };
+          return pedir("PATCH", "/gists/" + gist, { files: f });
+        })
+        .then(function () { ultimoErro = ""; gravar(K_QUANDO, Date.now()); })
+        .catch(function (e) { ultimoErro = e.message || "Sem internet?"; })
+        .then(function () { rodando = false; if ($("dlg").open && $("dlg-t").textContent.indexOf("Sincronizar") >= 0) ACOES.sync(); });
+    }
+    function agendar() { if (!tok) return; clearTimeout(timer); timer = setTimeout(agora, 4000); }
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") agora(); });
+    window.addEventListener("online", agora);
+    setTimeout(agora, 800);
+    return {
+      agendar: agendar, agora: agora,
+      ligado: function () { return !!tok; },
+      erro: function () { return ultimoErro; },
+      quando: function () { return ler(K_QUANDO, 0); },
+      conectar: function (t) {
+        tok = t.trim(); gist = "";
+        return pedir("GET", "/user").then(function (u) { gravar(K_TOK, tok); return agora().then(function () { return u.login; }); })
+          .catch(function (e) { tok = ler(K_TOK, ""); throw e; });
+      },
+      desligar: function () { tok = ""; gist = ""; localStorage.removeItem(K_TOK); localStorage.removeItem(K_GIST); }
+    };
+  })();
+  ACOES.sync = function () {
+    var S = window.SYNC;
+    if (!S.ligado()) {
+      abrirDlg("☁️ Sincronizar",
+        "<p>Passa as suas marcações (★, tradução, mod, dispensados e anotações) entre o celular e o PC. Fica guardado num <b>gist secreto</b> do seu GitHub, igual na Estante do Switch.</p>" +
+        '<p>1. Crie uma chave só para isso (precisa só da permissão <b>gist</b>): <a href="https://github.com/settings/tokens/new?scopes=gist&description=Estante%20do%20PS4" target="_blank" rel="noopener">criar chave no GitHub</a>.<br>2. Cole aqui embaixo e toque em Conectar. Faça o mesmo no outro aparelho.</p>' +
+        '<label class="campo">Chave do GitHub<input type="password" id="sy-tok" autocomplete="off" placeholder="ghp_..."></label>' +
+        '<p class="aviso">A chave fica só neste aparelho. Ela não vai para a página nem para o GitHub Pages.</p><span id="sy-msg"></span>',
+        '<button class="btn forte" type="button" id="sy-ok">Conectar</button>');
+      $("sy-ok").onclick = function () {
+        var t = $("sy-tok").value; if (!t.trim()) return;
+        $("sy-msg").className = ""; $("sy-msg").textContent = "Conectando…";
+        S.conectar(t).then(function (login) { ACOES.sync(); }, function (e) { $("sy-msg").className = "msg-erro"; $("sy-msg").textContent = e.message || "Não deu para conectar."; });
+      };
+      return;
+    }
+    var q = S.quando();
+    abrirDlg("☁️ Sincronizar",
+      '<p class="msg-ok">Ligado. As marcações sobem sozinhas alguns segundos depois de cada mudança e descem quando você abre a página.</p>' +
+      "<p>Última sincronização: <b>" + (q ? new Date(q).toLocaleString("pt-BR") : "ainda não") + "</b></p>" +
+      (S.erro() ? '<p class="msg-erro">Último erro: ' + esc(S.erro()) + "</p>" : ""),
+      '<button class="btn" type="button" id="sy-off">Desligar neste aparelho</button><button class="btn forte" type="button" id="sy-ja">Sincronizar agora</button>');
+    $("sy-ja").onclick = function () { this.textContent = "Sincronizando…"; S.agora(); };
+    $("sy-off").onclick = function () { S.desligar(); ACOES.sync(); };
+  };
+
+  // ---------- busca e abas ----------
+  var tb;
+  $("busca").addEventListener("input", function () {
+    clearTimeout(tb);
+    tb = setTimeout(function () { busca = $("busca").value; if (busca.trim() && modo !== "lista") irPara("lista"); else if (modo === "lista") montarLista(); }, 160);
+  });
+  $("aba-cat").addEventListener("click", function () { irPara("cat"); });
+  $("aba-lista").addEventListener("click", function () { irPara("lista"); });
+  $("ver-todos").addEventListener("click", function () { verComo({}); });
+  document.querySelector(".abas").addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { var p = modo === "cat" ? "lista" : "cat"; irPara(p); $(p === "cat" ? "aba-cat" : "aba-lista").focus(); }
   });
 
-  // tema: segue o aparelho; o botão alterna claro/escuro e lembra
-  $("tema").addEventListener("click", function () {
-    var r = document.documentElement, escuroAgora = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    r.dataset.theme = escuroAgora ? "light" : "dark";
-    try { localStorage.setItem("estante-ps4-tema", escuroAgora ? "claro" : "escuro"); } catch (e) {}
-  });
-
-  filtrar();
+  // ---------- início ----------
+  var vivos = J.filter(function (j) { return passaBase(j, PADRAO); }).length;
+  var nPC = J.filter(function (j) { return passaBase(j, PADRAO) && semPC(j); }).length;
+  $("sub").innerHTML = "Catálogo completo: <b>" + fmt(vivos) + "</b> jogos de PS4 em " + E.generos.length + " gêneros · <b>" + fmt(nPC) + "</b> nunca saíram no PC · atualizado em " + esc(E.data);
+  $("ver").textContent = VERSAO;
+  barra();
+  montarSecoes();
+  if (ler(KEY + "-visto", "") !== VERSAO) ACOES.novidades();
 })();
 </script>
 </body>
