@@ -328,7 +328,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 <dialog id="ficha" aria-label="Ficha do jogo"><div id="ficha-c"></div></dialog>
 <dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
 
-<script src="dados.js?v=8dd46a14"></script>
+<script src="dados.js?v=23da4aae"></script>
 <script>
 (function () {
   "use strict";
@@ -390,17 +390,19 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   var ICONE_ST = { q: "🎯", t: "🔧", p: "✅" };
 
   // ---------- filtros da lista ----------
-  var PADRAO = { gen: -1, tag: -1, onde: "", marca: "", ordem: "pop", meta: 0, extra: true, obscuro: false, nao: true, cor: "", rom: "", pt: "" };
+  var PADRAO = { gen: -1, tag: -1, onde: "", marca: "", ordem: "pop", meta: 0, extra: true, obscuro: false, nao: true, cor: "", rom: "", pt: "", online: false };
   var F = Object.assign({}, PADRAO, ler(KEY + "-filtros", {}));
   var busca = "";
-  function passaBase(j, f) {
+  // jogo 100% online não entra (como na Estante do Switch). Só aparece se você buscar pelo nome ou ligar nos Filtros.
+  function passaBase(j, f, q) {
+    if (!f.online && j[14][9] && !q) return false;
     if (f.extra && j[10]) return false;
     if (f.obscuro && j[5] < 10) return false;
     if (f.nao && f.marca !== "nao" && val("nao", j[1])) return false;
     return true;
   }
   function passa(j, f, q) {
-    if (!passaBase(j, f)) return false;
+    if (!passaBase(j, f, q)) return false;
     if (q && j.b.indexOf(q) < 0) return false;
     if (f.gen >= 0 && j[7].indexOf(f.gen) < 0) return false;
     if (f.tag === -2) { if (!TAGJP.some(function (t) { return j[9].indexOf(t) >= 0; })) return false; }
@@ -443,7 +445,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   function nFiltros() {
     var n = 0;
     if (F.gen >= 0) n++; if (F.tag !== -1) n++; if (F.onde) n++; if (F.marca) n++; if (F.meta) n++; if (F.obscuro) n++;
-    if (!F.extra) n++; if (!F.nao) n++; if (F.cor) n++; if (F.rom) n++; if (F.pt) n++;
+    if (!F.extra) n++; if (!F.nao) n++; if (F.cor) n++; if (F.rom) n++; if (F.pt) n++; if (F.online) n++;
     return n;
   }
 
@@ -488,18 +490,85 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- marcações da Estante do Switch (mesmo endereço luisgabriel102.github.io = mesmo navegador) ----------
   var SWK = "estante-switch-v1";
+  // as marcações do Switch vêm de dois lugares: deste navegador (se você usa a Estante do Switch nele) e da nuvem
+  // (o gist da sincronização da Estante do Switch, lido com a sua chave do GitHub) — assim valem em qualquer aparelho
+  function swNuvem() { var n = ler(KEY + "-swnuvem", null); return n && typeof n === "object" ? n : null; }
   function marcasSwitch() {
     if (A.semSwitch) return [];
-    var s = ler(SWK, null), r = [];
-    if (!s || typeof s !== "object") return r;
-    (s.fav || []).forEach(function (id) { r.push([id, "deu estrela no Switch"]); });
-    Object.keys(s.mt || {}).forEach(function (id) { if (s.mt[id]) r.push([id, s.mt[id] === "pc" ? "está traduzindo no Switch" : "traduziu no Switch"]); });
-    Object.keys(s.pl || {}).forEach(function (id) {
-      var o = s.pl[id] || {};
-      if (o.q === 1) r.push([id, "quer traduzir no Switch"]); else if (o.w === 1) r.push([id, "quer jogar no Switch"]); else if (o.j === 1) r.push([id, "já jogou no Switch"]);
+    var r = [], visto = {};
+    function push(id, por) { if (!visto[id + "|" + por]) { visto[id + "|" + por] = 1; r.push([id, por]); } }
+    [ler(SWK, null), swNuvem()].forEach(function (s) {
+      if (!s || typeof s !== "object") return;
+      (s.fav || []).forEach(function (id) { push(id, "deu estrela no Switch"); });
+      Object.keys(s.mt || {}).forEach(function (id) { if (s.mt[id]) push(id, s.mt[id] === "pc" ? "está traduzindo no Switch" : "traduziu no Switch"); });
+      Object.keys(s.pl || {}).forEach(function (id) {
+        var o = s.pl[id] || {};
+        if (o.q === 1) push(id, "quer traduzir no Switch"); else if (o.w === 1) push(id, "quer jogar no Switch"); else if (o.j === 1) push(id, "já jogou no Switch");
+      });
+      (s.sel || []).forEach(function (id) { push(id, "marcou no Switch"); });
     });
-    (s.sel || []).forEach(function (id) { r.push([id, "marcou no Switch"]); });
     return r;
+  }
+  // os "não quero" da Estante do Switch (Avaliar, Para você, pulados): saem das sugestões daqui também
+  var NAO_SW = null, NAO_SW_VER = -1;
+  function naoSwitch() {
+    if (NAO_SW && NAO_SW_VER === VER) return NAO_SW;
+    var o = {};
+    if (!A.semSwitch) {
+      ["-T-nao", "-R-nao", "-D-pulados"].forEach(function (k) { var l = ler(SWK + k, []); if (Array.isArray(l)) l.forEach(function (id) { if (typeof id === "string") o[id] = 1; }); });
+      var n = swNuvem(); if (n && Array.isArray(n.nao)) n.nao.forEach(function (id) { o[id] = 1; });
+    }
+    NAO_SW = o; NAO_SW_VER = VER;
+    return o;
+  }
+  function dispensadoNoSwitch(j) { return !!(j[14][8] && naoSwitch()[j[14][8]]); }
+
+  // lê o gist da Estante do Switch (mesma conta do GitHub). Usa a chave daqui (☁️ Sincronizar) ou a da Estante do Switch.
+  var swLendo = false;
+  function tokenSwitch() {
+    var t = ler(KEY + "-sync-token", "");
+    if (t) return t;
+    try { var r = localStorage.getItem(SWK + "-sync-token") || ""; try { var p = JSON.parse(r); if (typeof p === "string") r = p; } catch (e) {} return r; } catch (e) { return ""; }
+  }
+  function lerSwitchNuvem(forcar) {
+    var tok = tokenSwitch(), antes = swNuvem();
+    if (!tok || swLendo || A.semSwitch) return Promise.resolve(false);
+    if (!forcar && antes && Date.now() - (antes.quando || 0) < 10 * 60 * 1000) return Promise.resolve(false);
+    swLendo = true;
+    var cab = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" };
+    var ARQ_SW = "estante-switch-sync.json";
+    var pede = function (u) { return fetch("https://api.github.com" + u, { headers: cab, cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("GitHub " + r.status); return r.json(); }); };
+    var gid = "";
+    try { gid = (localStorage.getItem(SWK + "-sync-gist") || "").replace(/"/g, ""); } catch (e) {}
+    var acha = gid ? Promise.resolve(gid) : pede("/gists?per_page=100").then(function (gs) {
+      var g = gs.filter(function (x) { return x.files && x.files[ARQ_SW]; }).sort(function (a, b) { return String(b.updated_at).localeCompare(String(a.updated_at)); })[0];
+      return g ? g.id : "";
+    });
+    return acha.then(function (id) {
+      if (!id) throw new Error("Não achei a sincronização da Estante do Switch nesta conta do GitHub.");
+      return pede("/gists/" + id);
+    }).then(function (g) {
+      var f = g.files[ARQ_SW];
+      return f.truncated ? fetch(f.raw_url, { cache: "no-store" }).then(function (r) { return r.text(); }) : f.content;
+    }).then(function (txt) {
+      var d = JSON.parse(txt), it = (d && d.itens) || {}, n = { quando: Date.now(), fav: [], sel: [], pl: {}, mt: {}, nao: [] };
+      Object.keys(it).forEach(function (k) {
+        var x = it[k]; if (!x || x.d) return;
+        var p = k.split("|");
+        if (p[0] === "m" && (p[1] === "fav" || p[1] === "sel")) n[p[1]].push(p[2]);
+        else if (p[0] === "m" && (p[1] === "pl" || p[1] === "mt")) n[p[1]][p[2]] = x.v;
+        else if (p[0] === "T-nao" || p[0] === "R-nao" || p[0] === "D-pulados") n.nao.push(p[1]);
+      });
+      gravar(KEY + "-swnuvem", n);
+      swLendo = false;
+      VER++; carregarSwitch(); barra();
+      if (window.SW_CAT) { secoesVelhas = true; if (modo === "cat" && !document.querySelector("dialog[open]")) refazerSecoes(); }
+      return true;
+    }).catch(function (e) {
+      swLendo = false;
+      var n = swNuvem() || {}; n.erro = e.message || "Sem internet?"; n.tentou = Date.now(); gravar(KEY + "-swnuvem", n);
+      return false;
+    });
   }
   // o catálogo do Switch (nome, gênero e pistas de 19 mil jogos) só é baixado se houver marcações de lá neste navegador
   var swCarregando = false;
@@ -507,7 +576,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (window.SW_CAT || swCarregando || !marcasSwitch().length) return;
     swCarregando = true;
     var sc = document.createElement("script");
-    sc.src = "switch.js?v=8d429bf0";
+    sc.src = "switch.js?v=c0eccf22";
     sc.onload = function () { VER++; barra(); secoesVelhas = true; if (modo === "cat") refazerSecoes(); else montarLista(); };
     document.head.appendChild(sc);
   }
@@ -583,7 +652,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (G[3] === "ms") { contra("Romance só do mesmo sexo — fora do que você quer", 10); forca = "nao"; }
     else if (G[3] === "ot") { contra("A protagonista é mulher e namora homens (estilo otome)", 10); forca = "nao"; }
     else if (G[3] === "vt") { contra("Está entre os seus vetados (Estante do Switch)", 10); forca = "nao"; }
-    if (G[9]) contra("Só funciona com internet", 2);
+    if (G[9] && !forca) { contra("Só funciona com internet — fica fora da lista", 10); forca = "nao"; }
     // romance: o que você mais quer
     var rom = G[2];
     if (!forca) {
@@ -655,7 +724,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (comTexto) {
       var ord = function (a, b) { return b[1] - a[1]; };
       r.ja = val("fav", sl) ? "★ Você já deu estrela neste jogo." : val("st", sl) ? NOME_ST[val("st", sl)] + ": já está no seu projeto." :
-        noSw ? (/estrela/.test(noSw) ? "★ Você deu estrela neste jogo na Estante do Switch." : "Na Estante do Switch, você " + noSw.replace(/ no Switch$/, "") + " este jogo.") : "";
+        noSw ? (/estrela/.test(noSw) ? "★ Você deu estrela neste jogo na Estante do Switch." : "Na Estante do Switch, você " + noSw.replace(/ no Switch$/, "") + " este jogo.") :
+        dispensadoNoSwitch(j) ? "✖ Você dispensou este jogo na Estante do Switch (por isso ele não aparece nas sugestões)." : "";
       r.pros = forca ? [] : pros.sort(ord).slice(0, 4).map(function (y) { return y[0]; });
       r.contras = contras.sort(ord).slice(0, 4).map(function (y) { return y[0]; });
       r.forca = forca;
@@ -674,7 +744,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   }
   function maisSuaCara(n) {
     var p = perfil();
-    var arr = J.filter(function (j) { return passaBase(j, { extra: true, obscuro: false, nao: true }) && !temMarca(j[1]) && !(j[14][8] && p.swPor[j[14][8]]) && (j[5] >= 5 || j[14][8]); });
+    var arr = J.filter(function (j) { return passaBase(j, { extra: true, obscuro: false, nao: true }) && !temMarca(j[1]) && !(j[14][8] && p.swPor[j[14][8]]) && !dispensadoNoSwitch(j) && (j[5] >= 5 || j[14][8]); });
     arr.sort(function (a, b) { return (notaGosto(b).n - notaGosto(a).n) || (b[5] - a[5]); });
     return arr.slice(0, n);
   }
@@ -793,6 +863,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (F.obscuro) ch.push(["obscuro", "Sem os desconhecidos"]);
     if (!F.extra) ch.push(["extra", "Com demos e DLCs"]);
     if (!F.nao) ch.push(["nao", "Com os dispensados"]);
+    if (F.online) ch.push(["online", "Com os só online"]);
     var ord = { pop: "mais populares", pv: "mais a sua cara", meta: "nota da crítica", nota: "nota do público", novo: "mais novos", velho: "mais antigos", az: "A–Z" }[F.ordem];
     $("ativos").innerHTML = "<p><b>" + fmt(LISTA.length) + "</b> " + (LISTA.length === 1 ? "jogo" : "jogos") + " · " + ord + "</p>" +
       ch.map(function (c) { return '<button class="ch" type="button" data-tira="' + c[0] + '" aria-label="Tirar filtro ' + esc(c[1]) + '">' + esc(c[1]) + "</button>"; }).join("");
@@ -876,6 +947,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     selos += soPS(j) ? '<span class="selo so">Só no PlayStation</span>' : semPC(j) ? '<span class="selo so">Sem versão de PC</span>' : "";
     if (tb.length) selos += '<span class="selo">Também saiu: ' + tb.join(" · ") + "</span>";
     if (j[10]) selos += '<span class="selo">Edição, demo ou DLC</span>';
+    if (j[14][9]) selos += '<span class="selo jp">📶 Só funciona online: fica fora da lista</span>';
     if (daWiki(j)) selos += '<span class="selo" title="Este jogo não está na RAWG: nome, gênero e datas vêm da Wikipédia">Dados da Wikipédia</span>';
     var reg = j[13] ? j[13].split("|") : null;
     var datasReg = reg ? '<p class="f-datas">' + [["Japão", reg[0]], ["EUA", reg[1]], ["Europa", reg[2]]].map(function (r) {
@@ -997,11 +1069,12 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       op("nota", "Nota do público", F.ordem) + op("novo", "Mais novos", F.ordem) + op("velho", "Mais antigos", F.ordem) + op("az", "A–Z", F.ordem) + "</select></label></div>" +
       '<label class="check"><input type="checkbox" id="ff-extra"' + (F.extra ? " checked" : "") + "> Esconder demos, DLCs e edições repetidas</label>" +
       '<label class="check"><input type="checkbox" id="ff-nao"' + (F.nao ? " checked" : "") + "> Esconder os que dispensei</label>" +
-      '<label class="check"><input type="checkbox" id="ff-obscuro"' + (F.obscuro ? " checked" : "") + "> Esconder os quase desconhecidos</label>",
+      '<label class="check"><input type="checkbox" id="ff-obscuro"' + (F.obscuro ? " checked" : "") + "> Esconder os quase desconhecidos</label>" +
+      '<label class="check"><input type="checkbox" id="ff-online"' + (F.online ? " checked" : "") + "> Mostrar os que só funcionam online (ficam fora da lista)</label>",
       '<button class="btn" type="button" id="ff-limpar">Limpar</button><button class="btn forte" type="button" id="ff-ver">Ver jogos</button>');
     var ler = function () {
       F.rom = $("ff-rom").value; F.pt = $("ff-pt").value; F.marca = $("ff-marca").value; F.tag = +$("ff-tag").value; F.onde = $("ff-onde").value; F.meta = +$("ff-meta").value; F.ordem = $("ff-ordem").value;
-      F.extra = $("ff-extra").checked; F.nao = $("ff-nao").checked; F.obscuro = $("ff-obscuro").checked;
+      F.online = $("ff-online").checked; F.extra = $("ff-extra").checked; F.nao = $("ff-nao").checked; F.obscuro = $("ff-obscuro").checked;
       var n = filtrados(F, tira(busca.trim())).length;
       $("ff-ver").textContent = "Ver " + fmt(n) + (n === 1 ? " jogo" : " jogos");
     };
@@ -1160,6 +1233,10 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- novidades ----------
   var NOVIDADES = [
+    ["📝", "Lendo a descrição dos jogos", "Os 4 mil jogos que não saíram no Switch agora são lidos pela descrição, com as mesmas regras da Estante do Switch (romance, casamento, masmorra, por turnos, história forte…)."],
+    ["✖", "Os seus \"não quero\" do Switch", "O que você dispensou na Estante do Switch (Avaliar, Para você) não aparece nas sugestões daqui."],
+    ["☁️", "Switch em qualquer aparelho", "Conectando o ☁️ Sincronizar, as suas marcações da Estante do Switch vêm da nuvem, não só deste navegador."],
+    ["⚖️", "Conta mais justa", "\"Multijogador\" só pesa contra quando o jogo é basicamente online (antes pegava até jogo com história que só tinha um modo online)."],
     ["🟢", "Bolinha do seu gosto", "Como na Estante do Switch: 🟢 vai gostar, 🟡 talvez, 🔴 acho que não, em todas as capas. Na ficha aparecem os motivos dos dois lados."],
     ["♥", "Romance em primeiro lugar", "O que a Estante do Switch já sabe de romance (central, dá pra namorar, de fundo) e os vetos (só do mesmo sexo, otome) valem aqui também."],
     ["🔗", "Junto com a Estante do Switch", "As suas estrelas, marcações, planos e traduções de lá ensinam a conta (no mesmo navegador). E aparecem PT-BR, nota e horas de quem também saiu no Switch."],
@@ -1189,7 +1266,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   function filaTinder() {
     var agora = Date.now();
     var base = filtrados(Object.assign({}, F, { marca: "", nao: true }), tira(busca.trim())).filter(function (j) {
-      return !temMarca(j[1]) && !(DEPOIS[j[1]] && agora - DEPOIS[j[1]] < 7 * 864e5) && j[5] >= 5;
+      return !temMarca(j[1]) && !dispensadoNoSwitch(j) && !(DEPOIS[j[1]] && agora - DEPOIS[j[1]] < 7 * 864e5) && j[5] >= 5;
     });
     base.sort(function (a, b) { return (notaGosto(b).n - notaGosto(a).n) || (b[5] - a[5]); });
     return base.slice(0, 400);
@@ -1325,6 +1402,22 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       desligar: function () { tok = ""; gist = ""; localStorage.removeItem(K_TOK); localStorage.removeItem(K_GIST); }
     };
   })();
+  function blocoSwitchNuvem() {
+    var n = swNuvem(), tok = tokenSwitch();
+    var txt;
+    if (A.semSwitch) txt = "Desligado nos ⚙️ Ajustes.";
+    else if (!tok) txt = "Conectando aqui, a Estante do PS4 também lê as suas marcações e os seus \"não quero\" da Estante do Switch, em qualquer aparelho (precisa ser a mesma conta do GitHub da sincronização de lá).";
+    else if (n && n.quando) txt = "Lidas da nuvem: <b>" + (n.fav.length + n.sel.length + Object.keys(n.pl || {}).length + Object.keys(n.mt || {}).length) + "</b> marcações e <b>" + (n.nao || []).length +
+      "</b> \"não quero\", às " + new Date(n.quando).toLocaleString("pt-BR") + "." + (n.erro && n.tentou > n.quando ? ' <span class="msg-erro">Última tentativa: ' + esc(n.erro) + "</span>" : "");
+    else if (n && n.erro) txt = '<span class="msg-erro">' + esc(n.erro) + "</span>";
+    else txt = "Ainda não li. Toque em \"Ler do Switch\".";
+    return '<div class="campo">Estante do Switch<p style="margin:0;font-weight:400;color:var(--ink)">' + txt + "</p>" +
+      (tok && !A.semSwitch ? '<div><button class="btn" type="button" id="sy-sw">🔄 Ler do Switch agora</button></div>' : "") + "</div>";
+  }
+  function ligarBotaoSwitch() {
+    var b = $("sy-sw"); if (!b) return;
+    b.onclick = function () { b.textContent = "Lendo…"; lerSwitchNuvem(true).then(function () { ACOES.sync(); }); };
+  }
   ACOES.sync = function () {
     var S = window.SYNC;
     if (!S.ligado()) {
@@ -1332,12 +1425,13 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
         "<p>Passa as suas marcações (★, tradução, mod, dispensados e anotações) entre o celular e o PC. Fica guardado num <b>gist secreto</b> do seu GitHub, igual na Estante do Switch.</p>" +
         '<p>1. Crie uma chave só para isso (precisa só da permissão <b>gist</b>): <a href="https://github.com/settings/tokens/new?scopes=gist&description=Estante%20do%20PS4" target="_blank" rel="noopener">criar chave no GitHub</a>.<br>2. Cole aqui embaixo e toque em Conectar. Faça o mesmo no outro aparelho.</p>' +
         '<label class="campo">Chave do GitHub<input type="password" id="sy-tok" autocomplete="off" placeholder="ghp_..."></label>' +
-        '<p class="aviso">A chave fica só neste aparelho. Ela não vai para a página nem para o GitHub Pages.</p><span id="sy-msg"></span>',
+        '<p class="aviso">A chave fica só neste aparelho. Ela não vai para a página nem para o GitHub Pages.</p><span id="sy-msg"></span>' + blocoSwitchNuvem(),
         '<button class="btn forte" type="button" id="sy-ok">Conectar</button>');
+      ligarBotaoSwitch();
       $("sy-ok").onclick = function () {
         var t = $("sy-tok").value; if (!t.trim()) return;
         $("sy-msg").className = ""; $("sy-msg").textContent = "Conectando…";
-        S.conectar(t).then(function (login) { ACOES.sync(); }, function (e) { $("sy-msg").className = "msg-erro"; $("sy-msg").textContent = e.message || "Não deu para conectar."; });
+        S.conectar(t).then(function (login) { lerSwitchNuvem(true).then(function () { ACOES.sync(); }); ACOES.sync(); }, function (e) { $("sy-msg").className = "msg-erro"; $("sy-msg").textContent = e.message || "Não deu para conectar."; });
       };
       return;
     }
@@ -1345,8 +1439,9 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     abrirDlg("☁️ Sincronizar",
       '<p class="msg-ok">Ligado. As marcações sobem sozinhas alguns segundos depois de cada mudança e descem quando você abre a página.</p>' +
       "<p>Última sincronização: <b>" + (q ? new Date(q).toLocaleString("pt-BR") : "ainda não") + "</b></p>" +
-      (S.erro() ? '<p class="msg-erro">Último erro: ' + esc(S.erro()) + "</p>" : ""),
+      (S.erro() ? '<p class="msg-erro">Último erro: ' + esc(S.erro()) + "</p>" : "") + blocoSwitchNuvem(),
       '<button class="btn" type="button" id="sy-off">Desligar neste aparelho</button><button class="btn forte" type="button" id="sy-ja">Sincronizar agora</button>');
+    ligarBotaoSwitch();
     $("sy-ja").onclick = function () { this.textContent = "Sincronizando…"; S.agora(); };
     $("sy-off").onclick = function () { S.desligar(); ACOES.sync(); };
   };
@@ -1372,6 +1467,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   barra();
   montarSecoes();
   carregarSwitch();
+  setTimeout(function () { lerSwitchNuvem(false); }, 1500);
   if (ler(KEY + "-visto", "") !== VERSAO) ACOES.novidades();
 })();
 </script>
