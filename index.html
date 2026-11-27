@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estante do PS4</title>
+<meta name="description" content="Os jogos de PS4 por gênero, com os que eu quero trazer para o português.">
+<meta name="theme-color" content="#0b1530">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b4fd1'/%3E%3Ctext x='32' y='43' font-size='26' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'%3EPS4%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://media.rawg.io">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script>try{var t=localStorage.getItem("estante-ps4-tema");if(t==="claro")document.documentElement.dataset.theme="light";else if(t==="escuro")document.documentElement.dataset.theme="dark";}catch(e){}</script>
+<style>
+:root {
+  --bg: #eef1f6; --surface: #ffffff; --ink: #121a2b; --ink-forte: #070c18; --muted: #586379; --line: #d4dae5;
+  --accent: #0b4fd1; --accent-ink: #ffffff; --accent-soft: #e2eafc;
+  --q: #9a5a00; --q-bg: #fbeedb; --t: #6a3fc9; --t-bg: #ece4fb; --p: #1d7f4f; --p-bg: #e2f3e9;
+  --so: #b4245f; --so-bg: #fbe3ee; --meta-bom: #2f7d32; --meta-med: #a35f00; --meta-ruim: #b8322a;
+  --sombra: 0 10px 30px rgba(20, 30, 60, .16);
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a0f1c; --surface: #141b2b; --ink: #e5eaf3; --ink-forte: #ffffff; --muted: #99a4b8; --line: #283246;
+    --accent: #6f9bff; --accent-ink: #0a0f1c; --accent-soft: #1a2647;
+    --q: #f2aa3f; --q-bg: #34250c; --t: #b69bff; --t-bg: #2a1f47; --p: #52cc8e; --p-bg: #11301f;
+    --so: #ff8fbf; --so-bg: #3a1526; --meta-bom: #6fd174; --meta-med: #f2aa3f; --meta-ruim: #ff7d72;
+    --sombra: 0 10px 30px rgba(0, 0, 0, .45); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a0f1c; --surface: #141b2b; --ink: #e5eaf3; --ink-forte: #ffffff; --muted: #99a4b8; --line: #283246;
+  --accent: #6f9bff; --accent-ink: #0a0f1c; --accent-soft: #1a2647;
+  --q: #f2aa3f; --q-bg: #34250c; --t: #b69bff; --t-bg: #2a1f47; --p: #52cc8e; --p-bg: #11301f;
+  --so: #ff8fbf; --so-bg: #3a1526; --meta-bom: #6fd174; --meta-med: #f2aa3f; --meta-ruim: #ff7d72;
+  --sombra: 0 10px 30px rgba(0, 0, 0, .45); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+a { color: var(--accent); }
+.pular { position: absolute; left: -9999px; }
+.pular:focus { left: 12px; top: 12px; background: var(--surface); padding: 8px 12px; border-radius: 8px; z-index: 10; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 20px 18px 60px; }
+.cabeca { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+h1 { font-family: var(--font-display); font-size: clamp(30px, 5vw, 44px); line-height: 1.05; margin: 6px 0 6px; color: var(--ink-forte); letter-spacing: -.01em; }
+.sub { margin: 0; color: var(--muted); max-width: 62ch; }
+.sub b { color: var(--ink); font-weight: 600; }
+.btn { font: inherit; font-size: 14px; font-weight: 500; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn:focus-visible, .chip:focus-visible, .st-btn:focus-visible, select:focus-visible, input:focus-visible, .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.status-faixa { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 20px 0 6px; }
+.st-btn { font: inherit; text-align: left; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 14px; padding: 12px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.st-btn .n { font-family: var(--font-display); font-size: 26px; font-weight: 700; line-height: 1.1; }
+.st-btn .r { font-size: 13px; color: var(--muted); }
+.st-btn[data-s="q"] .n { color: var(--q); } .st-btn[data-s="t"] .n { color: var(--t); } .st-btn[data-s="p"] .n { color: var(--p); }
+.st-btn[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.dica { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+
+.busca { margin: 20px 0 12px; }
+.busca input { width: 100%; font: inherit; font-size: 16px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.rotulo { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 6px 11px; cursor: pointer; }
+.chip .c { color: var(--muted); font-size: 12px; margin-left: 4px; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chip[aria-pressed="true"] .c { color: inherit; opacity: .8; }
+.filtros { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; margin-top: 14px; }
+.campo { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.campo select { font: inherit; font-size: 14px; font-weight: 400; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; min-width: 190px; }
+.marca { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink); padding-bottom: 8px; cursor: pointer; }
+.marca input { width: 17px; height: 17px; accent-color: var(--accent); }
+
+.resumo { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 22px 0 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+.resumo p { margin: 0; color: var(--muted); }
+.resumo b { color: var(--ink); }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 14px; }
+.card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; text-decoration: none; color: inherit; transition: transform .15s ease, box-shadow .15s ease; }
+.card:hover { transform: translateY(-2px); box-shadow: var(--sombra); }
+.capa { position: relative; aspect-ratio: 3 / 2; background: var(--accent-soft); }
+.capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.capa .sem { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 34px; font-weight: 700; color: var(--accent); }
+.st { position: absolute; left: 8px; top: 8px; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 9px; }
+.st.q { background: var(--q-bg); color: var(--q); } .st.t { background: var(--t-bg); color: var(--t); } .st.p { background: var(--p-bg); color: var(--p); }
+.meta { position: absolute; right: 8px; top: 8px; font-size: 13px; font-weight: 700; background: var(--surface); border-radius: 8px; padding: 2px 7px; border: 2px solid currentColor; }
+.meta.b { color: var(--meta-bom); } .meta.m { color: var(--meta-med); } .meta.r { color: var(--meta-ruim); }
+.corpo { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.corpo h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--ink-forte); }
+.linha { margin: 0; font-size: 13px; color: var(--muted); }
+.selos { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; }
+.selo { font-size: 12px; border-radius: 6px; padding: 1px 7px; background: var(--bg); color: var(--muted); }
+.selo.so { background: var(--so-bg); color: var(--so); font-weight: 600; }
+.vazio { text-align: center; color: var(--muted); padding: 50px 10px; }
+#mais { height: 1px; }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; text-align: center; }
+@media (max-width: 560px) {
+  .wrap { padding: 14px 12px 50px; }
+  .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .status-faixa { gap: 6px; }
+  .st-btn { padding: 9px 10px; } .st-btn .n { font-size: 21px; } .st-btn .r { font-size: 12px; }
+  .campo select { min-width: 0; width: 100%; }
+  .campo { flex: 1 1 45%; }
+  .corpo h3 { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+</style>
+</head>
+<body>
+<a class="pular" href="#grade">Pular para os jogos</a>
+<main class="wrap">
+  <header class="cabeca">
+    <div>
+      <h1>Estante do PS4</h1>
+      <p class="sub" id="sub">Carregando os jogos…</p>
+    </div>
+    <button class="btn" id="tema" type="button">Tema</button>
+  </header>
+
+  <section aria-label="Meu projeto de tradução">
+    <div class="status-faixa">
+      <button class="st-btn" data-s="q" aria-pressed="false" type="button"><span class="n" id="n-q">0</span><span class="r">🎯 Quero traduzir</span></button>
+      <button class="st-btn" data-s="t" aria-pressed="false" type="button"><span class="n" id="n-t">0</span><span class="r">🔧 Traduzindo</span></button>
+      <button class="st-btn" data-s="p" aria-pressed="false" type="button"><span class="n" id="n-p">0</span><span class="r">✅ Jogável em PT-BR</span></button>
+    </div>
+    <p class="dica" id="dica-status"></p>
+  </section>
+
+  <div class="busca">
+    <label class="rotulo" for="q" style="display:block;margin-top:0">Buscar</label>
+    <input id="q" type="search" placeholder="Nome do jogo…" autocomplete="off">
+  </div>
+
+  <div class="rotulo" id="rot-gen">Gênero</div>
+  <div class="chips" id="generos" role="group" aria-labelledby="rot-gen"></div>
+
+  <div class="filtros">
+    <label class="campo">Ordenar
+      <select id="ordem">
+        <option value="pop">Mais populares</option>
+        <option value="meta">Melhor nota da crítica</option>
+        <option value="nota">Melhor nota do público</option>
+        <option value="novo">Mais novos</option>
+        <option value="velho">Mais antigos</option>
+        <option value="az">A–Z</option>
+      </select>
+    </label>
+    <label class="campo">Onde mais saiu
+      <select id="onde">
+        <option value="">Tanto faz</option>
+        <option value="sopc">Não saiu no PC</option>
+        <option value="sosw">Não saiu na Nintendo</option>
+        <option value="so">Só no PlayStation</option>
+      </select>
+    </label>
+    <label class="campo">Estilo
+      <select id="estilo"><option value="">Qualquer um</option></select>
+    </label>
+    <label class="marca"><input type="checkbox" id="obscuros"> Esconder os quase desconhecidos</label>
+  </div>
+
+  <div class="resumo">
+    <p id="conta" aria-live="polite"></p>
+    <button class="btn" id="limpar" type="button">Limpar filtros</button>
+  </div>
+  <div class="grade" id="grade"></div>
+  <div id="mais"></div>
+
+  <footer>
+    Dados e capas: <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a> · Estante do PS4 <span id="ver"></span> ·
+    <a href="https://luisgabriel102.github.io/">todas as páginas</a>
+  </footer>
+</main>
+<script src="dados.js?v=58eed1aa"></script>
+<script>
+(function () {
+  "use strict";
+  var E = window.ESTANTE, J = E.jogos;
+  var POR_VEZ = 48, POP_MIN = 10;
+  var NOME_ST = { q: "🎯 Quero traduzir", t: "🔧 Traduzindo", p: "✅ Jogável em PT-BR" };
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n) { return n.toLocaleString("pt-BR"); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var tira = function (s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); };
+
+  // índice de busca pronto uma vez só
+  J.forEach(function (j) { j.b = tira(j[0]); });
+
+  var est = { q: "", gen: -1, ordem: "pop", onde: "", estilo: "", obscuros: false, st: "" };
+  var lista = [], mostrados = 0;
+
+  // ---- cabeçalho ----
+  var foraPC = J.filter(function (j) { return j[8].indexOf("c") < 0; }).length;
+  $("sub").innerHTML = "<b>" + fmt(J.length) + "</b> jogos de PS4, por gênero. <b>" + fmt(foraPC) +
+    "</b> nunca saíram no PC: são os que só dá para jogar no console. Atualizado em " + E.data + ".";
+  $("ver").textContent = E.versao;
+  var nst = { q: 0, t: 0, p: 0 };
+  J.forEach(function (j) { if (j[10]) nst[j[10]]++; });
+  ["q", "t", "p"].forEach(function (s) { $("n-" + s).textContent = fmt(nst[s]); });
+  if (!nst.q && !nst.t && !nst.p) $("dica-status").textContent = "Ainda nenhum jogo marcado. Os jogos entram aqui pelo status.txt.";
+
+  // ---- gêneros ----
+  var contaGen = E.generos.map(function () { return 0; });
+  J.forEach(function (j) { j[7].forEach(function (g) { contaGen[g]++; }); });
+  var ordemGen = E.generos.map(function (_, i) { return i; }).sort(function (a, b) { return contaGen[b] - contaGen[a]; });
+  var html = '<button class="chip" type="button" data-g="-1" aria-pressed="true">Todos<span class="c">' + fmt(J.length) + "</span></button>";
+  ordemGen.forEach(function (i) {
+    html += '<button class="chip" type="button" data-g="' + i + '" aria-pressed="false">' + esc(E.generos[i]) + '<span class="c">' + fmt(contaGen[i]) + "</span></button>";
+  });
+  $("generos").innerHTML = html;
+
+  // ---- estilos (tags) ----
+  var contaTag = E.tags.map(function () { return 0; });
+  J.forEach(function (j) { j[9].forEach(function (t) { contaTag[t]++; }); });
+  var ordemTag = E.tags.map(function (_, i) { return i; }).sort(function (a, b) { return E.tags[a].localeCompare(E.tags[b], "pt"); });
+  ordemTag.forEach(function (i) {
+    var o = document.createElement("option");
+    o.value = i; o.textContent = E.tags[i] + " (" + fmt(contaTag[i]) + ")";
+    $("estilo").appendChild(o);
+  });
+
+  // ---- filtro + ordem ----
+  function filtrar() {
+    var q = tira(est.q.trim()), g = est.gen, t = est.estilo === "" ? -1 : +est.estilo;
+    lista = J.filter(function (j) {
+      if (est.st && j[10] !== est.st) return false;
+      if (q && j.b.indexOf(q) < 0) return false;
+      if (g >= 0 && j[7].indexOf(g) < 0) return false;
+      if (t >= 0 && j[9].indexOf(t) < 0) return false;
+      if (est.onde === "sopc" && j[8].indexOf("c") >= 0) return false;
+      if (est.onde === "sosw" && j[8].indexOf("n") >= 0) return false;
+      if (est.onde === "so" && j[8] !== "") return false;
+      if (est.obscuros && j[5] < POP_MIN) return false;
+      return true;
+    });
+    var o = est.ordem;
+    lista.sort(function (a, b) {
+      if (o === "pop") return b[5] - a[5];
+      if (o === "meta") return (b[3] - a[3]) || (b[5] - a[5]);
+      if (o === "nota") { var fa = a[5] >= 50, fb = b[5] >= 50; if (fa !== fb) return fa ? -1 : 1; return (b[4] - a[4]) || (b[5] - a[5]); }
+      if (o === "novo") return (b[2] || "").localeCompare(a[2] || "");
+      if (o === "velho") { if (!a[2] !== !b[2]) return a[2] ? -1 : 1; return a[2].localeCompare(b[2]); }
+      return a[0].localeCompare(b[0], "pt");
+    });
+    mostrados = 0;
+    $("grade").innerHTML = lista.length ? "" : '<p class="vazio">Nenhum jogo com esses filtros.</p>';
+    var partes = [];
+    if (est.st) partes.push(NOME_ST[est.st]);
+    if (g >= 0) partes.push(E.generos[g]);
+    if (t >= 0) partes.push(E.tags[t]);
+    $("conta").innerHTML = "<b>" + fmt(lista.length) + "</b> " + (lista.length === 1 ? "jogo" : "jogos") + (partes.length ? " · " + esc(partes.join(" · ")) : "");
+    mais();
+  }
+
+  function capa(j) {
+    if (!j[6]) return '<div class="sem" aria-hidden="true">' + esc(j[0].charAt(0)) + "</div>";
+    return '<img loading="lazy" decoding="async" alt="" src="https://media.rawg.io/media/crop/600/400/' + j[6] + '" onerror="this.remove()">';
+  }
+
+  function card(j) {
+    var ano = j[2] ? j[2].slice(0, 4) : "sem data";
+    var gens = j[7].slice(0, 2).map(function (g) { return E.generos[g]; }).join(", ");
+    var selos = "";
+    if (j[8] === "") selos += '<span class="selo so">Só no PlayStation</span>';
+    else if (j[8].indexOf("c") < 0) selos += '<span class="selo so">Sem versão de PC</span>';
+    var tb = [];
+    if (j[8].indexOf("c") >= 0) tb.push("PC");
+    if (j[8].indexOf("x") >= 0) tb.push("Xbox");
+    if (j[8].indexOf("n") >= 0) tb.push("Nintendo");
+    if (tb.length) selos += '<span class="selo">Também: ' + tb.join(" · ") + "</span>";
+    var m = j[3] ? '<span class="meta ' + (j[3] >= 75 ? "b" : j[3] >= 50 ? "m" : "r") + '" title="Nota da crítica (Metacritic)">' + j[3] + "</span>" : "";
+    var st = j[10] ? '<span class="st ' + j[10] + '">' + NOME_ST[j[10]] + "</span>" : "";
+    return '<a class="card" href="https://rawg.io/games/' + encodeURIComponent(j[1]) + '" target="_blank" rel="noopener">' +
+      '<div class="capa">' + capa(j) + st + m + "</div>" +
+      '<div class="corpo"><h3>' + esc(j[0]) + '</h3><p class="linha">' + ano + (gens ? " · " + esc(gens) : "") + "</p>" +
+      (selos ? '<div class="selos">' + selos + "</div>" : "") + "</div></a>";
+  }
+
+  function mais() {
+    if (mostrados >= lista.length) return;
+    var fim = Math.min(lista.length, mostrados + POR_VEZ), h = "";
+    for (var i = mostrados; i < fim; i++) h += card(lista[i]);
+    $("grade").insertAdjacentHTML("beforeend", h);
+    mostrados = fim;
+  }
+  new IntersectionObserver(function (e) { if (e[0].isIntersecting) mais(); }, { rootMargin: "900px" }).observe($("mais"));
+
+  // ---- eventos ----
+  var tempo;
+  $("q").addEventListener("input", function () { clearTimeout(tempo); tempo = setTimeout(function () { est.q = $("q").value; filtrar(); }, 150); });
+  $("generos").addEventListener("click", function (e) {
+    var b = e.target.closest(".chip"); if (!b) return;
+    est.gen = +b.dataset.g;
+    $("generos").querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", c === b ? "true" : "false"); });
+    filtrar();
+  });
+  document.querySelectorAll(".st-btn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      est.st = est.st === b.dataset.s ? "" : b.dataset.s;
+      document.querySelectorAll(".st-btn").forEach(function (c) { c.setAttribute("aria-pressed", c.dataset.s === est.st ? "true" : "false"); });
+      filtrar();
+    });
+  });
+  $("ordem").addEventListener("change", function () { est.ordem = this.value; filtrar(); });
+  $("onde").addEventListener("change", function () { est.onde = this.value; filtrar(); });
+  $("estilo").addEventListener("change", function () { est.estilo = this.value; filtrar(); });
+  $("obscuros").addEventListener("change", function () { est.obscuros = this.checked; filtrar(); });
+  $("limpar").addEventListener("click", function () {
+    est = { q: "", gen: -1, ordem: "pop", onde: "", estilo: "", obscuros: false, st: "" };
+    $("q").value = ""; $("ordem").value = "pop"; $("onde").value = ""; $("estilo").value = ""; $("obscuros").checked = false;
+    $("generos").querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", c.dataset.g === "-1" ? "true" : "false"); });
+    document.querySelectorAll(".st-btn").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+    filtrar();
+  });
+
+  // tema: segue o aparelho; o botão alterna claro/escuro e lembra
+  $("tema").addEventListener("click", function () {
+    var r = document.documentElement, escuroAgora = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    r.dataset.theme = escuroAgora ? "light" : "dark";
+    try { localStorage.setItem("estante-ps4-tema", escuroAgora ? "claro" : "escuro"); } catch (e) {}
+  });
+
+  filtrar();
+})();
+</script>
+</body>
+</html>
