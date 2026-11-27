@@ -96,6 +96,31 @@ h1 { font-size: clamp(26px, 4.4vw, 34px); letter-spacing: -.01em; }
 .sc.mb { color: #8ff097; } .sc.mm { color: #ffc56b; } .sc.mr { color: #ff9a90; }
 .sc.so { background: rgba(47, 107, 255, .85); }
 .sc.jp { background: rgba(214, 40, 60, .9); }
+.sc.bol { background: rgba(0, 0, 0, .55); padding: 1px 3px; font-size: 11px; }
+.sc.pt { background: rgba(29, 127, 79, .92); }
+.sc.fa { background: rgba(154, 90, 0, .92); }
+.sc.rom { background: rgba(180, 36, 95, .92); }
+/* bloco "Pra você" na ficha (igual ao da Estante do Switch) */
+.w-pv { --w-cor: var(--q); --w-bg: var(--q-bg); border: 1px solid var(--line); border-left: 5px solid var(--w-cor); border-radius: 14px; background: var(--surface-2); overflow: hidden; }
+.w-pv.w-v { --w-cor: var(--p); --w-bg: var(--p-bg); }
+.w-pv.w-r { --w-cor: var(--veto); --w-bg: var(--veto-bg); }
+.w-cab { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--w-bg); }
+.w-ico { font-size: 26px; line-height: 1; flex: none; }
+.w-rot { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.w-ver { display: block; font: 700 19px/1.2 var(--font-display); color: var(--w-cor); }
+.w-cols { display: grid; gap: 12px; padding: 12px 14px 6px; }
+@media (min-width: 640px) { .w-cols { grid-template-columns: 1fr 1fr; gap: 18px; } }
+.w-col h3 { margin: 0 0 6px; font: 600 12px var(--font-body); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.w-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.w-col li { position: relative; padding-left: 26px; font-size: 14.5px; line-height: 1.4; color: var(--ink); }
+.w-col li::before { content: "+"; position: absolute; left: 0; top: 1px; width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 700; line-height: 1; background: var(--p-bg); color: var(--p); }
+.w-contra li::before { content: "−"; background: var(--veto-bg); color: var(--veto); }
+.w-col li.w-nada { color: var(--muted); }
+.w-col li.w-nada::before { content: "·"; background: transparent; color: var(--muted); }
+.w-ja { margin: 0; padding: 8px 14px 0; font-size: 13px; color: var(--muted); }
+.w-base { margin: 0; padding: 4px 14px 10px; font-size: 12.5px; color: var(--muted); }
+.f-rom { margin: 0; padding: 8px 12px; border-radius: 10px; background: rgba(180, 36, 95, .14); border: 1px solid rgba(180, 36, 95, .5); font-size: 14px; }
+.t-motivo { font-size: 13.5px; color: var(--ink); }
 .selo.jp { background: rgba(214, 40, 60, .14); color: #ff7b8a; border-color: #d6283c; font-weight: 600; }
 :root[data-theme="light"] .selo.jp { color: #b3172b; }
 .f-datas { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; font-size: 13.5px; color: var(--muted); }
@@ -295,7 +320,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 <dialog id="ficha" aria-label="Ficha do jogo"><div id="ficha-c"></div></dialog>
 <dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
 
-<script src="dados.js?v=31a255cf"></script>
+<script src="dados.js?v=8dd46a14"></script>
 <script>
 (function () {
   "use strict";
@@ -357,7 +382,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   var ICONE_ST = { q: "🎯", t: "🔧", p: "✅" };
 
   // ---------- filtros da lista ----------
-  var PADRAO = { gen: -1, tag: -1, onde: "", marca: "", ordem: "pop", meta: 0, extra: true, obscuro: false, nao: true };
+  var PADRAO = { gen: -1, tag: -1, onde: "", marca: "", ordem: "pop", meta: 0, extra: true, obscuro: false, nao: true, cor: "", rom: "", pt: "" };
   var F = Object.assign({}, PADRAO, ler(KEY + "-filtros", {}));
   var busca = "";
   function passaBase(j, f) {
@@ -377,6 +402,13 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (f.onde === "so" && !soPS(j)) return false;
     if (f.onde === "jp" && !soJP(j)) return false;
     if (f.meta && j[3] < f.meta) return false;
+    if (f.rom) {
+      var r = j[14][2];
+      if (f.rom === "tem" ? !(r === "sim" || r === "opc") : f.rom === "nao" ? r !== "nao" : r !== f.rom) return false;
+    }
+    if (f.pt === "pt" && !(j[14][5] === "pt" || j[14][5] === "dub")) return false;
+    if (f.pt === "fa" && j[14][5] !== "fa") return false;
+    if (f.cor && f.cor.indexOf(notaGosto(j).cor) < 0) return false;
     if (f.marca) {
       if (f.marca === "fav" && !val("fav", j[1])) return false;
       if (f.marca === "mod" && !val("mod", j[1])) return false;
@@ -388,10 +420,9 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   }
   function temMarca(sl) { return !!(val("fav", sl) || val("st", sl) || val("mod", sl)); }
   function ordenar(arr, ordem) {
-    var pv = ordem === "pv" ? gosto() : null;
     arr.sort(function (a, b) {
       if (ordem === "pop") return b[5] - a[5];
-      if (ordem === "pv") return pv(b) - pv(a);
+      if (ordem === "pv") return (notaGosto(b).n - notaGosto(a).n) || (b[5] - a[5]);
       if (ordem === "meta") return (b[3] - a[3]) || (b[5] - a[5]);
       if (ordem === "nota") { var fa = a[5] >= 50, fb = b[5] >= 50; if (fa !== fb) return fa ? -1 : 1; return (b[4] - a[4]) || (b[5] - a[5]); }
       if (ordem === "novo") return (b[2] || "").localeCompare(a[2] || "");
@@ -404,54 +435,268 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   function nFiltros() {
     var n = 0;
     if (F.gen >= 0) n++; if (F.tag !== -1) n++; if (F.onde) n++; if (F.marca) n++; if (F.meta) n++; if (F.obscuro) n++;
-    if (!F.extra) n++; if (!F.nao) n++;
+    if (!F.extra) n++; if (!F.nao) n++; if (F.cor) n++; if (F.rom) n++; if (F.pt) n++;
     return n;
   }
 
-  // ---------- "Para você": parecido com o que você marcou ----------
-  function gosto() {
-    var base = {};
-    lista("fav").forEach(function (sl) { base[sl] = 2; });
-    lista("st").forEach(function (sl) { base[sl] = (base[sl] || 0) + 1.5; });
-    lista("mod").forEach(function (sl) { base[sl] = (base[sl] || 0) + 1; });
-    var gw = E.generos.map(function () { return 0; }), tw = E.tags.map(function () { return 0; }), tot = 0, semPCfav = 0;
-    Object.keys(base).forEach(function (sl) {
-      var j = POR_SLUG[sl], p = base[sl]; tot += p;
-      j[7].forEach(function (g) { gw[g] += p; }); j[9].forEach(function (t) { tw[t] += p; });
-      if (semPC(j)) semPCfav += p;
-    });
-    var dados = { tot: tot };
-    var f = function (j) {
-      if (!tot) return Math.log10(j[5] + 1);
-      var s = 0;
-      j[7].forEach(function (g) { s += gw[g] / tot; });
-      j[9].forEach(function (t) { s += 1.6 * tw[t] / tot; });
-      s += 0.22 * Math.log10(j[5] + 1);
-      if (j[3]) s += (j[3] - 70) / 120;
-      if (semPC(j)) s += 0.25 * semPCfav / tot;
-      return s;
-    };
-    f.tot = tot;
-    return f;
+  // =====================================================================================================
+  // O SEU GOSTO — a mesma conta da Estante do Switch (mod_W_porque.js), trazida para o PS4 (2.2)
+  // 🟢 Acho que você vai gostar / 🟡 Talvez / 🔴 Acho que não, com os motivos dos dois lados na ficha.
+  // Romance em primeiro lugar; RPG (ainda mais retrô, masmorra, livro-jogo); vetos (romance só do mesmo sexo,
+  // otome, só online); tipos que você não marca pesam contra (esporte, corrida, festa, luta, tiro...).
+  // O que você marca AQUI e na Estante do Switch (mesmo navegador) ensina a conta: série, editora, gênero, pistas.
+  // j[14] = [gênero, pistas, romance, veto, texto do romance, PT-BR no Switch, nota, horas, id no Switch, só online, editora]
+  // =====================================================================================================
+  var GN_NOME = { rpg: "RPG", rpgnicho: "RPG retrô", vn: "visual novel", historia: "história", investigacao: "investigação", tatica: "tática",
+    acao: "ação", plataforma: "plataforma", estrategia: "estratégia", gestao: "gestão", festa: "festa", souls: "soulslike", roguelike: "roguelike",
+    terror: "terror", tiro: "tiro", luta: "luta", corrida: "corrida", esporte: "esporte", puzzle: "quebra-cabeça", casual: "casual",
+    musica: "música", vida: "vida no campo", sobrevivencia: "sobrevivência", metroidvania: "metroidvania" };
+  var ehRPG = function (gn) { return gn === "rpg" || gn === "rpgnicho"; };
+  function pistasDe(s) { var k = {}, f = s.indexOf("."); if (f < 0) f = s.length; for (var i = 0; i + 1 < f; i += 2) k[s.substr(i, 2)] = 1; return k; }
+  J.forEach(function (j) { j.k = pistasDe(j[14][1]); j.gn = j[14][0]; });
+  function notaJ(j) { return j[14][6] || j[3] || (j[5] >= 200 && j[4] ? Math.round(j[4] / 5) : 0); }
+  var BASE = (function () { var c = {}, n = 0; J.forEach(function (j) { n++; for (var x in j.k) c[x] = (c[x] || 0) + 1; }); return { n: n, c: c }; })();
+  function taxa(c) { return ((BASE.c[c] || 0) + 1) / (BASE.n + 1); }
+
+  // nome da série (igual ao da Estante do Switch)
+  var VAZIAS = new Set("the of a an and to in on".split(" ")), ROMANOS = /^(i|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii|xiii|xiv|xv|xvi|0|\d+)$/;
+  var COMUNS = new Set("the of a an and to in on edition deluxe definitive remastered remaster remake hd collection complete ultimate special legacy classic director cut game games switch nintendo playstation ps4 world legend story tales quest adventure adventures saga chronicles new super".split(" "));
+  var chC = {};
+  function chaves(n) {
+    if (chC[n]) return chC[n];
+    var low = n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    var all = low.match(/[a-z0-9]+/g) || [], ws = [], i;
+    for (i = 0; i < all.length; i++) if (!VAZIAS.has(all[i])) ws.push(all[i]);
+    var k2 = [], num = false;
+    for (i = 0; i < ws.length && k2.length < 2; i++) { if (ROMANOS.test(ws[i])) { num = true; break; } k2.push(ws[i]); }
+    var so1 = false;
+    if (ws.length && ws[0].length >= 5) {
+      if (num && k2.length === 1) so1 = true;
+      else { var p = low.indexOf(ws[0]); var resto = p >= 0 ? low.slice(p + ws[0].length).replace(/^\s+/, "") : ""; so1 = /^[:\-–]/.test(resto); }
+    }
+    return (chC[n] = { k2: k2.length === 2 ? k2.join(" ") : null, k1: so1 ? ws[0] : null,
+      ws: ws.filter(function (w) { return w.length >= 4 && !COMUNS.has(w) && !ROMANOS.test(w); }) });
   }
-  function recomendados(n) {
-    var g = gosto();
-    var arr = J.filter(function (j) { return passaBase(j, { extra: true, obscuro: true, nao: true }) && !temMarca(j[1]); });
-    arr.forEach(function (j) { j.pv = g(j); });
-    arr.sort(function (a, b) { return b.pv - a.pv; });
+
+  // ---------- marcações da Estante do Switch (mesmo endereço luisgabriel102.github.io = mesmo navegador) ----------
+  var SWK = "estante-switch-v1";
+  function marcasSwitch() {
+    if (A.semSwitch) return [];
+    var s = ler(SWK, null), r = [];
+    if (!s || typeof s !== "object") return r;
+    (s.fav || []).forEach(function (id) { r.push([id, "deu estrela no Switch"]); });
+    Object.keys(s.mt || {}).forEach(function (id) { if (s.mt[id]) r.push([id, s.mt[id] === "pc" ? "está traduzindo no Switch" : "traduziu no Switch"]); });
+    Object.keys(s.pl || {}).forEach(function (id) {
+      var o = s.pl[id] || {};
+      if (o.q === 1) r.push([id, "quer traduzir no Switch"]); else if (o.w === 1) r.push([id, "quer jogar no Switch"]); else if (o.j === 1) r.push([id, "já jogou no Switch"]);
+    });
+    (s.sel || []).forEach(function (id) { r.push([id, "marcou no Switch"]); });
+    return r;
+  }
+  // o catálogo do Switch (nome, gênero e pistas de 19 mil jogos) só é baixado se houver marcações de lá neste navegador
+  var swCarregando = false;
+  function carregarSwitch() {
+    if (window.SW_CAT || swCarregando || !marcasSwitch().length) return;
+    swCarregando = true;
+    var sc = document.createElement("script");
+    sc.src = "switch.js?v=8d429bf0";
+    sc.onload = function () { VER++; barra(); secoesVelhas = true; if (modo === "cat") refazerSecoes(); else montarLista(); };
+    document.head.appendChild(sc);
+  }
+
+  // ---------- o seu perfil: tudo o que você marcou (aqui e no Switch) ----------
+  var VER = 1, PERF = null, CACHE_N = {}, CACHE_T = {};
+  var NOME_PISTA = { hi: "história forte", gr: "grupo de heróis", ta: "combate tático", cb: "cartas", jr: "cara de JRPG clássico", mo: "monstros pra pegar",
+    de: "mistério pra resolver", cy: "ficção científica", fz: "fazenda", vn: "muito texto e história", hr: "terror", tb: "combate por turnos",
+    px: "visual em pixel", mz: "masmorra", lj: "livro-jogo", rl: "roguelike", sv: "sobrevivência", ow: "mundo aberto" };
+  var NOMES_P = Object.keys(NOME_PISTA);
+  var NEG = { es: ["É jogo de esporte", 2.5, 1], co: ["É jogo de corrida", 2, 1], fe: ["É jogo de festa e minigames", 1.8, 1],
+    mp: ["É basicamente multijogador: a graça é jogar com outras pessoas", 2, 0], lu: ["É jogo de luta", 1.2, 1], ti: ["É jogo de tiro", 0.8, 1],
+    ca: ["É jogo casual (cartas, mahjong, achar objetos…)", 1.5, 1], ed: ["Nem é bem um jogo: é app ou educativo", 3, 0],
+    ki: ["É feito pra criança", 1.2, 0], ac: ["Pede muito reflexo e ação rápida", 0.8, 0], hr: ["É de terror", 0.6, 0],
+    pz: ["É mais quebra-cabeça do que história", 0.6, 0] };
+  var NEGK = Object.keys(NEG);
+  var TEXTO = { rpg: 1, rpgnicho: 1, vn: 1, historia: 1, investigacao: 1, tatica: 1 };
+  function perfil() {
+    if (PERF && PERF.ver === VER) return PERF;
+    var itens = [], vistoSw = {};
+    function add(it) { itens.push(it); }
+    var porSt = { q: "quer traduzir", t: "está traduzindo", p: "traduziu" };
+    J.forEach(function (j) {
+      var sl = j[1], por = val("fav", sl) ? "deu estrela" : val("st", sl) ? porSt[val("st", sl)] : val("mod", sl) ? "quer fazer mod" : "";
+      if (!por) return;
+      if (j[14][8]) vistoSw[j[14][8]] = 1;
+      add({ n: j[0], gn: j.gn, k: j.k, ed: j[14][10], por: por, sl: sl, hl: j[14][7] });
+    });
+    var sw = (E.swPadrao || []).map(function (p) { return [p[0], p[4], p]; });
+    if (window.SW_CAT) marcasSwitch().forEach(function (m) { var c = window.SW_CAT[m[0]]; if (c) sw.push([m[0], m[1], [m[0], c[0], c[1], c[2]]]); });
+    var swPor = {};
+    sw.forEach(function (m) {
+      if (!swPor[m[0]]) swPor[m[0]] = m[1];
+      if (vistoSw[m[0]]) return; vistoSw[m[0]] = 1;
+      var c = m[2], si = c[3] || "", f = si.indexOf(".");
+      add({ n: c[1], gn: c[2], k: pistasDe(si), ed: f >= 0 ? si.slice(f + 1) : "", por: m[1], sw: m[0], hl: 0 });
+    });
+    var gen = {}, cod = {}, serie = {}, eds = {}, curto = 0, longo = 0, comH = 0;
+    itens.forEach(function (it) {
+      it.ch = chaves(it.n);
+      gen[it.gn] = (gen[it.gn] || 0) + 1;
+      for (var x in it.k) cod[x] = (cod[x] || 0) + 1;
+      if (it.ch.k2) (serie["2:" + it.ch.k2] = serie["2:" + it.ch.k2] || []).push(it);
+      if (it.ch.k1) (serie["1:" + it.ch.k1] = serie["1:" + it.ch.k1] || []).push(it);
+      if (it.ed) (eds[it.ed + "|" + it.gn] = eds[it.ed + "|" + it.gn] || []).push(it);
+      if (it.hl) { comH++; if (it.hl <= 4) curto++; if (it.hl >= 80) longo++; }
+    });
+    var n = itens.length || 1, gmax = 0, gtop = "";
+    for (var g in gen) if (gen[g] > gmax) { gmax = gen[g]; gtop = g; }
+    var lf = {}, gostaSet = {}, negW = {};
+    for (var y in cod) lf[y] = (cod[y] / n) / taxa(y);
+    NOMES_P.forEach(function (x) { if ((cod[x] || 0) >= 3 && lf[x] >= 1.4) gostaSet[x] = 1; });
+    NEGK.forEach(function (x) { var l = lf[x] || 0; if (l < 0.5) negW[x] = NEG[x][1] * (l < 0.2 ? 1 : 0.6); });
+    PERF = { ver: VER, itens: itens, n: itens.length, nn: n, gen: gen, gtop: gtop, cod: cod, lf: lf, serie: serie, eds: eds, gostaSet: gostaSet, negW: negW,
+      swPor: swPor, daqui: itens.filter(function (i) { return !i.sw; }).length, doSw: itens.filter(function (i) { return i.sw; }).length,
+      curto: comH >= 10 ? curto / comH : 0.5, longo: comH >= 10 ? longo / comH : 0.5 };
+    CACHE_N = {}; CACHE_T = {};
+    return PERF;
+  }
+  function outro(l, j) { if (l) for (var i = 0; i < l.length; i++) if (l[i].sl !== j[1] && l[i].sw !== j[14][8]) return l[i]; return null; }
+  function mesmaSerie(j, p) { var ch = chaves(j[0]); return outro(ch.k2 && p.serie["2:" + ch.k2], j) || outro(ch.k1 && p.serie["1:" + ch.k1], j) || null; }
+  function quem(it) { return it.n + ", que você " + it.por; }
+  function listaE(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " e " + a[a.length - 1]; }
+  var FALA_RPG = { px: 1, mz: 1, lj: 1, rl: 1, tb: 1 }, FALA_TAT = { tb: 1, ta: 1 };
+
+  // a conta (com texto = monta também as frases da ficha; a conta é a mesma)
+  function avaliar(j, comTexto) {
+    var p = perfil(), sl = j[1], G = j[14], k = j.k, gn = j.gn, s = 0, forca = null, i, x;
+    var pros = comTexto ? [] : null, contras = comTexto ? [] : null;
+    function pro(t, w) { s += w; if (pros && t) pros.push([t, w]); }
+    function contra(t, w) { s -= w; if (contras && t) contras.push([t, w]); }
+    // vetos
+    if (G[3] === "ms") { contra("Romance só do mesmo sexo — fora do que você quer", 10); forca = "nao"; }
+    else if (G[3] === "ot") { contra("A protagonista é mulher e namora homens (estilo otome)", 10); forca = "nao"; }
+    else if (G[3] === "vt") { contra("Está entre os seus vetados (Estante do Switch)", 10); forca = "nao"; }
+    if (G[9]) contra("Só funciona com internet", 2);
+    // romance: o que você mais quer
+    var rom = G[2];
+    if (!forca) {
+      if (rom === "sim") pro(k.cs ? "Tem romance de verdade: é o centro da história, e dá pra casar" : "Tem romance de verdade: é o centro da história", 3);
+      else if (rom === "opc") pro(k.cs ? "Dá pra namorar e até casar (o romance é opcional)" : "Dá pra namorar: tem romance opcional", 2.6);
+      else if (rom === "leve") pro("Tem um romance de fundo, leve", 0.6);
+      else if (rom !== "nao" && (k.nm || k.cs)) pro("Fala em " + (k.cs ? "casamento" : "romance") + " (ainda não conferido)", 0.8);
+      else if (rom === "nao") contra("Não tem romance — o que você mais procura", 1);
+    }
+    // série, editora e gênero
+    var ser = mesmaSerie(j, p), falou = {};
+    if (ser) pro("Da mesma série de " + quem(ser), 2.2);
+    else if (G[10]) { var edIt = outro(p.eds[G[10] + "|" + gn], j); if (edIt) pro("Da mesma editora de " + quem(edIt), 0.8); }
+    var share = (p.gen[gn] || 0) / p.nn;
+    if (ehRPG(gn)) {
+      var retro = [];
+      if (k.px) retro.push("em pixel"); if (k.mz) retro.push("com masmorra"); if (k.lj) retro.push("estilo livro-jogo");
+      if (k.rl) retro.push("roguelike"); if (k.tb) retro.push("por turnos");
+      if (gn === "rpgnicho" || k.px || k.mz || k.lj) pro(retro.length ? "RPG " + listaE(retro) : "RPG retrô, de nicho", 2.6);
+      else pro((p.gtop && ehRPG(p.gtop) ? "É RPG, o gênero que você mais marca" : "É RPG, que você adora") + (k.tb ? " — e por turnos" : ""), 2);
+      falou = FALA_RPG;
+    } else if (gn === "tatica" && share >= 0.03) { pro("Tática" + (k.tb ? " por turnos" : ""), 1 + Math.min(1, share * 6)); falou = FALA_TAT; }
+    else if (share >= 0.08) pro("É de " + (GN_NOME[gn] || gn) + ": " + Math.round(share * 100) + "% do que você marcou é desse tipo", Math.min(1.5, share * 4));
+    var gosta = [];
+    for (i = 0; i < NOMES_P.length; i++) { x = NOMES_P[i]; if (k[x] && !falou[x] && p.gostaSet[x]) gosta.push(x); }
+    if (gosta.length) {
+      gosta.sort(function (a, b) { return (p.lf[b] || 0) - (p.lf[a] || 0); }); gosta = gosta.slice(0, 2);
+      pro("Tem " + listaE(gosta.map(function (y) { return NOME_PISTA[y]; })) + ", que aparece" + (gosta.length > 1 ? "m" : "") + " muito no que você marca", 0.5 * gosta.length);
+    }
+    // nota
+    var nt = notaJ(j);
+    if (nt >= 85) pro("Os jogadores adoram: nota " + nt + "/100", 1.2);
+    else if (nt >= 75) pro("Bem avaliado: nota " + nt + "/100", 0.6);
+    else if (nt && nt < 60) contra("Nota baixa: " + nt + "/100", nt < 50 ? 3 : 2.2);
+    else if (nt && nt < 68) contra("Nota só mediana: " + nt + "/100", 0.4);
+    // idioma (você traduz: só inglês não é defeito grave). Só se sabe pelo Switch.
+    if (val("st", sl) === "q") pro("Está no seu Quero traduzir", 1);
+    var h = G[7];
+    if (G[5] === "dub") pro("Dublado em PT-BR (pelo menos no Switch)", 0.6);
+    else if (G[5] === "pt") pro("Tem PT-BR oficial (pelo menos no Switch)", 0.5);
+    else if (G[5] === "fa") pro("Já tem tradução de fã pronta (no Switch)", 0.4);
+    else if (G[8] && !forca) {
+      var peq = (h && h <= 15) || k.cu, lon = h >= 40 || k.lg;
+      if (k.st) pro("Quase não tem texto: nem precisa traduzir", 0.4);
+      else if (peq && !lon) pro("Só em inglês — mas é pequeno, dá pra você traduzir", 0.3);
+      else if (lon && TEXTO[gn]) contra("Só em inglês e longo: muito texto pra traduzir", 0.6);
+      else contra("Só em inglês: fica pra você traduzir", 0.2);
+    }
+    // tipos que você não marca
+    var negou = false;
+    for (i = 0; i < NEGK.length; i++) {
+      x = NEGK[i];
+      if (!k[x] || !p.negW[x]) continue;
+      var nd = NEG[x];
+      contra(nd[0] + (nd[2] ? ((p.cod[x] || 0) ? " — tipo que você quase não marca" : " — tipo que você nunca marca") : ""), p.negW[x]);
+      negou = true;
+    }
+    if (!negou && !forca && p.n >= 15 && !ehRPG(gn)) {
+      if (!p.gen[gn]) contra("Você nunca marcou nada de " + (GN_NOME[gn] || gn), 1.2);
+      else if (share < 0.03) contra("Você quase não marca jogos de " + (GN_NOME[gn] || gn), 0.6);
+    }
+    if (h >= 80 && p.longo < 0.08) contra("Muito longo: ~" + Math.round(h) + " h só a história", 0.4);
+    else if (h && h <= 4 && p.curto < 0.08) contra("Bem curtinho: ~" + h.toLocaleString("pt-BR") + " h de jogo", 0.3);
+    // você já mostrou interesse (aqui ou no mesmo jogo na Estante do Switch)
+    var noSw = G[8] && p.swPor[G[8]];
+    if (val("fav", sl) || (noSw && /estrela/.test(noSw))) s += 1.5; else if (val("mod", sl) || val("st", sl) || noSw) s += 1;
+    var nivel = forca ? "nao" : s >= 3 ? "sim" : s <= 0 ? "nao" : "talvez";
+    var r = { nivel: nivel, s: Math.round(s * 10) / 10 };
+    if (comTexto) {
+      var ord = function (a, b) { return b[1] - a[1]; };
+      r.ja = val("fav", sl) ? "★ Você já deu estrela neste jogo." : val("st", sl) ? NOME_ST[val("st", sl)] + ": já está no seu projeto." :
+        noSw ? (/estrela/.test(noSw) ? "★ Você deu estrela neste jogo na Estante do Switch." : "Na Estante do Switch, você " + noSw.replace(/ no Switch$/, "") + " este jogo.") : "";
+      r.pros = forca ? [] : pros.sort(ord).slice(0, 4).map(function (y) { return y[0]; });
+      r.contras = contras.sort(ord).slice(0, 4).map(function (y) { return y[0]; });
+      r.forca = forca;
+    }
+    return r;
+  }
+  // nota de 0 a 100 + cor (guardada até você mudar alguma marcação)
+  var COR = { sim: "v", talvez: "a", nao: "r" }, BOLA = { v: "🟢", a: "🟡", r: "🔴" }, VEREDITO = { v: "Acho que você vai gostar", a: "Talvez", r: "Acho que não" };
+  function notaGosto(j) {
+    perfil();
+    var r = CACHE_N[j[1]];
+    if (r) return r;
+    var a = avaliar(j, false), n = Math.round(50 + a.s * 8);
+    n = a.nivel === "nao" && j[14][3] ? 0 : Math.max(a.nivel === "sim" ? 74 : a.nivel === "talvez" ? 51 : 0, Math.min(a.nivel === "nao" ? 50 : a.nivel === "talvez" ? 73 : 100, n));
+    return (CACHE_N[j[1]] = { n: n, cor: COR[a.nivel] });
+  }
+  function maisSuaCara(n) {
+    var p = perfil();
+    var arr = J.filter(function (j) { return passaBase(j, { extra: true, obscuro: false, nao: true }) && !temMarca(j[1]) && !(j[14][8] && p.swPor[j[14][8]]) && (j[5] >= 5 || j[14][8]); });
+    arr.sort(function (a, b) { return (notaGosto(b).n - notaGosto(a).n) || (b[5] - a[5]); });
     return arr.slice(0, n);
+  }
+  function blocoGosto(j) {
+    var r = avaliar(j, true), c = COR[r.nivel];
+    var li = function (l, vazio) { return l.length ? l.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") : '<li class="w-nada">' + vazio + "</li>"; };
+    var p = perfil();
+    return '<div class="w-pv w-' + c + '"><div class="w-cab"><span class="w-ico" aria-hidden="true">' + BOLA[c] + '</span><div><span class="w-rot">Pra você</span><span class="w-ver">' + VEREDITO[c] + "</span></div></div>" +
+      (r.ja ? '<p class="w-ja">' + esc(r.ja) + "</p>" : "") + '<div class="w-cols"><div class="w-col w-pro"><h3>Por que você gostaria</h3><ul>' + li(r.pros, r.forca ? "Não importa: está vetado" : "Nada em especial que puxe pro seu gosto") + "</ul></div>" +
+      '<div class="w-col w-contra"><h3>Por que talvez não gostaria</h3><ul>' + li(r.contras, "Nada contra que eu tenha achado") + "</ul></div></div>" +
+      '<p class="w-base">Pela sua conta: ' + p.daqui + " marcação(ões) aqui" + (p.doSw ? " + " + p.doSw + " da Estante do Switch" : "") + ".</p></div>";
   }
 
   // ---------- card ----------
   function card(j) {
     var sl = j[1], st = val("st", sl), fav = !!val("fav", sl), mod = !!val("mod", sl);
     var img = IMG(j);
-    var selos = "";
-    if (j[3]) selos += '<span class="sc ' + (j[3] >= 75 ? "mb" : j[3] >= 50 ? "mm" : "mr") + '" title="Nota da crítica">' + j[3] + "</span>";
+    // selos como na Estante do Switch: bolinha, PT-BR, nota, horas, romance; depois os do PS4 (Japão, só PS)
+    var G = j[14], ng = notaGosto(j), nt = notaJ(j), selos = "";
+    selos += '<span class="sc bol" title="' + VEREDITO[ng.cor] + '">' + BOLA[ng.cor] + "</span>";
+    if (G[5] === "dub") selos += '<span class="sc pt" title="Dublado em português (versão de Switch)">🎙 PT-BR</span>';
+    else if (G[5] === "pt") selos += '<span class="sc pt" title="Português oficial (versão de Switch; no PS4 costuma ser igual)">💬 PT-BR</span>';
+    else if (G[5] === "fa") selos += '<span class="sc fa" title="Tradução de fã pronta (Switch)">💬 Fã</span>';
+    if (nt) selos += nt < 60 ? '<span class="sc mr" title="Nota baixa">👎 ' + nt + "</span>" : '<span class="sc ' + (nt >= 75 ? "mb" : "mm") + '" title="Nota">★ ' + nt + "</span>";
+    if (G[7]) selos += '<span class="sc" title="História principal (HowLongToBeat)">⏱ ' + (G[7] < 10 ? G[7].toLocaleString("pt-BR") : Math.round(G[7])) + " h</span>";
+    if (G[2] === "sim" || G[2] === "opc") selos += '<span class="sc rom" title="' + (G[2] === "sim" ? "Romance central" : "Dá pra namorar") + '">♥</span>';
+    else if (G[2] === "nc") selos += '<span class="sc" title="Fala em romance, mas ninguém conferiu">? romance</span>';
     if (soJP(j)) selos += '<span class="sc jp" title="No PS4, só saiu no Japão">Só Japão</span>';
     if (soPS(j)) selos += '<span class="sc so">Só PS</span>';
     else if (semPC(j)) selos += '<span class="sc so">Sem PC</span>';
-    if (ANO(j)) selos += '<span class="sc">' + ANO(j) + "</span>";
     var marcas = (st ? '<span class="marca" title="' + NOME_ST[st] + '">' + ICONE_ST[st] + "</span>" : "") + (mod ? '<span class="marca" title="Quero fazer mod">🛠️</span>' : "");
     return '<div class="card' + (val("nao", sl) ? " nao" : "") + '" data-s="' + esc(sl) + '">' +
       '<button class="capa" type="button" data-abrir aria-label="Abrir ' + esc(j[0]) + '">' +
@@ -494,8 +739,10 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     });
     var mods = J.filter(function (j) { return val("mod", j[1]); });
     if (mods.length) S.push({ id: "mod", t: "🛠️ Quero fazer mod", jogos: mods, ver: { marca: "mod", ordem: "pop" } });
-    var g = gosto();
-    if (g.tot >= 3) S.push({ id: "pv", t: "✨ Para você", d: "Parecidos com o que você marcou.", jogos: recomendados(40), ver: { ordem: "pv", obscuro: true } });
+    S.push({ id: "cara", t: "🟢 Mais a sua cara", d: "Os que mais combinam com o que você marca (romance, RPG, português, gêneros), fora os que você já marcou aqui ou na Estante do Switch.", jogos: maisSuaCara(60), ver: { ordem: "pv", cor: "v" } });
+    var roms = J.filter(function (j) { return passaBase(j, base) && (j[14][2] === "sim" || j[14][2] === "opc") && !j[14][3]; })
+      .sort(function (a, b) { return (notaGosto(b).n - notaGosto(a).n) || (b[5] - a[5]); });
+    S.push({ id: "rom", t: "♥ Com romance", d: "Romance central ou dá pra namorar (conferido na Estante do Switch).", jogos: roms, ver: { rom: "tem", ordem: "pv" } });
     S.push({ id: "japao", t: "🇯🇵 Só saiu no Japão", d: "A versão de PS4 nunca saiu no Ocidente: os que mais precisam de tradução.", jogos: pega(soJP), ver: { onde: "jp", ordem: "pop" } });
     S.push({ id: "so", t: "🔒 Só no PlayStation", d: "Não saíram no PC, no Xbox nem na Nintendo.", jogos: pega(soPS), ver: { onde: "so", ordem: "pop" } });
     S.push({ id: "jp", t: "🎌 JRPG, anime e visual novel sem versão de PC", d: "Os candidatos mais fortes para tradução.", jogos: pega(function (j) { return semPC(j) && TAGJP.some(function (t) { return j[9].indexOf(t) >= 0; }); }), ver: { onde: "sopc", tag: -2, ordem: "pop" } });
@@ -530,10 +777,13 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (F.tag !== -1) ch.push(["tag", NOME_TAG(F.tag)]);
     if (F.onde) ch.push(["onde", { sopc: "Sem versão de PC", sonin: "Não saiu na Nintendo", so: "Só no PlayStation", jp: "Só saiu no Japão" }[F.onde]]);
     if (F.meta) ch.push(["meta", "Crítica " + F.meta + "+"]);
+    if (F.cor) ch.push(["cor", F.cor.split("").map(function (c) { return BOLA[c]; }).join(" ") + " pra você"]);
+    if (F.rom) ch.push(["rom", { tem: "♥ Com romance", sim: "Romance central", opc: "Dá pra namorar", leve: "Romance de fundo", nao: "Sem romance", nc: "Romance não conferido" }[F.rom]]);
+    if (F.pt) ch.push(["pt", F.pt === "pt" ? "💬 PT-BR (no Switch)" : "💬 Tradução de fã"]);
     if (F.obscuro) ch.push(["obscuro", "Sem os desconhecidos"]);
     if (!F.extra) ch.push(["extra", "Com demos e DLCs"]);
     if (!F.nao) ch.push(["nao", "Com os dispensados"]);
-    var ord = { pop: "mais populares", pv: "parecidos com o que você marcou", meta: "nota da crítica", nota: "nota do público", novo: "mais novos", velho: "mais antigos", az: "A–Z" }[F.ordem];
+    var ord = { pop: "mais populares", pv: "mais a sua cara", meta: "nota da crítica", nota: "nota do público", novo: "mais novos", velho: "mais antigos", az: "A–Z" }[F.ordem];
     $("ativos").innerHTML = "<p><b>" + fmt(LISTA.length) + "</b> " + (LISTA.length === 1 ? "jogo" : "jogos") + " · " + ord + "</p>" +
       ch.map(function (c) { return '<button class="ch" type="button" data-tira="' + c[0] + '" aria-label="Tirar filtro ' + esc(c[1]) + '">' + esc(c[1]) + "</button>"; }).join("");
     mais();
@@ -575,7 +825,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   // O card muda na hora (atualizarCards); as seções se reorganizam só quando você volta para o Catálogo,
   // fecha o Avaliar ou chega coisa da sincronização — e sempre segurando a tela no mesmo lugar.
   var secoesVelhas = false;
-  function depoisDeMudar() { barra(); secoesVelhas = true; }
+  function depoisDeMudar() { VER++; barra(); secoesVelhas = true; }
   function refazerSecoes() { if (secoesVelhas) { secoesVelhas = false; montarSecoes(true); } }
   // atualiza só os cards de um jogo na tela (sem perder a rolagem)
   function atualizarCards(sl) {
@@ -628,7 +878,12 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       '<div class="f-capa">' + (IMG(j) ? '<img alt="" src="' + IMG(j) + '">' : "") + '<button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div>' +
       '<div class="f-corpo"><h2>' + esc(j[0]) + "</h2>" +
       '<p class="f-linha">' + esc(dt) + (gens ? " · " + esc(gens) : "") + "</p>" + datasReg +
+      blocoGosto(j) +
+      (j[14][4] ? '<p class="f-rom">♥ ' + esc(j[14][4]) + ' <span style="color:var(--muted);font-size:12.5px">(anotado na Estante do Switch)</span></p>' : "") +
       '<div class="f-notas">' +
+      (j[14][6] ? '<span class="nota-box ' + (j[14][6] >= 75 ? "mb" : j[14][6] >= 60 ? "mm" : "mr") + '"><b>' + j[14][6] + "</b>nota (Estante do Switch)</span>" : "") +
+      (j[14][7] ? '<span class="nota-box"><b>' + (j[14][7] < 10 ? j[14][7].toLocaleString("pt-BR") : Math.round(j[14][7])) + " h</b>história principal</span>" : "") +
+      (j[14][5] ? '<span class="nota-box"><b>' + { dub: "🎙 PT-BR", pt: "💬 PT-BR", fa: "💬 Fã" }[j[14][5]] + "</b>" + (j[14][5] === "fa" ? "tradução de fã" : "oficial") + " no Switch</span>" : "") +
       (j[3] ? '<span class="nota-box ' + (j[3] >= 75 ? "mb" : j[3] >= 50 ? "mm" : "mr") + '"><b>' + j[3] + "</b>crítica</span>" : "") +
       (j[4] && j[5] >= 20 ? '<span class="nota-box"><b>' + (j[4] / 100).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "</b>público (de 5)</span>" : "") +
       (daWiki(j) ? "" : '<span class="nota-box"><b>' + fmt(j[5]) + "</b>pessoas têm na RAWG</span>") + "</div>" +
@@ -721,21 +976,34 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       '<div class="campo">Gênero<div class="chips" id="ff-gen">' + gens + "</div></div>" +
       '<div class="duas"><label class="campo">Estilo<select id="ff-tag">' + tags + "</select></label>" +
       '<label class="campo">Onde mais saiu<select id="ff-onde">' + op("", "Tanto faz", F.onde) + op("sopc", "Não saiu no PC", F.onde) + op("sonin", "Não saiu na Nintendo", F.onde) + op("so", "Só no PlayStation", F.onde) + op("jp", "🇯🇵 Só saiu no Japão", F.onde) + "</select></label>" +
+      '<div class="campo" style="grid-column:1/-1">Pra você<div class="chips" id="ff-cor">' + ["v", "a", "r"].map(function (c) {
+        return '<button class="chip" type="button" data-fc="' + c + '" aria-pressed="' + (F.cor.indexOf(c) >= 0) + '">' + BOLA[c] + " " + VEREDITO[c] + "</button>";
+      }).join("") + "</div></div>" +
+      '<label class="campo">Romance<select id="ff-rom">' + op("", "Tanto faz", F.rom) + op("tem", "♥ Com romance (central ou dá pra namorar)", F.rom) + op("sim", "Romance central", F.rom) +
+      op("opc", "Dá pra namorar", F.rom) + op("leve", "Romance de fundo", F.rom) + op("nao", "Sem romance", F.rom) + op("nc", "Fala em romance (não conferido)", F.rom) + "</select></label>" +
+      '<label class="campo">Português<select id="ff-pt">' + op("", "Tanto faz", F.pt) + op("pt", "💬 Tem PT-BR (no Switch)", F.pt) + op("fa", "💬 Tem tradução de fã", F.pt) + "</select></label>" +
       '<label class="campo">Nota da crítica<select id="ff-meta">' + op(0, "Qualquer nota", F.meta) + op(60, "60 ou mais", F.meta) + op(75, "75 ou mais", F.meta) + op(85, "85 ou mais", F.meta) + "</select></label>" +
-      '<label class="campo">Ordenar<select id="ff-ordem">' + op("pop", "Mais populares", F.ordem) + op("pv", "Para você (pelo que marquei)", F.ordem) + op("meta", "Nota da crítica", F.ordem) +
+      '<label class="campo">Ordenar<select id="ff-ordem">' + op("pop", "Mais populares", F.ordem) + op("pv", "🎯 Mais a sua cara", F.ordem) + op("meta", "Nota da crítica", F.ordem) +
       op("nota", "Nota do público", F.ordem) + op("novo", "Mais novos", F.ordem) + op("velho", "Mais antigos", F.ordem) + op("az", "A–Z", F.ordem) + "</select></label></div>" +
       '<label class="check"><input type="checkbox" id="ff-extra"' + (F.extra ? " checked" : "") + "> Esconder demos, DLCs e edições repetidas</label>" +
       '<label class="check"><input type="checkbox" id="ff-nao"' + (F.nao ? " checked" : "") + "> Esconder os que dispensei</label>" +
       '<label class="check"><input type="checkbox" id="ff-obscuro"' + (F.obscuro ? " checked" : "") + "> Esconder os quase desconhecidos</label>",
       '<button class="btn" type="button" id="ff-limpar">Limpar</button><button class="btn forte" type="button" id="ff-ver">Ver jogos</button>');
     var ler = function () {
-      F.marca = $("ff-marca").value; F.tag = +$("ff-tag").value; F.onde = $("ff-onde").value; F.meta = +$("ff-meta").value; F.ordem = $("ff-ordem").value;
+      F.rom = $("ff-rom").value; F.pt = $("ff-pt").value; F.marca = $("ff-marca").value; F.tag = +$("ff-tag").value; F.onde = $("ff-onde").value; F.meta = +$("ff-meta").value; F.ordem = $("ff-ordem").value;
       F.extra = $("ff-extra").checked; F.nao = $("ff-nao").checked; F.obscuro = $("ff-obscuro").checked;
       var n = filtrados(F, tira(busca.trim())).length;
       $("ff-ver").textContent = "Ver " + fmt(n) + (n === 1 ? " jogo" : " jogos");
     };
     $("dlg-c").onchange = ler;
     if (!filtrosAntes) filtrosAntes = JSON.stringify(F);
+    $("ff-cor").onclick = function (e) {
+      var b = e.target.closest("[data-fc]"); if (!b) return;
+      var c = b.dataset.fc, on = F.cor.indexOf(c) >= 0;
+      F.cor = on ? F.cor.replace(c, "") : F.cor + c;
+      b.setAttribute("aria-pressed", !on);
+      ler();
+    };
     $("ff-gen").onclick = function (e) {
       var b = e.target.closest("[data-fg]"); if (!b) return;
       F.gen = +b.dataset.fg;
@@ -763,16 +1031,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- ações das pílulas ----------
   var ACOES = {};
-  ACOES.pravoce = function () {
-    var g = gosto();
-    if (g.tot < 3) {
-      abrirDlg("✨ Para você", '<p>Marque pelo menos <b>3 jogos</b> (★ interesse, tradução ou mod) e eu monto aqui os parecidos com o seu gosto.</p>' +
-        '<p>O jeito mais rápido é o <b>🃏 Avaliar jogos</b>: um jogo por vez, é só dizer sim ou não.</p>',
-        '<button class="btn forte" type="button" data-acao="avaliar">🃏 Avaliar jogos</button>');
-      return;
-    }
-    verComo({ ordem: "pv", obscuro: true });
-  };
+  ACOES.pravoce = function () { verComo({ ordem: "pv", cor: "v" }); };
   ACOES.roleta = function () {
     var base = filtrados(F, tira(busca.trim())).filter(function (j) { return !val("nao", j[1]); });
     if (!base.length) base = J.filter(function (j) { return passaBase(j, PADRAO); });
@@ -836,6 +1095,10 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       '<div class="num"><b>' + (c.q + c.t) + "</b><span>🎯🔧 na fila de tradução</span></div>" +
       '<div class="num"><b>' + lista("mod").length + "</b><span>🛠️ pra fazer mod</span></div></div>" +
       (nm ? "<h3>Gêneros do que você marcou</h3>" + barras(E.generos.map(function (g, i) { return [g, mg[i]]; }).filter(function (p) { return p[1]; }).sort(function (a, b) { return b[1] - a[1]; })) : "") +
+      "<h3>Pra você (pelo seu gosto)</h3>" + barras((function () {
+        var c = { v: 0, a: 0, r: 0 }; vivos.forEach(function (j) { c[notaGosto(j).cor]++; });
+        return [["🟢 Vai gostar", c.v], ["🟡 Talvez", c.a], ["🔴 Acho que não", c.r]];
+      })()) +
       "<h3>Jogos por gênero</h3>" + barras(ordG) +
       "<h3>Lançamentos por ano</h3>" + barras(Object.keys(anos).sort().map(function (a) { return [a, anos[a]]; })));
   };
@@ -843,6 +1106,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var nNao = lista("nao").length;
     abrirDlg("⚙️ Ajustes",
       '<div class="campo">Tema<div class="chips"><button class="chip" type="button" data-tema="escuro" aria-pressed="' + (A.tema !== "claro") + '">Azul e preto</button><button class="chip" type="button" data-tema="claro" aria-pressed="' + (A.tema === "claro") + '">Claro</button></div></div>' +
+      '<div class="campo">Estante do Switch<label class="check" style="font-weight:400;color:var(--ink)"><input type="checkbox" id="aj-sw"' + (A.semSwitch ? "" : " checked") + "> Usar as minhas marcações da Estante do Switch (deste navegador) para entender o meu gosto</label>" +
+      '<p style="margin:0;font-weight:400">' + (function () { var p = perfil(); return "Agora a conta usa " + p.daqui + " marcação(ões) daqui e " + p.doSw + " da Estante do Switch" + (marcasSwitch().length && !window.SW_CAT ? " (carregando as do Switch…)" : "") + "."; })() + "</p></div>" +
       '<div class="campo">Dispensados<p style="margin:0;font-weight:400;color:var(--ink)">' + nNao + ' jogo(s) marcados com ✖ (também pelo Avaliar).</p>' +
       (nNao ? '<div><button class="btn" type="button" id="aj-nao">Trazer todos de volta</button></div>' : "") + "</div>" +
       '<div class="campo">Cópia de segurança<p style="margin:0;font-weight:400;color:var(--ink)">Baixa um arquivo com todas as suas marcações e anotações, ou carrega um de volta.</p>' +
@@ -855,6 +1120,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       };
     });
     if (nNao) $("aj-nao").onclick = function () { lista("nao").forEach(function (sl) { M.nao[sl] = { v: null, t: Date.now() }; }); gravar(KEY, M); depoisDeMudar(); if (window.SYNC) window.SYNC.agendar(); ACOES.ajustes(); };
+    $("aj-sw").onchange = function () { A.semSwitch = !this.checked; gravar(KEY + "-ajustes", A); VER++; carregarSwitch(); depoisDeMudar(); ACOES.ajustes(); };
     $("aj-baixar").onclick = function () {
       var blob = new Blob([JSON.stringify({ app: "estante-ps4", versao: 1, M: M }, null, 1)], { type: "application/json" });
       var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "estante-ps4-marcacoes.json"; a.click();
@@ -884,6 +1150,9 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- novidades ----------
   var NOVIDADES = [
+    ["🟢", "Bolinha do seu gosto", "Como na Estante do Switch: 🟢 vai gostar, 🟡 talvez, 🔴 acho que não, em todas as capas. Na ficha aparecem os motivos dos dois lados."],
+    ["♥", "Romance em primeiro lugar", "O que a Estante do Switch já sabe de romance (central, dá pra namorar, de fundo) e os vetos (só do mesmo sexo, otome) valem aqui também."],
+    ["🔗", "Junto com a Estante do Switch", "As suas estrelas, marcações, planos e traduções de lá ensinam a conta (no mesmo navegador). E aparecem PT-BR, nota e horas de quem também saiu no Switch."],
     ["🇯🇵", "Só saiu no Japão", "Seção e filtro novos com os jogos que nunca saíram no Ocidente. Na ficha aparecem as datas no Japão, EUA e Europa."],
     ["➕", "Os jogos que faltavam", "Comparei com a lista de jogos de PS4 da Wikipédia e entraram os que não estavam aqui (os sem foto na RAWG usam a imagem da Wikipédia)."],
     ["🎨", "Visual novo, azul e preto", "O mesmo jeito da Estante do Switch: catálogo em seções, lista completa e filtros numa folha."],
@@ -903,13 +1172,16 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- avaliar jogos (Tinder) ----------
   var T = { fila: [], i: 0, feitos: [], n: 0 };
+  function motivoTinder(j) {
+    var r = avaliar(j, true), m = r.forca ? r.contras[0] : r.pros[0] || r.contras[0];
+    return m ? '<p class="t-motivo">' + (r.forca || (!r.pros.length) ? "− " : "+ ") + esc(m) + "</p>" : "";
+  }
   function filaTinder() {
-    var g = gosto(), agora = Date.now();
+    var agora = Date.now();
     var base = filtrados(Object.assign({}, F, { marca: "", nao: true }), tira(busca.trim())).filter(function (j) {
       return !temMarca(j[1]) && !(DEPOIS[j[1]] && agora - DEPOIS[j[1]] < 7 * 864e5) && j[5] >= 5;
     });
-    if (g.tot >= 3) { base.forEach(function (j) { j.pv = g(j); }); base.sort(function (a, b) { return b.pv - a.pv; }); }
-    else base.sort(function (a, b) { return b[5] - a[5]; });
+    base.sort(function (a, b) { return (notaGosto(b).n - notaGosto(a).n) || (b[5] - a[5]); });
     return base.slice(0, 400);
   }
   ACOES.avaliar = function () {
@@ -931,7 +1203,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       '<div class="t-palco"><div class="t-cartao" id="t-cartao">' +
       '<span class="t-carimbo sim" id="t-sim">QUERO</span><span class="t-carimbo nao" id="t-nao">NÃO</span>' +
       (IMG(j) ? '<img alt="" src="' + IMG(j) + '">' : '<div class="sem-t"></div>') +
-      '<div class="t-info"><h3>' + esc(j[0]) + "</h3><p>" + (ANO(j) || "sem data") + (gens ? " · " + esc(gens) : "") + (j[3] ? " · crítica " + j[3] : "") + "</p>" +
+      '<div class="t-info"><h3>' + BOLA[notaGosto(j).cor] + " " + esc(j[0]) + "</h3>" + motivoTinder(j) + "<p>" + (ANO(j) || "sem data") + (gens ? " · " + esc(gens) : "") + (j[3] ? " · crítica " + j[3] : "") + "</p>" +
       '<p>' + (soPS(j) ? "🔒 Só no PlayStation" : semPC(j) ? "🔒 Sem versão de PC" : "Também saiu no PC") + (est ? " · " + esc(est) : "") + "</p></div></div></div>" +
       '<div class="t-botoes">' +
       '<button class="t-b" type="button" data-t="nao" title="Não quero (←)"><span>✖</span>Não</button>' +
@@ -1089,6 +1361,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   $("ver").textContent = VERSAO;
   barra();
   montarSecoes();
+  carregarSwitch();
   if (ler(KEY + "-visto", "") !== VERSAO) ACOES.novidades();
 })();
 </script>
