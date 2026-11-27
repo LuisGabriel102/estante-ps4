@@ -101,12 +101,13 @@ h1 { font-size: clamp(26px, 4.4vw, 34px); letter-spacing: -.01em; }
 .sc.fa { background: rgba(154, 90, 0, .92); }
 .sc.rom { background: rgba(180, 36, 95, .92); }
 /* etiqueta de romance na capa, numa linha só dela */
-.romcapa { font-size: 12.5px; font-weight: 700; line-height: 1.2; border-radius: 7px; padding: 3px 8px; color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .45); }
+.romcapa { font-size: 11px; font-weight: 700; line-height: 1.2; border-radius: 6px; padding: 2px 6px; color: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+@media (max-width: 520px) { .romcapa { font-size: 10.5px; padding: 1px 5px; } }
 .romcapa.rom { background: #d6246e; }
 .romcapa.romf { background: rgba(150, 60, 110, .92); font-weight: 600; }
 .romcapa.romn { background: rgba(60, 60, 75, .88); font-weight: 600; }
 .selos-capa .quebra { flex-basis: 100%; height: 0; }
-.card .capa::after { height: 58%; }
+.card .capa::after { height: 50%; }
 /* bloco "Pra você" na ficha (igual ao da Estante do Switch) */
 .w-pv { --w-cor: var(--q); --w-bg: var(--q-bg); border: 1px solid var(--line); border-left: 5px solid var(--w-cor); border-radius: 14px; background: var(--surface-2); overflow: hidden; }
 .w-pv.w-v { --w-cor: var(--p); --w-bg: var(--p-bg); }
