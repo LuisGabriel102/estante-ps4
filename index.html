@@ -330,7 +330,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 <dialog id="ficha" aria-label="Ficha do jogo"><div id="ficha-c"></div></dialog>
 <dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
 
-<script src="dados.js?v=c16ce438"></script>
+<script src="dados.js?v=395e075c"></script>
 <script>
 (function () {
   "use strict";
@@ -395,7 +395,23 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   var ICONE_ST = { q: "🎯", t: "🔧", p: "✅" };
 
   // ---------- filtros da lista ----------
-  var PADRAO = { gen: -1, tag: -1, onde: "", marca: "", ordem: "pop", meta: 0, extra: true, obscuro: false, nao: true, cor: "", rom: "", pt: "", online: false };
+  var PADRAO = { gen: -1, tag: -1, onde: "", marca: "", ordem: "pop", meta: 0, extra: true, obscuro: false, nao: true, cor: "", rom: "", pt: "", online: false, vale: false };
+  // ---------- 🎯 vale a pena traduzir (2.5) ----------
+  // jogo com muito texto (RPG, visual novel, história, investigação, tática), SEM português conhecido (nem no Switch, nem na
+  // Steam, nem de editora que sempre traz PT-BR, nem tradução de fã), que NÃO saiu na Nintendo (se saiu, você traduz no Switch),
+  // e que não é só online nem vetado (romance só do mesmo sexo, otome).
+  // j[16]: sd Steam dublado | sl Steam legendado | sn Steam sem PT-BR | ed editora que traz PT-BR | "" não sei
+  var GN_TEXTO = { rpg: 1, rpgnicho: 1, vn: 1, historia: 1, investigacao: 1, tatica: 1 };
+  function valeTraduzir(j) {
+    if (!GN_TEXTO[j[14][0]] || j[14][3] || j[14][9]) return false;
+    if (j[14][5] === "pt" || j[14][5] === "dub" || j[14][5] === "fa") return false;
+    if (j[16] === "sd" || j[16] === "sl" || j[16] === "ed") return false;
+    if (j[8] !== "?" && j[8].indexOf("n") >= 0) return false;
+    if (j[14][8]) return false;  // está na Estante do Switch: saiu no Switch
+    return true;
+  }
+  var PT_FORA = { sd: "🎙 Dublado em PT-BR na Steam (no PS4 costuma ser igual)", sl: "💬 Legendas em PT-BR na Steam (no PS4 costuma ser igual)",
+    sn: "Sem PT-BR na versão da Steam", ed: "A editora quase sempre traz PT-BR no PS4" };
   var F = Object.assign({}, PADRAO, ler(KEY + "-filtros", {}));
   var busca = "";
   // jogo 100% online não entra (como na Estante do Switch). Só aparece se você buscar pelo nome ou ligar nos Filtros.
@@ -423,6 +439,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     }
     if (f.pt === "pt" && !(j[14][5] === "pt" || j[14][5] === "dub")) return false;
     if (f.pt === "fa" && j[14][5] !== "fa") return false;
+    if (f.vale && !valeTraduzir(j)) return false;
     if (f.cor && f.cor.indexOf(notaGosto(j).cor) < 0) return false;
     if (f.marca) {
       if (f.marca === "fav" && !val("fav", j[1])) return false;
@@ -450,7 +467,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   function nFiltros() {
     var n = 0;
     if (F.gen >= 0) n++; if (F.tag !== -1) n++; if (F.onde) n++; if (F.marca) n++; if (F.meta) n++; if (F.obscuro) n++;
-    if (!F.extra) n++; if (!F.nao) n++; if (F.cor) n++; if (F.rom) n++; if (F.pt) n++; if (F.online) n++;
+    if (!F.extra) n++; if (!F.nao) n++; if (F.cor) n++; if (F.rom) n++; if (F.pt) n++; if (F.online) n++; if (F.vale) n++;
     return n;
   }
 
@@ -825,6 +842,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var mods = J.filter(function (j) { return val("mod", j[1]); });
     if (mods.length) S.push({ id: "mod", t: "🛠️ Quero fazer mod", jogos: mods, ver: { marca: "mod", ordem: "pop" } });
     S.push({ id: "cara", t: "🟢 Mais a sua cara", d: "Os que mais combinam com o que você marca (romance, RPG, português, gêneros), fora os que você já marcou aqui ou na Estante do Switch.", jogos: maisSuaCara(60), ver: { ordem: "pv", cor: "v" } });
+    S.push({ id: "vale", t: "🎯 Vale a pena traduzir", d: "Muito texto, sem português conhecido (Switch, Steam, editora ou fã) e sem versão na Nintendo. Os da sua cara primeiro.",
+      jogos: pega(valeTraduzir).sort(function (a, b) { return (notaGosto(b).n - notaGosto(a).n) || (b[5] - a[5]); }), ver: { vale: true, ordem: "pv" } });
     var roms = J.filter(function (j) { return passaBase(j, base) && (j[14][2] === "sim" || j[14][2] === "opc") && !j[14][3]; })
       .sort(function (a, b) { return (notaGosto(b).n - notaGosto(a).n) || (b[5] - a[5]); });
     S.push({ id: "rom", t: "♥ Com romance", d: "Romance central ou dá pra namorar (conferido na Estante do Switch).", jogos: roms, ver: { rom: "tem", ordem: "pv" } });
@@ -857,6 +876,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     $("lista-grade").innerHTML = LISTA.length ? "" : '<p class="vazio">Nenhum jogo com esses filtros.</p>';
     var ch = [];
     if (q) ch.push(["busca", "“" + busca.trim() + "”"]);
+    if (F.vale) ch.push(["vale", "🎯 Vale a pena traduzir"]);
     if (F.marca) ch.push(["marca", { fav: "★ Interesses", q: NOME_ST.q, t: NOME_ST.t, p: NOME_ST.p, mod: "🛠️ Quero fazer mod", nao: "✖ Dispensados", alguma: "Qualquer marcação" }[F.marca]]);
     if (F.gen >= 0) ch.push(["gen", E.generos[F.gen]]);
     if (F.tag !== -1) ch.push(["tag", NOME_TAG(F.tag)]);
@@ -971,6 +991,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       (j[14][6] ? '<span class="nota-box ' + (j[14][6] >= 75 ? "mb" : j[14][6] >= 60 ? "mm" : "mr") + '"><b>' + j[14][6] + "</b>nota (Estante do Switch)</span>" : "") +
       (j[14][7] ? '<span class="nota-box"><b>' + (j[14][7] < 10 ? j[14][7].toLocaleString("pt-BR") : Math.round(j[14][7])) + " h</b>história principal</span>" : "") +
       (j[14][5] ? '<span class="nota-box"><b>' + { dub: "🎙 PT-BR", pt: "💬 PT-BR", fa: "💬 Fã" }[j[14][5]] + "</b>" + (j[14][5] === "fa" ? "tradução de fã" : "oficial") + " no Switch</span>" : "") +
+      (!j[14][5] && j[16] ? '<span class="nota-box"><b>' + { sd: "🎙 PT-BR", sl: "💬 PT-BR", sn: "Sem PT-BR", ed: "💬 PT-BR?" }[j[16]] + "</b>" + { sd: "dublado na Steam", sl: "legendas na Steam", sn: "na Steam", ed: "editora costuma trazer" }[j[16]] + "</span>" : "") +
+      (valeTraduzir(j) ? '<p class="desc" style="margin:8px 0 0">🎯 <b>Vale a pena traduzir:</b> muito texto, ' + (j[16] === "sn" ? "a versão da Steam não tem PT-BR" : "não achei português oficial") + " e não saiu na Nintendo.</p>" : "") +
       (j[3] ? '<span class="nota-box ' + (j[3] >= 75 ? "mb" : j[3] >= 50 ? "mm" : "mr") + '"><b>' + j[3] + "</b>crítica</span>" : "") +
       (j[4] && j[5] >= 20 ? '<span class="nota-box"><b>' + (j[4] / 100).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "</b>público (de 5)</span>" : "") +
       (daWiki(j) ? "" : '<span class="nota-box"><b>' + fmt(j[5]) + "</b>pessoas têm na RAWG</span>") + "</div>" +
@@ -1058,6 +1080,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       .map(function (x) { return '<option value="' + x[1] + '"' + (F.tag === x[1] ? " selected" : "") + ">" + esc(x[0]) + "</option>"; }).join("");
     var op = function (v, t, atual) { return '<option value="' + v + '"' + (String(atual) === String(v) ? " selected" : "") + ">" + t + "</option>"; };
     abrirDlg("Filtros",
+      '<label class="check"><input type="checkbox" id="ff-vale"' + (F.vale ? " checked" : "") + '> <b>🎯 Só os que vale a pena traduzir</b></label>' +
+      '<p class="desc" style="margin:-4px 0 10px">Muito texto (RPG, visual novel, história, investigação, tática), sem português conhecido (Switch, Steam, editora ou fã) e que não saiu na Nintendo.</p>' +
       '<label class="campo">Mostrar<select id="ff-marca">' + op("", "Todos os jogos", F.marca) + op("alguma", "Qualquer marcação minha", F.marca) + op("fav", "★ Meus interesses", F.marca) +
       op("q", "🎯 Quero traduzir", F.marca) + op("t", "🔧 Traduzindo", F.marca) + op("p", "✅ Jogável em PT-BR", F.marca) + op("mod", "🛠️ Quero fazer mod", F.marca) + op("nao", "✖ Os que dispensei", F.marca) + "</select></label>" +
       '<div class="campo">Gênero<div class="chips" id="ff-gen">' + gens + "</div></div>" +
@@ -1079,7 +1103,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       '<button class="btn" type="button" id="ff-limpar">Limpar</button><button class="btn forte" type="button" id="ff-ver">Ver jogos</button>');
     var ler = function () {
       F.rom = $("ff-rom").value; F.pt = $("ff-pt").value; F.marca = $("ff-marca").value; F.tag = +$("ff-tag").value; F.onde = $("ff-onde").value; F.meta = +$("ff-meta").value; F.ordem = $("ff-ordem").value;
-      F.online = $("ff-online").checked; F.extra = $("ff-extra").checked; F.nao = $("ff-nao").checked; F.obscuro = $("ff-obscuro").checked;
+      F.vale = $("ff-vale").checked; F.online = $("ff-online").checked; F.extra = $("ff-extra").checked; F.nao = $("ff-nao").checked; F.obscuro = $("ff-obscuro").checked;
       var n = filtrados(F, tira(busca.trim())).length;
       $("ff-ver").textContent = "Ver " + fmt(n) + (n === 1 ? " jogo" : " jogos");
     };
@@ -1238,6 +1262,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- novidades ----------
   var NOVIDADES = [
+    ["🎯", "Vale a pena traduzir", "Filtro e seção novos: jogos com muito texto (RPG, visual novel, história, investigação, tática), sem português conhecido e que não saíram na Nintendo. O português agora também vem da Steam (Estante do PC) e das editoras que sempre trazem PT-BR (Sony, Ubisoft, EA…). Aparece na ficha."],
     ["🖼️", "Capas de verdade", "A estante agora mostra a capa do jogo (da Wikipédia ou da Steam), em pé, e não mais uma cena do jogo. Quando não há capa, fica a imagem antiga."],
     ["📝", "Lendo a descrição dos jogos", "Os 4 mil jogos que não saíram no Switch agora são lidos pela descrição, com as mesmas regras da Estante do Switch (romance, casamento, masmorra, por turnos, história forte…)."],
     ["✖", "Os seus \"não quero\" do Switch", "O que você dispensou na Estante do Switch (Avaliar, Para você) não aparece nas sugestões daqui."],
