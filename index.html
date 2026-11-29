@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -86,9 +86,10 @@ h1 { font-size: clamp(26px, 4.4vw, 34px); letter-spacing: -.01em; }
 
 /* ---------- card ---------- */
 .card { position: relative; min-width: 0; }
-.capa { display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; aspect-ratio: 4 / 3; position: relative; cursor: pointer; background: var(--surface-2); box-shadow: 0 0 0 1px var(--line); transition: transform .15s ease, box-shadow .15s ease; }
+.capa { display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; aspect-ratio: 3 / 4; position: relative; cursor: pointer; background: var(--surface-2); box-shadow: 0 0 0 1px var(--line); transition: transform .15s ease, box-shadow .15s ease; }
 .capa:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px var(--accent), var(--sombra); }
 .capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.capa img.largo, .linha-j img.largo { object-fit: contain; background: #0b0f17; }
 .capa .sem { position: absolute; inset: 0; display: grid; place-items: center; font: 700 34px var(--font-display); color: var(--accent-2); background: linear-gradient(135deg, var(--accent-soft), var(--surface-2)); }
 .capa::after { content: ""; position: absolute; inset: auto 0 0 0; height: 46%; background: linear-gradient(transparent, rgba(0, 0, 0, .72)); pointer-events: none; }
 .selos-capa { position: absolute; left: 7px; right: 7px; bottom: 7px; display: flex; flex-wrap: wrap; gap: 4px; z-index: 1; }
@@ -211,7 +212,7 @@ textarea { min-height: 70px; resize: vertical; }
 /* listas dentro dos diálogos */
 .linha-j { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); cursor: pointer; text-align: left; }
 .linha-j:hover { border-color: var(--accent); }
-.linha-j img, .linha-j .mini { width: 64px; height: 44px; border-radius: 8px; object-fit: cover; background: var(--accent-soft); }
+.linha-j img, .linha-j .mini { width: 42px; height: 56px; border-radius: 8px; object-fit: cover; background: var(--accent-soft); }
 .linha-j .t { font-weight: 600; color: var(--ink-forte); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .linha-j .i { font-size: 12.5px; color: var(--muted); }
 .grupo h3 { font-size: 16px; margin: 4px 0 8px; display: flex; gap: 8px; align-items: baseline; }
@@ -238,6 +239,7 @@ textarea { min-height: 70px; resize: vertical; }
 .t-cartao.arrasta { transition: none; cursor: grabbing; }
 .t-cartao.volta { transition: transform .25s ease; }
 .t-cartao img, .t-cartao .sem-t { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; pointer-events: none; background: var(--accent-soft); }
+.t-cartao img.pe { object-fit: contain; background: #0b0f17; }
 .t-info { padding: 12px 14px 14px; display: grid; gap: 6px; }
 .t-info h3 { font-size: 21px; line-height: 1.2; }
 .t-info p { margin: 0; color: var(--muted); font-size: 14px; }
@@ -328,7 +330,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 <dialog id="ficha" aria-label="Ficha do jogo"><div id="ficha-c"></div></dialog>
 <dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
 
-<script src="dados.js?v=23da4aae"></script>
+<script src="dados.js?v=c16ce438"></script>
 <script>
 (function () {
   "use strict";
@@ -345,6 +347,9 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   var POR_SLUG = {};
   J.forEach(function (j, i) { j.i = i; j.b = tira(j[0]); POR_SLUG[j[1]] = j; });
   // imagem: da RAWG (caminho) ou da Wikipédia (endereço inteiro)
+  var CAPA = function (j) { var c = j[15]; if (!c) return ""; return c.charAt(0) === "w" ? "https://upload.wikimedia.org/wikipedia/" + c.slice(2) : "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/" + c.slice(2) + "/library_600x900.jpg"; };
+  var FOTO = function (j) { var c = CAPA(j), i = IMG(j); return c ? 'src="' + c + '"' + (i ? ' data-alt="' + i + '"' : "") : i ? 'src="' + i + '"' : ""; };
+  var ERRO_IMG = 'onload="if(this.src.indexOf(\'media.rawg.io\')<0&&this.naturalWidth>this.naturalHeight*1.05)this.classList.add(\'largo\')" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=\'\';this.classList.remove(\'pe\')}else{this.remove()}"';
   var IMG = function (j) { return !j[6] ? "" : j[6].indexOf("https://") === 0 ? j[6] : "https://media.rawg.io/media/crop/600/400/" + j[6]; };
   var ANO = function (j) { return j[2] ? j[2].slice(0, 4) : ""; };
   // plataformas "?" = jogo só da Wikipédia: não sabemos onde mais saiu
@@ -761,7 +766,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   // ---------- card ----------
   function card(j) {
     var sl = j[1], st = val("st", sl), fav = !!val("fav", sl), mod = !!val("mod", sl);
-    var img = IMG(j);
+    var img = FOTO(j);
     // selos como na Estante do Switch: bolinha, PT-BR, nota, horas, romance; depois os do PS4 (Japão, só PS)
     var G = j[14], ng = notaGosto(j), nt = notaJ(j), selos = "";
     selos += '<span class="sc bol" title="' + VEREDITO[ng.cor] + '">' + BOLA[ng.cor] + "</span>";
@@ -780,7 +785,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var marcas = (st ? '<span class="marca" title="' + NOME_ST[st] + '">' + ICONE_ST[st] + "</span>" : "") + (mod ? '<span class="marca" title="Quero fazer mod">🛠️</span>' : "");
     return '<div class="card' + (val("nao", sl) ? " nao" : "") + '" data-s="' + esc(sl) + '">' +
       '<button class="capa" type="button" data-abrir aria-label="Abrir ' + esc(j[0]) + '">' +
-      (img ? '<img loading="lazy" decoding="async" alt="" src="' + img + '" onerror="this.remove()">' : '<span class="sem" aria-hidden="true">' + esc(j[0].charAt(0)) + "</span>") +
+      (img ? '<img loading="lazy" decoding="async" alt="" ' + img + ' ' + ERRO_IMG + '>' : '<span class="sem" aria-hidden="true">' + esc(j[0].charAt(0)) + "</span>") +
       '<span class="selos-capa">' + (romCapa ? romCapa + '<span class="quebra"></span>' : "") + selos + "</span></button>" +
       '<button class="estrela" type="button" data-estrela aria-pressed="' + fav + '" aria-label="Tenho interesse em ' + esc(j[0]) + '">' + (fav ? "★" : "☆") + "</button>" +
       (marcas ? '<span class="marcas">' + marcas + "</span>" : "") +
@@ -1107,7 +1112,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- linhas de jogo em listas ----------
   function linhaJ(j, extra) {
-    return '<button class="linha-j" type="button" data-j="' + esc(j[1]) + '">' + (IMG(j) ? '<img loading="lazy" alt="" src="' + IMG(j) + '">' : '<span class="mini"></span>') +
+    return '<button class="linha-j" type="button" data-j="' + esc(j[1]) + '">' + (FOTO(j) ? '<img loading="lazy" alt="" ' + FOTO(j) + ' ' + ERRO_IMG + '>' : '<span class="mini"></span>') +
       '<span style="min-width:0"><span class="t" style="display:block">' + esc(j[0]) + '</span><span class="i">' + (ANO(j) || "sem data") +
       (j[7].length ? " · " + esc(E.generos[j[7][0]]) : "") + (semPC(j) ? " · sem PC" : "") + "</span></span>" + (extra || "") + "</button>";
   }
@@ -1233,6 +1238,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- novidades ----------
   var NOVIDADES = [
+    ["🖼️", "Capas de verdade", "A estante agora mostra a capa do jogo (da Wikipédia ou da Steam), em pé, e não mais uma cena do jogo. Quando não há capa, fica a imagem antiga."],
     ["📝", "Lendo a descrição dos jogos", "Os 4 mil jogos que não saíram no Switch agora são lidos pela descrição, com as mesmas regras da Estante do Switch (romance, casamento, masmorra, por turnos, história forte…)."],
     ["✖", "Os seus \"não quero\" do Switch", "O que você dispensou na Estante do Switch (Avaliar, Para você) não aparece nas sugestões daqui."],
     ["☁️", "Switch em qualquer aparelho", "Conectando o ☁️ Sincronizar, as suas marcações da Estante do Switch vêm da nuvem, não só deste navegador."],
@@ -1289,7 +1295,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     $("tinder-c").innerHTML =
       '<div class="t-palco"><div class="t-cartao" id="t-cartao">' +
       '<span class="t-carimbo sim" id="t-sim">QUERO</span><span class="t-carimbo nao" id="t-nao">NÃO</span>' +
-      (IMG(j) ? '<img alt="" src="' + IMG(j) + '">' : '<div class="sem-t"></div>') +
+      (FOTO(j) ? '<img alt="" class="pe" ' + FOTO(j) + ' ' + ERRO_IMG + '>' : '<div class="sem-t"></div>') +
       '<div class="t-info"><h3>' + BOLA[notaGosto(j).cor] + " " + esc(j[0]) + "</h3>" + motivoTinder(j) + "<p>" + (ANO(j) || "sem data") + (gens ? " · " + esc(gens) : "") + (j[3] ? " · crítica " + j[3] : "") + "</p>" +
       '<p>' + (soPS(j) ? "🔒 Só no PlayStation" : semPC(j) ? "🔒 Sem versão de PC" : "Também saiu no PC") + (est ? " · " + esc(est) : "") + "</p></div></div></div>" +
       '<div class="t-botoes">' +
