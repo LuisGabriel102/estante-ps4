@@ -970,7 +970,9 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       '<span title="Quero muito (vai pro Espaço no PS4 Pro)">♥ <b>' + nq + '</b><span class="pal"> quero muito</span></span>' +
       '<span title="Interesse">★ <b>' + nf + '</b><span class="pal"> interesse</span></span><span title="Quero traduzir">🎯 <b>' + c.q + '</b><span class="pal"> pra traduzir</span></span>' +
       '<span title="Traduzindo">🔧 <b>' + c.t + '</b><span class="pal"> traduzindo</span></span><span title="Jogável em PT-BR">✅ <b>' + c.p + '</b><span class="pal"> em PT-BR</span></span>' +
-      '<span title="Quero fazer mod">🛠️ <b>' + nm + '</b><span class="pal"> pra mod</span></span>' :
+      '<span title="Quero fazer mod">🛠️ <b>' + nm + '</b><span class="pal"> pra mod</span></span>' +
+      // 2.6.1: sem sincronizar, avisa que as marcações estão só neste navegador
+      (window.SYNC && !window.SYNC.ligado() ? '<button class="pilula" type="button" data-acao="sync" style="font-size:12.5px;padding:3px 10px;border-color:var(--veto);color:var(--veto)" title="Sem sincronizar, o que você marca não aparece em outro computador">☁️ só neste aparelho</button>' : "") :
       "<span>Toque na ☆ pra marcar interesse e no ♡ pros que você quer muito (eles contam no 💾 Espaço no PS4 Pro).</span>";
   }
   // 2.1: marcar NÃO remonta mais as seções na hora (era isso que fazia a página "andar" sozinha).
@@ -1263,7 +1265,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       if (!/^e-(cap|ext|ocup|folga)$/.test(e.target.id)) return;
       var n = {}; ["cap", "ext", "ocup", "folga"].forEach(function (k) { var v = parseFloat(String($("e-" + k).value).replace(",", ".")); n[k] = v >= 0 ? v : 0; });
       if (!n.cap) n.cap = 862;
-      A.ps4 = n; gravar(KEY + "-ajustes", A); ACOES.espaco();
+      A.ps4 = n; A.ps4t = Date.now(); gravar(KEY + "-ajustes", A); if (window.SYNC) window.SYNC.agendar(); ACOES.espaco();
     };
     $("dlg-c").onclick = function (e) {
       var v = e.target.closest("[data-e-ver]"); if (v) { $("dlg").close(); abrirFicha(v.dataset.eVer); return; }
@@ -1512,7 +1514,11 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   window.SYNC = (function () {
     var ARQ = "estante-ps4-sync.json", K_TOK = KEY + "-sync-token", K_GIST = KEY + "-sync-gist", K_QUANDO = KEY + "-sync-quando";
     var API = "https://api.github.com";
-    var tok = ler(K_TOK, ""), gist = ler(K_GIST, ""), timer = null, rodando = false, ultimoErro = "";
+    // 2.6.1: sem chave daqui, usa a da Estante do Switch (mesmo endereço = mesmo navegador), a não ser que você tenha desligado aqui.
+    // Assim, se a Estante do Switch já sincroniza num computador, a do PS4 também passa a sincronizar sozinha.
+    var K_OFF = KEY + "-sync-desligado";
+    var tok = ler(K_TOK, "") || (ler(K_OFF, false) ? "" : tokenSwitch()), gist = ler(K_GIST, ""), timer = null, rodando = false, ultimoErro = "";
+    var doSwitch = !ler(K_TOK, "") && !!tok;
     function cab() { return { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "Content-Type": "application/json" }; }
     function pedir(met, url, corpo) {
       return fetch(API + url, { method: met, headers: cab(), body: corpo ? JSON.stringify(corpo) : undefined, cache: "no-store" }).then(function (r) {
@@ -1520,7 +1526,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
         return r.json();
       });
     }
-    function conteudo() { var o = {}; MAPAS.forEach(function (k) { o[k] = M[k]; }); return JSON.stringify({ app: "estante-ps4", versao: 1, M: o }); }
+    // ps4/ps4t: o HD do 💾 Espaço no PS4 Pro também vai junto (fica o mais recente)
+    function conteudo() { var o = {}; MAPAS.forEach(function (k) { o[k] = M[k]; }); return JSON.stringify({ app: "estante-ps4", versao: 1, M: o, ps4: A.ps4 || null, ps4t: A.ps4t || 0 }); }
     function lerGist(g) {
       var f = g.files && g.files[ARQ]; if (!f) return Promise.resolve(null);
       if (!f.truncated) return Promise.resolve(f.content);
@@ -1541,7 +1548,12 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
         .then(lerGist)
         .then(function (txt) {
           var mudou = false;
-          if (txt) { try { var d = JSON.parse(txt); if (d && d.M) mudou = juntar(d.M); } catch (e) {} }
+          if (txt) {
+            try {
+              var d = JSON.parse(txt); if (d && d.M) mudou = juntar(d.M);
+              if (d && d.ps4 && (d.ps4t || 0) > (A.ps4t || 0)) { A.ps4 = d.ps4; A.ps4t = d.ps4t; gravar(KEY + "-ajustes", A); }
+            } catch (e) {}
+          }
           if (mudou) { gravar(KEY, M); barra(); secoesVelhas = true; if (modo === "cat" && !document.querySelector("dialog[open]")) refazerSecoes(); }
           var f = {}; f[ARQ] = { content: conteudo() };
           return pedir("PATCH", "/gists/" + gist, { files: f });
@@ -1559,14 +1571,16 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       ligado: function () { return !!tok; },
       erro: function () { return ultimoErro; },
       quando: function () { return ler(K_QUANDO, 0); },
+      doSwitch: function () { return doSwitch; },
       conectar: function (t) {
         tok = t.trim(); gist = "";
-        return pedir("GET", "/user").then(function (u) { gravar(K_TOK, tok); return agora().then(function () { return u.login; }); })
+        return pedir("GET", "/user").then(function (u) { gravar(K_TOK, tok); localStorage.removeItem(K_OFF); doSwitch = false; return agora().then(function () { return u.login; }); })
           .catch(function (e) { tok = ler(K_TOK, ""); throw e; });
       },
-      desligar: function () { tok = ""; gist = ""; localStorage.removeItem(K_TOK); localStorage.removeItem(K_GIST); }
+      desligar: function () { tok = ""; gist = ""; doSwitch = false; localStorage.removeItem(K_TOK); localStorage.removeItem(K_GIST); gravar(K_OFF, true); barra(); }
     };
   })();
+  barra();   // agora já dá pra saber se sincroniza (aviso "só neste aparelho")
   function blocoSwitchNuvem() {
     var n = swNuvem(), tok = tokenSwitch();
     var txt;
@@ -1587,7 +1601,9 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var S = window.SYNC;
     if (!S.ligado()) {
       abrirDlg("☁️ Sincronizar",
-        "<p>Passa as suas marcações (★, tradução, mod, dispensados e anotações) entre o celular e o PC. Fica guardado num <b>gist secreto</b> do seu GitHub, igual na Estante do Switch.</p>" +
+        '<p class="msg-erro">Desligado: o que você marca fica só neste navegador. Em outro computador não aparece.</p>' +
+        "<p>Passa as suas marcações (♥, ★, tradução, mod, dispensados, anotações, tamanhos e o HD do 💾) entre o celular e os computadores. Fica guardado num <b>gist secreto</b> do seu GitHub, igual na Estante do Switch.</p>" +
+        "<p>Se a Estante do Switch já sincroniza neste navegador, a do PS4 liga sozinha (é só recarregar a página).</p>" +
         '<p>1. Crie uma chave só para isso (precisa só da permissão <b>gist</b>): <a href="https://github.com/settings/tokens/new?scopes=gist&description=Estante%20do%20PS4" target="_blank" rel="noopener">criar chave no GitHub</a>.<br>2. Cole aqui embaixo e toque em Conectar. Faça o mesmo no outro aparelho.</p>' +
         '<label class="campo">Chave do GitHub<input type="password" id="sy-tok" autocomplete="off" placeholder="ghp_..."></label>' +
         '<p class="aviso">A chave fica só neste aparelho. Ela não vai para a página nem para o GitHub Pages.</p><span id="sy-msg"></span>' + blocoSwitchNuvem(),
@@ -1602,7 +1618,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     }
     var q = S.quando();
     abrirDlg("☁️ Sincronizar",
-      '<p class="msg-ok">Ligado. As marcações sobem sozinhas alguns segundos depois de cada mudança e descem quando você abre a página.</p>' +
+      '<p class="msg-ok">Ligado' + (S.doSwitch() ? " (com a chave da Estante do Switch deste navegador)" : "") + '. As marcações sobem sozinhas alguns segundos depois de cada mudança e descem quando você abre a página.</p>' +
+      "<p>Pra aparecer em outro computador ou no celular, abra a Estante do PS4 lá e ligue o ☁️ Sincronizar com a mesma conta do GitHub (ou ligue a da Estante do Switch lá: a do PS4 vai junto).</p>" +
       "<p>Última sincronização: <b>" + (q ? new Date(q).toLocaleString("pt-BR") : "ainda não") + "</b></p>" +
       (S.erro() ? '<p class="msg-erro">Último erro: ' + esc(S.erro()) + "</p>" : "") + blocoSwitchNuvem(),
       '<button class="btn" type="button" id="sy-off">Desligar neste aparelho</button><button class="btn forte" type="button" id="sy-ja">Sincronizar agora</button>');
