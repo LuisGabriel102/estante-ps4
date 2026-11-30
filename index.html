@@ -356,7 +356,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 <dialog id="ficha" aria-label="Ficha do jogo"><div id="ficha-c"></div></dialog>
 <dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
 
-<script src="dados.js?v=a0f74aff"></script>
+<script src="dados.js?v=fbe28e1f"></script>
 <script>
 (function () {
   "use strict";
@@ -449,6 +449,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   var busca = "";
   // jogo 100% online não entra (como na Estante do Switch). Só aparece se você buscar pelo nome ou ligar nos Filtros.
   function passaBase(j, f, q) {
+    if (!q && j[11].indexOf("5") >= 0) return false;   // 2.6.4: só saiu no PS5 (a RAWG errou): só aparece buscando o nome
     if (!f.online && j[14][9] && !q) return false;
     if (f.extra && j[10]) return false;
     if (f.obscuro && j[5] < 10) return false;
@@ -1022,6 +1023,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (tb.length) selos += '<span class="selo">Também saiu: ' + tb.join(" · ") + "</span>";
     if (j[10]) selos += '<span class="selo">Edição, demo ou DLC</span>';
     if (j[14][9]) selos += '<span class="selo jp">📶 Só funciona online: fica fora da lista</span>';
+    if (j[11].indexOf("5") >= 0) selos += '<span class="selo jp" title="A RAWG marcou como PS4, mas a Wikipédia diz que só saiu no PS5">🎮 Só saiu no PS5: fica fora da lista</span>';
     if (daWiki(j)) selos += '<span class="selo" title="Este jogo não está na RAWG: nome, gênero e datas vêm da Wikipédia">Dados da Wikipédia</span>';
     var reg = j[13] ? j[13].split("|") : null;
     var datasReg = reg ? '<p class="f-datas">' + [["Japão", reg[0]], ["EUA", reg[1]], ["Europa", reg[2]]].map(function (r) {
