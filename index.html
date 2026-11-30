@@ -1276,7 +1276,9 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       atualizarCards(sl); ACOES.espaco();
     };
   };
-  $("dlg").addEventListener("close", function () { espTirados = {}; $("dlg-c").onclick = null; });
+  // 2.6.3: o que mudou com a janela aberta (sincronização que chegou, ♥ tirado no Espaço) aparece ao fechar
+  function emDia() { if (!secoesVelhas) return; if (modo === "cat") refazerSecoes(); else montarLista(); }
+  $("dlg").addEventListener("close", function () { espTirados = {}; $("dlg-c").onclick = null; emDia(); });
   ACOES.roleta = function () {
     var base = filtrados(F, tira(busca.trim())).filter(function (j) { return !val("nao", j[1]); });
     if (!base.length) base = J.filter(function (j) { return passaBase(j, PADRAO); });
@@ -1555,7 +1557,12 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
               if (d && d.ps4 && (d.ps4t || 0) > (A.ps4t || 0)) { A.ps4 = d.ps4; A.ps4t = d.ps4t; gravar(KEY + "-ajustes", A); }
             } catch (e) {}
           }
-          if (mudou) { gravar(KEY, M); barra(); secoesVelhas = true; if (modo === "cat" && !document.querySelector("dialog[open]")) refazerSecoes(); }
+          if (mudou) {
+            gravar(KEY, M); VER++; barra(); secoesVelhas = true;
+            // as capas que já estão na tela trocam ★/♥ na hora (sem mexer na ordem)
+            document.querySelectorAll(".card[data-s]").forEach(function (el) { var j = POR_SLUG[el.dataset.s]; if (j) el.outerHTML = card(j); });
+            if (!document.querySelector("dialog[open]")) emDia();
+          }
           var f = {}; f[ARQ] = { content: conteudo() };
           return pedir("PATCH", "/gists/" + gist, { files: f });
         })
