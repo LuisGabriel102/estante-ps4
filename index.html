@@ -973,7 +973,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       '<span title="Quero fazer mod">🛠️ <b>' + nm + '</b><span class="pal"> pra mod</span></span>' +
       // 2.6.1: sem sincronizar, avisa que as marcações estão só neste navegador
       (window.SYNC && !window.SYNC.ligado() ? '<button class="pilula" type="button" data-acao="sync" style="font-size:12.5px;padding:3px 10px;border-color:var(--veto);color:var(--veto)" title="Sem sincronizar, o que você marca não aparece em outro computador">☁️ só neste aparelho</button>' : "") :
-      "<span>Toque na ☆ pra marcar interesse e no ♡ pros que você quer muito (eles contam no 💾 Espaço no PS4 Pro).</span>";
+      "<span>Toque na ☆ pra marcar interesse e no ♡ pros que você quer muito (eles contam no 💾 Espaço no PS4 Pro).</span>" +
+      (window.SYNC && !window.SYNC.ligado() ? '<button class="pilula" type="button" data-acao="sync" style="font-size:12.5px;padding:3px 10px">☁️ Sincronizar</button>' : "");
   }
   // 2.1: marcar NÃO remonta mais as seções na hora (era isso que fazia a página "andar" sozinha).
   // O card muda na hora (atualizarCards); as seções se reorganizam só quando você volta para o Catálogo,
@@ -1572,6 +1573,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       erro: function () { return ultimoErro; },
       quando: function () { return ler(K_QUANDO, 0); },
       doSwitch: function () { return doSwitch; },
+      chave: function () { return tok; },
       conectar: function (t) {
         tok = t.trim(); gist = "";
         return pedir("GET", "/user").then(function (u) { gravar(K_TOK, tok); localStorage.removeItem(K_OFF); doSwitch = false; return agora().then(function () { return u.login; }); })
@@ -1581,6 +1583,20 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     };
   })();
   barra();   // agora já dá pra saber se sincroniza (aviso "só neste aparelho")
+  // 2.6.2: link de conexão (…/estante-ps4/#conectar=CHAVE). Aberto em outro aparelho, conecta sozinho e some da barra de endereço.
+  // A chave vai depois do "#": o navegador não manda isso pro GitHub Pages.
+  var viaLink = "";
+  function linkConexao() { return location.origin + location.pathname + "#conectar=" + encodeURIComponent(window.SYNC.chave()); }
+  (function conectarPeloLink() {
+    var m = /^#conectar=(.+)$/.exec(location.hash || ""); if (!m) return;
+    var t = decodeURIComponent(m[1]);
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    abrirDlg("☁️ Sincronizar", '<p id="sy-msg">Conectando pelo link…</p>');
+    window.SYNC.conectar(t).then(function (login) {
+      if (typeof lerSwitchNuvem === "function") lerSwitchNuvem(true);
+      viaLink = login; ACOES.sync(); barra();
+    }, function (e) { $("sy-msg").className = "msg-erro"; $("sy-msg").textContent = "O link não conectou: " + (e.message || "sem internet?") + " Peça um link novo no outro aparelho."; });
+  })();
   function blocoSwitchNuvem() {
     var n = swNuvem(), tok = tokenSwitch();
     var txt;
@@ -1604,7 +1620,10 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
         '<p class="msg-erro">Desligado: o que você marca fica só neste navegador. Em outro computador não aparece.</p>' +
         "<p>Passa as suas marcações (♥, ★, tradução, mod, dispensados, anotações, tamanhos e o HD do 💾) entre o celular e os computadores. Fica guardado num <b>gist secreto</b> do seu GitHub, igual na Estante do Switch.</p>" +
         "<p>Se a Estante do Switch já sincroniza neste navegador, a do PS4 liga sozinha (é só recarregar a página).</p>" +
-        '<p>1. Crie uma chave só para isso (precisa só da permissão <b>gist</b>): <a href="https://github.com/settings/tokens/new?scopes=gist&description=Estante%20do%20PS4" target="_blank" rel="noopener">criar chave no GitHub</a>.<br>2. Cole aqui embaixo e toque em Conectar. Faça o mesmo no outro aparelho.</p>' +
+        '<p><b>Já conectou em outro aparelho?</b> Lá, no ☁️ Sincronizar, toque em <b>🔗 Copiar link de conexão</b> e abra o link aqui: conecta sozinho.</p>' +
+        '<p><b>Primeira vez?</b> 1. Crie uma chave só para isso (o GitHub já abre com a permissão <b>gist</b> marcada; desça e toque em "Generate token"):</p>' +
+        '<p><a class="btn forte" href="https://github.com/settings/tokens/new?scopes=gist&description=Estante%20do%20PS4" target="_blank" rel="noopener">🔑 Criar chave no GitHub</a></p>' +
+        "<p>2. Copie a chave (começa com ghp_), cole aqui embaixo e toque em Conectar. Depois use o 🔗 link de conexão pra levar pros outros aparelhos.</p>" +
         '<label class="campo">Chave do GitHub<input type="password" id="sy-tok" autocomplete="off" placeholder="ghp_..."></label>' +
         '<p class="aviso">A chave fica só neste aparelho. Ela não vai para a página nem para o GitHub Pages.</p><span id="sy-msg"></span>' + blocoSwitchNuvem(),
         '<button class="btn forte" type="button" id="sy-ok">Conectar</button>');
@@ -1618,13 +1637,21 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     }
     var q = S.quando();
     abrirDlg("☁️ Sincronizar",
+      (viaLink ? '<p class="msg-ok">✅ Conectado pelo link (conta ' + esc(viaLink) + "). As suas marcações já estão vindo.</p>" : "") +
       '<p class="msg-ok">Ligado' + (S.doSwitch() ? " (com a chave da Estante do Switch deste navegador)" : "") + '. As marcações sobem sozinhas alguns segundos depois de cada mudança e descem quando você abre a página.</p>' +
-      "<p>Pra aparecer em outro computador ou no celular, abra a Estante do PS4 lá e ligue o ☁️ Sincronizar com a mesma conta do GitHub (ou ligue a da Estante do Switch lá: a do PS4 vai junto).</p>" +
+      '<div class="campo">Levar pra outro computador ou celular<p style="margin:0;font-weight:400;color:var(--ink)">Copie o link e abra no outro aparelho (mande pra você mesmo no WhatsApp ou e-mail). Ele já conecta sozinho, sem colar chave.</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn forte" type="button" id="sy-link">🔗 Copiar link de conexão</button></div><span id="sy-lmsg"></span>' +
+      '<p class="aviso" style="margin:0">O link tem a sua chave: não mande pra outras pessoas. Se vazar, apague a chave no GitHub e crie outra.</p></div>' +
       "<p>Última sincronização: <b>" + (q ? new Date(q).toLocaleString("pt-BR") : "ainda não") + "</b></p>" +
       (S.erro() ? '<p class="msg-erro">Último erro: ' + esc(S.erro()) + "</p>" : "") + blocoSwitchNuvem(),
       '<button class="btn" type="button" id="sy-off">Desligar neste aparelho</button><button class="btn forte" type="button" id="sy-ja">Sincronizar agora</button>');
     ligarBotaoSwitch();
     $("sy-ja").onclick = function () { this.textContent = "Sincronizando…"; S.agora(); };
+    $("sy-link").onclick = function () {
+      var l = linkConexao(), msg = $("sy-lmsg");
+      (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(function () { msg.className = "msg-ok"; msg.textContent = "Link copiado! Abra no outro aparelho."; },
+        function () { msg.className = ""; msg.innerHTML = 'Copie à mão: <input readonly style="width:100%" value="' + esc(l) + '" onfocus="this.select()">'; });
+    };
     $("sy-off").onclick = function () { S.desligar(); ACOES.sync(); };
   };
 
