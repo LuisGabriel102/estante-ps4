@@ -356,7 +356,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 <dialog id="ficha" aria-label="Ficha do jogo"><div id="ficha-c"></div></dialog>
 <dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
 
-<script src="dados.js?v=fbe28e1f"></script>
+<script src="dados.js?v=05524191"></script>
 <script>
 (function () {
   "use strict";
@@ -416,10 +416,35 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   })();
   var A = ler(KEY + "-ajustes", {});
   var HIST = ler(KEY + "-hist", []);
+  // ---------- 🕘 histórico (2.7, igual ao da Estante do Switch) ----------
+  // cada entrada: {t: quando, a: o quê (ficha, busca, fav, quero, st, mod, nao, nota, tam), s: jogo, x: valor, r: 1 = tirou}
+  // fica só neste aparelho (como no Switch); máximo 2000. Os jogos abertos antes da 2.7 entram sem data.
+  var HISL = ler(KEY + "-historico", null), HMAX = 2000;
+  if (!Array.isArray(HISL)) {
+    HISL = (Array.isArray(HIST) ? HIST : []).slice().reverse().map(function (sl) { return { t: 0, a: "ficha", s: sl }; });
+    gravar(KEY + "-historico", HISL);
+  }
+  function anotar(a, sl, x, tirou) {
+    var ult = HISL[HISL.length - 1], agora = Date.now();
+    // abrir a mesma ficha de novo em 10 min não repete; anotação/tamanho do mesmo jogo em 10 min vira uma só
+    if (ult && ult.s === sl && ult.a === a && agora - ult.t < 600000 && (a === "ficha" || a === "nota" || a === "tam")) {
+      ult.t = agora; if (x !== undefined) ult.x = x; gravar(KEY + "-historico", HISL); return;
+    }
+    var e = { t: agora, a: a };
+    if (sl) e.s = sl;
+    if (x !== undefined && x !== null) e.x = x;
+    if (tirou) e.r = 1;
+    HISL.push(e);
+    if (HISL.length > HMAX) HISL = HISL.slice(-HMAX);
+    gravar(KEY + "-historico", HISL);
+  }
   var DEPOIS = ler(KEY + "-depois", {});
   function val(mapa, sl) { var e = M[mapa][sl]; return e && e.v != null ? e.v : null; }
   function marcar(mapa, sl, v) {
+    var antes = val(mapa, sl);
     M[mapa][sl] = { v: v == null || v === "" || v === false ? null : v, t: Date.now() };
+    var depois = val(mapa, sl);
+    if (antes !== depois) try { anotar(mapa, sl, mapa === "st" ? (depois || antes) : mapa === "tam" ? depois : mapa === "nota" ? null : undefined, depois == null); } catch (e) {}
     gravar(KEY, M); depoisDeMudar(); if (window.SYNC) window.SYNC.agendar();
   }
   function lista(mapa) { return Object.keys(M[mapa]).filter(function (sl) { return M[mapa][sl].v != null && POR_SLUG[sl]; }); }
@@ -1010,6 +1035,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var j = POR_SLUG[sl]; if (!j) return;
     fichaSlug = sl; fichaRoleta = !!deRoleta;
     HIST = [sl].concat(HIST.filter(function (x) { return x !== sl; })).slice(0, 60); gravar(KEY + "-hist", HIST);
+    if (!restaurando) anotar("ficha", sl);
+    guardarSessao();
     montarFicha();
     if (!$("ficha").open) $("ficha").showModal();
     $("ficha").scrollTop = 0;
@@ -1288,11 +1315,63 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     $("dlg").close();
     abrirFicha(pool[Math.floor(Math.random() * pool.length)][1], true);
   };
+  // 2.7: como o Histórico da Estante do Switch: tudo o que você fez, por dia e hora, com filtro
+  var hFiltro = "tudo";
+  var H_TXT = {
+    ficha: ["Abriu a ficha", "Abriu a ficha"], fav: ["★ Deu estrela", "Tirou a estrela"], quero: ["♥ Quero muito", "Tirou o ♥"],
+    mod: ["🛠️ Quero fazer mod", "Tirou de Quero fazer mod"], nao: ["✖ Não me interessa", "Trouxe de volta"],
+    nota: ["📝 Escreveu uma anotação", "Apagou a anotação"], tam: ["💾 Anotou o tamanho", "Apagou o tamanho anotado"], busca: ["🔍 Buscou", "🔍 Buscou"]
+  };
+  function hDia(t) {
+    if (!t) return "Antes da versão 2.7 (sem data)";
+    var d = new Date(t), h = new Date(), o = new Date(); o.setDate(h.getDate() - 1);
+    if (d.toDateString() === h.toDateString()) return "Hoje";
+    if (d.toDateString() === o.toDateString()) return "Ontem";
+    return d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  }
+  function hLinha(e) {
+    var j = e.s && POR_SLUG[e.s], o;
+    if (e.a === "st") o = e.r ? "Tirou de " + NOME_ST[e.x] : NOME_ST[e.x];
+    else o = (H_TXT[e.a] || [e.a, e.a])[e.r ? 1 : 0];
+    if (e.a === "tam" && !e.r) o += ": " + nGB(+e.x);
+    var hora = e.t ? new Date(e.t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
+    var dentro = '<span style="min-width:0"><span class="i" style="display:block">' + o + '</span><span class="t" style="display:block">' +
+      (e.a === "busca" ? "“" + esc(e.x) + "”" : j ? esc(j[0]) : "jogo que saiu da estante") + "</span></span>" + (hora ? '<span class="i">' + hora + "</span>" : "");
+    if (e.a === "busca") return '<button class="linha-j" type="button" data-h-busca="' + esc(e.x) + '"><span class="mini" aria-hidden="true" style="display:grid;place-items:center">🔍</span>' + dentro + "</button>";
+    if (!j) return '<div class="linha-j"><span class="mini"></span>' + dentro + "</div>";
+    return '<button class="linha-j" type="button" data-j="' + esc(j[1]) + '">' + (FOTO(j) ? '<img loading="lazy" alt="" ' + FOTO(j) + " " + ERRO_IMG + ">" : '<span class="mini"></span>') + dentro + "</button>";
+  }
   ACOES.historico = function () {
-    var hs = HIST.filter(function (sl) { return POR_SLUG[sl]; });
-    abrirDlg("🕘 Histórico", hs.length ? '<p>Os jogos que você abriu, do mais recente.</p><div class="grupo"><div class="itens">' + hs.map(function (sl) { return linhaJ(POR_SLUG[sl]); }).join("") + "</div></div>" : "<p>Você ainda não abriu nenhum jogo neste aparelho.</p>",
-      hs.length ? '<button class="btn" type="button" id="h-limpar">Limpar histórico</button>' : "");
-    if (hs.length) $("h-limpar").onclick = function () { HIST = []; gravar(KEY + "-hist", HIST); ACOES.historico(); };
+    var lista = HISL.slice().reverse().filter(function (e) {
+      if (hFiltro === "fichas") return e.a === "ficha";
+      if (hFiltro === "marcas") return e.a !== "ficha" && e.a !== "busca";
+      if (hFiltro === "buscas") return e.a === "busca";
+      return true;
+    }).slice(0, 400);
+    var html = "", d0 = null;
+    lista.forEach(function (e) {
+      var d = hDia(e.t);
+      if (d !== d0) { html += (d0 === null ? "" : "</div></div>") + '<div class="grupo"><h3>' + esc(d) + '</h3><div class="itens">'; d0 = d; }
+      html += hLinha(e);
+    });
+    if (d0 !== null) html += "</div></div>";
+    var vistos = {}; HISL.forEach(function (e) { if (e.a === "ficha") vistos[e.s] = 1; });
+    var nv = Object.keys(vistos).length;
+    abrirDlg("🕘 Histórico",
+      "<p>" + (nv === 1 ? "1 ficha aberta" : fmt(nv) + " fichas diferentes abertas") + " neste aparelho. Toque num jogo para abrir a ficha.</p>" +
+      '<div class="chips" role="group" aria-label="Mostrar">' + [["tudo", "Tudo"], ["fichas", "Fichas abertas"], ["marcas", "Marcações"], ["buscas", "Buscas"]].map(function (f) {
+        return '<button class="chip" type="button" data-h-filtro="' + f[0] + '" aria-pressed="' + (hFiltro === f[0]) + '">' + f[1] + "</button>";
+      }).join("") + "</div>" +
+      (html || "<p>Nada ainda. Abra fichas, dê ★ e ♥, marque tradução: tudo aparece aqui, com dia e hora.</p>"),
+      HISL.length ? '<button class="btn" type="button" id="h-limpar">Apagar o histórico</button>' : "");
+    $("dlg-c").querySelectorAll("[data-h-filtro]").forEach(function (b) { b.onclick = function () { hFiltro = b.dataset.hFiltro; ACOES.historico(); }; });
+    $("dlg-c").querySelectorAll("[data-h-busca]").forEach(function (b) {
+      b.onclick = function () { var q = b.dataset.hBusca; $("dlg").close(); $("busca").value = q; busca = q; irPara("lista", true); };
+    });
+    if (HISL.length) $("h-limpar").onclick = function () {
+      if (this.dataset.certeza) { HISL = []; HIST = []; gravar(KEY + "-historico", HISL); gravar(KEY + "-hist", HIST); ACOES.historico(); }
+      else { this.dataset.certeza = "1"; this.textContent = "Toque de novo para apagar tudo"; }
+    };
   };
   ACOES.projeto = function () {
     var grupos = [["quero", "♥ Quero muito"], ["t", NOME_ST.t], ["q", NOME_ST.q], ["mod", "🛠️ Quero fazer mod"], ["p", NOME_ST.p], ["fav", "★ Interesses"]];
@@ -1400,6 +1479,9 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- novidades ----------
   var NOVIDADES = [
+    ["🕘", "Histórico de verdade", "Como na Estante do Switch: fichas abertas, ★, ♥, tradução, mod, anotações e buscas, separados por dia e com a hora. Dá pra filtrar (Tudo, Fichas, Marcações, Buscas) e tocar pra abrir o jogo ou repetir a busca."],
+    ["↩️", "Continua de onde parou", "Fechou a página? Ao voltar, a aba, a busca, a posição da tela e a ficha que estava aberta voltam iguais."],
+    ["🎮", "Sem jogos de PS5", "Saíram as capas de caixa de PS5 e 18 jogos que a RAWG marcou como PS4 mas só saíram no PS5 (conferido na Wikipédia)."],
     ["♥", "Quero muito", "Do lado da ☆ agora tem o ♡: marca os jogos que você quer muito. Eles ganham seção no Catálogo, contam a favor na bolinha e são os que vão pro 💾 Espaço no PS4 Pro."],
     ["💾", "Espaço no PS4 Pro", "Como o Espaço no Switch: soma os ♥, compara com o HD (PS4 Pro de 1 TB: 862 GB pra jogos) e diz quanto tirar. O tamanho vem da Steam ou da média dos parecidos (≈); na ficha dá pra anotar o certo."],
     ["🖼️", "Mais capas de verdade", "Capa da caixa do PS4 (base do LaunchBox) em uns 2.300 jogos, e mais 560 que só tinham cena do jogo agora têm capa. Agora são 5.836 com capa."],
@@ -1594,10 +1676,11 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   barra();   // agora já dá pra saber se sincroniza (aviso "só neste aparelho")
   // 2.6.2: link de conexão (…/estante-ps4/#conectar=CHAVE). Aberto em outro aparelho, conecta sozinho e some da barra de endereço.
   // A chave vai depois do "#": o navegador não manda isso pro GitHub Pages.
-  var viaLink = "";
+  var viaLink = "", veioDoLink = false;
   function linkConexao() { return location.origin + location.pathname + "#conectar=" + encodeURIComponent(window.SYNC.chave()); }
   (function conectarPeloLink() {
     var m = /^#conectar=(.+)$/.exec(location.hash || ""); if (!m) return;
+    veioDoLink = true;
     var t = decodeURIComponent(m[1]);
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     abrirDlg("☁️ Sincronizar", '<p id="sy-msg">Conectando pelo link…</p>');
@@ -1670,6 +1753,40 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     clearTimeout(tb);
     tb = setTimeout(function () { busca = $("busca").value; if (busca.trim() && modo !== "lista") irPara("lista"); else if (modo === "lista") montarLista(); }, 160);
   });
+  // 2.7: busca vai pro histórico (parou de digitar por 2,5 s, 3 letras ou mais)
+  var hBuscaT = 0, hUltBusca = "";
+  $("busca").addEventListener("input", function (e) {
+    clearTimeout(hBuscaT);
+    hBuscaT = setTimeout(function () { var q = e.target.value.trim(); if (q.length >= 3 && q !== hUltBusca) { hUltBusca = q; anotar("busca", null, q); } }, 2500);
+  });
+
+  // ---------- continuar de onde parou (2.7, como na Estante do Switch) ----------
+  // aba, busca, posição da tela, quantos cards da lista já tinham aparecido e a ficha aberta voltam iguais.
+  // (os filtros já ficavam guardados em -filtros)
+  var SES = KEY + "-sessao", restaurando = true;
+  function guardarSessao() {
+    if (restaurando) return;
+    gravar(SES, { t: Date.now(), modo: modo, busca: $("busca").value, y: Math.round(window.scrollY), n: mostrados, ficha: $("ficha").open ? fichaSlug : null });
+  }
+  var sesT = 0;
+  window.addEventListener("scroll", function () { clearTimeout(sesT); sesT = setTimeout(guardarSessao, 300); }, { passive: true });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") guardarSessao(); });
+  window.addEventListener("pagehide", guardarSessao);
+  document.addEventListener("click", function () { setTimeout(guardarSessao, 150); }, true);
+  $("ficha").addEventListener("close", function () { setTimeout(guardarSessao, 0); });
+  function restaurarSessao(comFicha) {
+    var s = ler(SES, null);
+    if (!s || typeof s !== "object") return;
+    if (s.busca) { $("busca").value = s.busca; busca = s.busca; }
+    if (s.modo === "lista") { irPara("lista"); while (mostrados < (s.n || 0) && mostrados < LISTA.length) mais(); }
+    var y = s.y || 0, mexeu = false, parar = function () { mexeu = true; };
+    window.addEventListener("touchstart", parar, { passive: true, once: true });
+    window.addEventListener("wheel", parar, { passive: true, once: true });
+    window.addEventListener("keydown", parar, { once: true });
+    [0, 250, 800, 1600].forEach(function (ms) { setTimeout(function () { if (!mexeu && Math.abs(window.scrollY - y) > 4) window.scrollTo(0, y); }, ms); });
+    if (comFicha && s.ficha && POR_SLUG[s.ficha]) setTimeout(function () { abrirFicha(s.ficha); }, 300);
+  }
+
   $("aba-cat").addEventListener("click", function () { irPara("cat"); });
   $("aba-lista").addEventListener("click", function () { irPara("lista"); });
   $("ver-todos").addEventListener("click", function () { verComo({}); });
@@ -1686,7 +1803,11 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   montarSecoes();
   carregarSwitch();
   setTimeout(function () { lerSwitchNuvem(false); }, 1500);
-  if (ler(KEY + "-visto", "") !== VERSAO) ACOES.novidades();
+  var novaVersao = ler(KEY + "-visto", "") !== VERSAO;
+  // o link de conexão (#conectar=) e as Novidades abrem janela: aí a ficha não volta aberta (a tela e a busca voltam)
+  try { restaurarSessao(!novaVersao && !veioDoLink); } catch (e) {}
+  setTimeout(function () { restaurando = false; guardarSessao(); }, 1800);
+  if (novaVersao) ACOES.novidades();
 })();
 </script>
 </body>
