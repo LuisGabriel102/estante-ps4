@@ -136,6 +136,31 @@ h1 { font-size: clamp(26px, 4.4vw, 34px); letter-spacing: -.01em; }
 .f-datas b { color: var(--ink); font-weight: 600; }
 .estrela { position: absolute; top: 7px; left: 7px; z-index: 2; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); background: rgba(0, 0, 0, .55); color: #fff; font-size: 15px; line-height: 1; cursor: pointer; display: grid; place-items: center; backdrop-filter: blur(4px); }
 .estrela[aria-pressed="true"] { background: var(--star); border-color: var(--star); color: #1b1300; }
+/* 2.6: ♥ quero muito (é o que vai pro 💾 Espaço no PS4 Pro), do lado da estrela */
+.coracao { left: 45px; font-size: 16px; }
+.coracao[aria-pressed="true"] { background: #e0245e; border-color: #e0245e; color: #fff; }
+.tog.quero[aria-pressed="true"] { background: #3a0f1f; color: #ff6b9a; border-color: #e0245e; }
+:root[data-theme="light"] .tog.quero[aria-pressed="true"] { background: #fde3ec; color: #b0124a; }
+.quatro { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.f-tam { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 0 0; font-size: 14px; }
+.f-tam input { width: 90px; font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.e-trilho { height: 14px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; display: flex; }
+.e-trilho span { display: block; height: 100%; }
+.e-oc { background: var(--accent); } .e-nv { background: #e0245e; } .e-fg { background: repeating-linear-gradient(45deg, var(--line) 0 4px, transparent 4px 8px); }
+.e-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.e-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.e-num { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 15px; }
+.e-num dd { margin: 0; font-weight: 700; text-align: right; white-space: nowrap; }
+.e-veredito { margin: 0; padding: 12px 14px; border-radius: 12px; font-weight: 600; line-height: 1.4; }
+.e-veredito.ok { background: var(--mod-bg); color: var(--mod); } .e-veredito.nao { background: var(--veto-bg); color: var(--veto); }
+.e-conf { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.e-conf input, .e-conf select { width: 100%; font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.e-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.e-lista li { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.e-lista .e-n { min-width: 0; overflow-wrap: anywhere; }
+.e-lista .e-g { font-weight: 700; white-space: nowrap; }
+.e-lista .e-g small { font-weight: 400; color: var(--muted); }
+.e-lista li.e-tirado { opacity: .45; }
 .marcas { position: absolute; top: 7px; right: 7px; z-index: 2; display: flex; gap: 3px; }
 .marca { font-size: 13px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, .6); backdrop-filter: blur(4px); }
 .nome { margin: 7px 2px 0; font: 600 14px/1.3 var(--font-body); color: var(--ink-forte); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -296,6 +321,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     </div>
     <nav class="pilulas" aria-label="Ferramentas">
       <button class="pilula" type="button" data-acao="pravoce">✨ Para você</button>
+      <button class="pilula" type="button" data-acao="espaco">💾 Espaço no PS4 Pro</button>
       <button class="pilula" type="button" data-acao="avaliar">🃏 Avaliar jogos</button>
       <button class="pilula" type="button" data-acao="roleta">🎲 Roleta</button>
       <button class="pilula" type="button" data-acao="historico">🕘 Histórico</button>
@@ -319,7 +345,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     </section>
   </div>
 
-  <footer>Dados e capas: <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a> e <a href="https://en.wikipedia.org/wiki/List_of_PlayStation_4_games_(A%E2%80%93L)" target="_blank" rel="noopener">Wikipédia</a> · Estante do PS4 <span id="ver"></span> · <a href="https://luisgabriel102.github.io/">todas as páginas</a></footer>
+  <footer>Dados e capas: <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a>, <a href="https://gamesdb.launchbox-app.com/" target="_blank" rel="noopener">LaunchBox</a> e<a href="https://en.wikipedia.org/wiki/List_of_PlayStation_4_games_(A%E2%80%93L)" target="_blank" rel="noopener">Wikipédia</a> · Estante do PS4 <span id="ver"></span> · <a href="https://luisgabriel102.github.io/">todas as páginas</a></footer>
 </main>
 
 <div class="barra" role="region" aria-label="Minhas marcações">
@@ -330,7 +356,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 <dialog id="ficha" aria-label="Ficha do jogo"><div id="ficha-c"></div></dialog>
 <dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
 
-<script src="dados.js?v=395e075c"></script>
+<script src="dados.js?v=a0f74aff"></script>
 <script>
 (function () {
   "use strict";
@@ -347,7 +373,13 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   var POR_SLUG = {};
   J.forEach(function (j, i) { j.i = i; j.b = tira(j[0]); POR_SLUG[j[1]] = j; });
   // imagem: da RAWG (caminho) ou da Wikipédia (endereço inteiro)
-  var CAPA = function (j) { var c = j[15]; if (!c) return ""; return c.charAt(0) === "w" ? "https://upload.wikimedia.org/wikipedia/" + c.slice(2) : "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/" + c.slice(2) + "/library_600x900.jpg"; };
+  // capa: l: caixa do PS4 (LaunchBox, reduzida pelo wsrv.nl) | w: Wikipédia | s: Steam (capa vertical)
+  var CAPA = function (j) {
+    var c = j[15]; if (!c) return "";
+    var t = c.charAt(0), r = c.slice(2);
+    if (t === "l") return "https://wsrv.nl/?url=images.launchbox-app.com/" + encodeURIComponent(r) + "&w=360&output=webp";
+    return t === "w" ? "https://upload.wikimedia.org/wikipedia/" + r : "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/" + r + "/library_600x900.jpg";
+  };
   var FOTO = function (j) { var c = CAPA(j), i = IMG(j); return c ? 'src="' + c + '"' + (i ? ' data-alt="' + i + '"' : "") : i ? 'src="' + i + '"' : ""; };
   var ERRO_IMG = 'onload="if(this.src.indexOf(\'media.rawg.io\')<0&&this.naturalWidth>this.naturalHeight*1.05)this.classList.add(\'largo\')" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=\'\';this.classList.remove(\'pe\')}else{this.remove()}"';
   var IMG = function (j) { return !j[6] ? "" : j[6].indexOf("https://") === 0 ? j[6] : "https://media.rawg.io/media/crop/600/400/" + j[6]; };
@@ -371,7 +403,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- marcações (salvas no aparelho e sincronizáveis) ----------
   // cada mapa: slug -> {v: valor ou null (apagado), t: quando mudou}; a junção com a nuvem fica com o mais recente
-  var MAPAS = ["fav", "st", "mod", "nao", "nota"];
+  // 2.6: quero = ♥ quero muito (conta no 💾 Espaço no PS4 Pro); tam = tamanho em GB que você mesmo anotou
+  var MAPAS = ["fav", "st", "mod", "nao", "nota", "quero", "tam"];
   var M = ler(KEY, null);
   if (!M || typeof M !== "object") M = {};
   MAPAS.forEach(function (k) { if (!M[k] || typeof M[k] !== "object") M[k] = {}; });
@@ -443,6 +476,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (f.cor && f.cor.indexOf(notaGosto(j).cor) < 0) return false;
     if (f.marca) {
       if (f.marca === "fav" && !val("fav", j[1])) return false;
+      if (f.marca === "quero" && !val("quero", j[1])) return false;
       if (f.marca === "mod" && !val("mod", j[1])) return false;
       if (f.marca === "nao" && !val("nao", j[1])) return false;
       if ("qtp".indexOf(f.marca) >= 0 && val("st", j[1]) !== f.marca) return false;
@@ -450,7 +484,12 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     }
     return true;
   }
-  function temMarca(sl) { return !!(val("fav", sl) || val("st", sl) || val("mod", sl)); }
+  function temMarca(sl) { return !!(val("fav", sl) || val("quero", sl) || val("st", sl) || val("mod", sl)); }
+  // ---------- 💾 tamanho (2.6) ----------
+  // j[17]: GB; positivo = pela Steam (0,75 do tamanho no PC), negativo = estimativa (mediana dos parecidos). O que você anotar vale mais.
+  function tamJ(j) { var t = val("tam", j[1]); if (t) return { gb: +t, de: "seu" }; var v = j[17] || 0; return { gb: Math.abs(v), de: v > 0 ? "steam" : "est" }; }
+  var nGB = function (x) { return (Math.round(x * 10) / 10).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " GB"; };
+  var DE_TAM = { seu: "anotado por você", steam: "pela versão de PC, na Steam", est: "estimado pelos jogos parecidos" };
   function ordenar(arr, ordem) {
     arr.sort(function (a, b) {
       if (ordem === "pop") return b[5] - a[5];
@@ -622,7 +661,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     function add(it) { itens.push(it); }
     var porSt = { q: "quer traduzir", t: "está traduzindo", p: "traduziu" };
     J.forEach(function (j) {
-      var sl = j[1], por = val("fav", sl) ? "deu estrela" : val("st", sl) ? porSt[val("st", sl)] : val("mod", sl) ? "quer fazer mod" : "";
+      var sl = j[1], por = val("quero", sl) ? "quer muito" : val("fav", sl) ? "deu estrela" : val("st", sl) ? porSt[val("st", sl)] : val("mod", sl) ? "quer fazer mod" : "";
       if (!por) return;
       if (j[14][8]) vistoSw[j[14][8]] = 1;
       add({ n: j[0], gn: j.gn, k: j.k, ed: j[14][10], por: por, sl: sl, hl: j[14][7] });
@@ -740,12 +779,12 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     else if (h && h <= 4 && p.curto < 0.08) contra("Bem curtinho: ~" + h.toLocaleString("pt-BR") + " h de jogo", 0.3);
     // você já mostrou interesse (aqui ou no mesmo jogo na Estante do Switch)
     var noSw = G[8] && p.swPor[G[8]];
-    if (val("fav", sl) || (noSw && /estrela/.test(noSw))) s += 1.5; else if (val("mod", sl) || val("st", sl) || noSw) s += 1;
+    if (val("quero", sl)) s += 2; else if (val("fav", sl) || (noSw && /estrela/.test(noSw))) s += 1.5; else if (val("mod", sl) || val("st", sl) || noSw) s += 1;
     var nivel = forca ? "nao" : s >= 3 ? "sim" : s <= 0 ? "nao" : "talvez";
     var r = { nivel: nivel, s: Math.round(s * 10) / 10 };
     if (comTexto) {
       var ord = function (a, b) { return b[1] - a[1]; };
-      r.ja = val("fav", sl) ? "★ Você já deu estrela neste jogo." : val("st", sl) ? NOME_ST[val("st", sl)] + ": já está no seu projeto." :
+      r.ja = val("quero", sl) ? "♥ Você quer muito este jogo." : val("fav", sl) ? "★ Você já deu estrela neste jogo." : val("st", sl) ? NOME_ST[val("st", sl)] + ": já está no seu projeto." :
         noSw ? (/estrela/.test(noSw) ? "★ Você deu estrela neste jogo na Estante do Switch." : "Na Estante do Switch, você " + noSw.replace(/ no Switch$/, "") + " este jogo.") :
         dispensadoNoSwitch(j) ? "✖ Você dispensou este jogo na Estante do Switch (por isso ele não aparece nas sugestões)." : "";
       r.pros = forca ? [] : pros.sort(ord).slice(0, 4).map(function (y) { return y[0]; });
@@ -782,7 +821,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- card ----------
   function card(j) {
-    var sl = j[1], st = val("st", sl), fav = !!val("fav", sl), mod = !!val("mod", sl);
+    var sl = j[1], st = val("st", sl), fav = !!val("fav", sl), mod = !!val("mod", sl), quero = !!val("quero", sl);
     var img = FOTO(j);
     // selos como na Estante do Switch: bolinha, PT-BR, nota, horas, romance; depois os do PS4 (Japão, só PS)
     var G = j[14], ng = notaGosto(j), nt = notaJ(j), selos = "";
@@ -805,6 +844,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       (img ? '<img loading="lazy" decoding="async" alt="" ' + img + ' ' + ERRO_IMG + '>' : '<span class="sem" aria-hidden="true">' + esc(j[0].charAt(0)) + "</span>") +
       '<span class="selos-capa">' + (romCapa ? romCapa + '<span class="quebra"></span>' : "") + selos + "</span></button>" +
       '<button class="estrela" type="button" data-estrela aria-pressed="' + fav + '" aria-label="Tenho interesse em ' + esc(j[0]) + '">' + (fav ? "★" : "☆") + "</button>" +
+      '<button class="estrela coracao" type="button" data-coracao aria-pressed="' + quero + '" aria-label="Quero muito ' + esc(j[0]) + ' (vai pro Espaço no PS4 Pro)" title="Quero muito (conta no 💾 Espaço no PS4 Pro)">' + (quero ? "♥" : "♡") + "</button>" +
       (marcas ? '<span class="marcas">' + marcas + "</span>" : "") +
       '<p class="nome">' + esc(j[0]) + "</p></div>";
   }
@@ -833,6 +873,11 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var porPop = vivos.slice().sort(function (a, b) { return b[5] - a[5]; });
     var S = [];
     var pega = function (fn) { return porPop.filter(fn); };
+    var queros = J.filter(function (j) { return val("quero", j[1]); }).sort(function (a, b) { return (M.quero[b[1]].t - M.quero[a[1]].t); });
+    if (queros.length) {
+      var somaQ = queros.reduce(function (s, j) { return s + tamJ(j).gb; }, 0);
+      S.push({ id: "quero", t: "♥ Quero muito", d: queros.length + (queros.length === 1 ? " jogo" : " jogos") + " · uns " + nGB(somaQ) + " no PS4 Pro (veja em 💾 Espaço no PS4 Pro).", jogos: queros, ver: { marca: "quero", ordem: "pop" } });
+    }
     var favs = J.filter(function (j) { return val("fav", j[1]); }).sort(function (a, b) { return (M.fav[b[1]].t - M.fav[a[1]].t); });
     if (favs.length) S.push({ id: "fav", t: "★ Seus interesses", jogos: favs, ver: { marca: "fav", ordem: "pop" } });
     ["t", "q", "p"].forEach(function (s) {
@@ -918,14 +963,15 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- barra de baixo ----------
   function barra() {
-    var nf = lista("fav").length, nm = lista("mod").length, c = { q: 0, t: 0, p: 0 };
+    var nf = lista("fav").length, nm = lista("mod").length, nq = lista("quero").length, c = { q: 0, t: 0, p: 0 };
     lista("st").forEach(function (sl) { c[val("st", sl)]++; });
-    var tudo = nf + nm + c.q + c.t + c.p;
+    var tudo = nf + nm + nq + c.q + c.t + c.p;
     $("barra-t").innerHTML = tudo ?
+      '<span title="Quero muito (vai pro Espaço no PS4 Pro)">♥ <b>' + nq + '</b><span class="pal"> quero muito</span></span>' +
       '<span title="Interesse">★ <b>' + nf + '</b><span class="pal"> interesse</span></span><span title="Quero traduzir">🎯 <b>' + c.q + '</b><span class="pal"> pra traduzir</span></span>' +
       '<span title="Traduzindo">🔧 <b>' + c.t + '</b><span class="pal"> traduzindo</span></span><span title="Jogável em PT-BR">✅ <b>' + c.p + '</b><span class="pal"> em PT-BR</span></span>' +
       '<span title="Quero fazer mod">🛠️ <b>' + nm + '</b><span class="pal"> pra mod</span></span>' :
-      "<span>Toque na ☆ de um jogo para marcar interesse, ou abra a ficha para marcar tradução e mod.</span>";
+      "<span>Toque na ☆ pra marcar interesse e no ♡ pros que você quer muito (eles contam no 💾 Espaço no PS4 Pro).</span>";
   }
   // 2.1: marcar NÃO remonta mais as seções na hora (era isso que fazia a página "andar" sozinha).
   // O card muda na hora (atualizarCards); as seções se reorganizam só quando você volta para o Catálogo,
@@ -999,10 +1045,16 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       (selos ? '<div class="chips">' + selos + "</div>" : "") +
       (estilos ? '<div class="chips">' + estilos + "</div>" : "") +
       '<div class="f-acoes">' +
-      '<h3>Interesse</h3><div class="tres">' +
+      '<h3>Interesse</h3><div class="quatro">' +
+      '<button class="tog quero" type="button" data-f="quero" aria-pressed="' + !!val("quero", sl) + '">♥ Quero muito</button>' +
       '<button class="tog fav" type="button" data-f="fav" aria-pressed="' + !!val("fav", sl) + '">★ Tenho interesse</button>' +
       '<button class="tog mod" type="button" data-f="mod" aria-pressed="' + !!val("mod", sl) + '">🛠️ Quero fazer mod</button>' +
       '<button class="tog nao" type="button" data-f="nao" aria-pressed="' + !!val("nao", sl) + '">✖ Não me interessa</button></div>' +
+      (function () {
+        var t = tamJ(j);
+        return '<p class="f-tam">💾 <span>Ocupa uns <b>' + nGB(t.gb) + "</b> <span style=\"color:var(--muted)\">(" + DE_TAM[t.de] + ")</span></span>" +
+          '<label>Tamanho certo: <input id="f-tam" type="text" inputmode="decimal" autocomplete="off" placeholder="ex.: 12,5" value="' + (val("tam", sl) ? String(val("tam", sl)).replace(".", ",") : "") + '"> GB</label></p>';
+      })() +
       '<h3>Tradução</h3><div class="seg">' +
       [["", "Nada"], ["q", "🎯 Quero traduzir"], ["t", "🔧 Traduzindo"], ["p", "✅ Em PT-BR"]].map(function (o) {
         return '<button class="tog" type="button" data-st="' + o[0] + '" data-v="' + o[0] + '" aria-pressed="' + (st === o[0]) + '">' + o[1] + "</button>";
@@ -1023,13 +1075,20 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       var k = b.dataset.f, novo = !val(k, fichaSlug);
       marcar(k, fichaSlug, novo ? 1 : null);
       if (k === "nao" && novo && val("fav", fichaSlug)) marcar("fav", fichaSlug, null);
-      if (k === "fav" && novo && val("nao", fichaSlug)) marcar("nao", fichaSlug, null);
+      if (k === "nao" && novo && val("quero", fichaSlug)) marcar("quero", fichaSlug, null);
+      if ((k === "fav" || k === "quero") && novo && val("nao", fichaSlug)) marcar("nao", fichaSlug, null);
     } else {
       marcar("st", fichaSlug, b.dataset.st || null);
       if (b.dataset.st && val("nao", fichaSlug)) marcar("nao", fichaSlug, null);
     }
     var y = $("ficha").scrollTop; montarFicha(); $("ficha").scrollTop = y;
     atualizarCards(fichaSlug);
+  });
+  $("ficha").addEventListener("change", function (e) {
+    if (e.target.id !== "f-tam" || !fichaSlug) return;
+    var v = parseFloat(String(e.target.value).replace(",", "."));
+    marcar("tam", fichaSlug, v > 0 ? Math.round(v * 10) / 10 : null);
+    var y = $("ficha").scrollTop; montarFicha(); $("ficha").scrollTop = y;
   });
   $("ficha").addEventListener("input", function (e) {
     if (e.target.id !== "f-nota") return;
@@ -1039,6 +1098,18 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- cliques nos cards ----------
   document.addEventListener("click", function (e) {
+    var cor = e.target.closest("[data-coracao]");
+    if (cor) {
+      var cEl = cor.closest(".card"), csl = cEl.dataset.s, cnovo = !val("quero", csl);
+      var cIrm = Array.prototype.slice.call(document.querySelectorAll('.card[data-s="' + CSS.escape(csl) + '"]'));
+      var cPos = cIrm.indexOf(cEl);
+      marcar("quero", csl, cnovo ? 1 : null);
+      if (cnovo && val("nao", csl)) marcar("nao", csl, null);
+      atualizarCards(csl);
+      var cNovo = document.querySelectorAll('.card[data-s="' + CSS.escape(csl) + '"]')[cPos];
+      if (cNovo) cNovo.querySelector("[data-coracao]").focus({ preventScroll: true });
+      return;
+    }
     var est = e.target.closest("[data-estrela]");
     if (est) {
       var cardEl = est.closest(".card"), sl = cardEl.dataset.s, novo = !val("fav", sl);
@@ -1082,7 +1153,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     abrirDlg("Filtros",
       '<label class="check"><input type="checkbox" id="ff-vale"' + (F.vale ? " checked" : "") + '> <b>🎯 Só os que vale a pena traduzir</b></label>' +
       '<p class="desc" style="margin:-4px 0 10px">Muito texto (RPG, visual novel, história, investigação, tática), sem português conhecido (Switch, Steam, editora ou fã) e que não saiu na Nintendo.</p>' +
-      '<label class="campo">Mostrar<select id="ff-marca">' + op("", "Todos os jogos", F.marca) + op("alguma", "Qualquer marcação minha", F.marca) + op("fav", "★ Meus interesses", F.marca) +
+      '<label class="campo">Mostrar<select id="ff-marca">' + op("", "Todos os jogos", F.marca) + op("alguma", "Qualquer marcação minha", F.marca) + op("quero", "♥ Quero muito", F.marca) + op("fav", "★ Meus interesses", F.marca) +
       op("q", "🎯 Quero traduzir", F.marca) + op("t", "🔧 Traduzindo", F.marca) + op("p", "✅ Jogável em PT-BR", F.marca) + op("mod", "🛠️ Quero fazer mod", F.marca) + op("nao", "✖ Os que dispensei", F.marca) + "</select></label>" +
       '<div class="campo">Gênero<div class="chips" id="ff-gen">' + gens + "</div></div>" +
       '<div class="duas"><label class="campo">Estilo<select id="ff-tag">' + tags + "</select></label>" +
@@ -1144,6 +1215,65 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   // ---------- ações das pílulas ----------
   var ACOES = {};
   ACOES.pravoce = function () { verComo({ ordem: "pv", cor: "v" }); };
+  // ---------- 💾 Espaço no PS4 Pro (2.6, como o 💾 Espaço no Switch) ----------
+  // Soma os ♥ Quero muito e compara com o HD. PS4 Pro de 1 TB: uns 862 GB livres pra jogos (o sistema guarda o resto).
+  var espTirados = {};
+  function confEsp() { var c = Object.assign({ cap: 862, ext: 0, ocup: 0, folga: 30 }, A.ps4 || {}); return c; }
+  ACOES.espaco = function () {
+    var c = confEsp(), total = c.cap + c.ext, livre = Math.max(0, total - c.ocup);
+    var js = J.filter(function (j) { return val("quero", j[1]) || espTirados[j[1]]; })
+      .map(function (j) { return { j: j, t: tamJ(j), on: !!val("quero", j[1]) }; })
+      .sort(function (a, b) { return b.t.gb - a.t.gb; });
+    var on = js.filter(function (x) { return x.on; });
+    var soma = on.reduce(function (s, x) { return s + x.t.gb; }, 0), depois = livre - soma, sobra = depois - c.folga;
+    var nEst = on.filter(function (x) { return x.t.de !== "seu"; }).length;
+    var pOc = Math.min(100, c.ocup / total * 100), pNv = Math.max(0, Math.min(100 - pOc, soma / total * 100)), pFg = Math.max(0, Math.min(100 - pOc - pNv, c.folga / total * 100));
+    var num = function (id, rot, v, dica) { return '<label class="campo">' + rot + '<input id="' + id + '" type="text" inputmode="decimal" autocomplete="off" value="' + String(v).replace(".", ",") + '">' + (dica ? '<span style="font-weight:400;font-size:12.5px;color:var(--muted)">' + dica + "</span>" : "") + "</label>"; };
+    var h = '<div class="e-conf">' +
+      num("e-cap", "HD do PS4 pra jogos (GB)", c.cap, "PS4 Pro de 1 TB: 862 · de 2 TB: uns 1.780") +
+      num("e-ext", "HD externo (GB)", c.ext, "0 se não tiver") +
+      num("e-ocup", "Já ocupado (GB)", c.ocup, "o que já está instalado") +
+      num("e-folga", "Folga pra deixar livre (GB)", c.folga, "updates e capturas") + "</div>";
+    h += '<div style="margin-top:12px"><div class="e-trilho" role="img" aria-label="' + nGB(c.ocup) + " ocupados, " + nGB(soma) + " dos ♥, " + nGB(c.folga) + ' de folga">' +
+      '<span class="e-oc" style="width:' + pOc + '%"></span><span class="e-nv" style="width:' + pNv + '%"></span><span class="e-fg" style="width:' + pFg + '%"></span></div>' +
+      '<p class="e-leg"><span><i class="e-oc"></i>Já ocupado</span><span><i class="e-nv"></i>♥ Quero muito</span><span><i class="e-fg"></i>Folga</span></p></div>';
+    h += '<dl class="e-num" style="margin-top:10px">' +
+      "<dt>Espaço pra jogos</dt><dd>" + nGB(total) + "</dd>" +
+      "<dt>Livre agora</dt><dd>" + nGB(livre) + "</dd>" +
+      "<dt>♥ Quero muito</dt><dd>" + on.length + " · " + nGB(soma) + "</dd>" +
+      "<dt>Folga</dt><dd>" + nGB(c.folga) + "</dd></dl>";
+    h += !on.length ? '<p class="e-veredito ok" style="margin-top:12px">Marque com ♡ (do lado da ☆) os jogos que você quer baixar: eles aparecem aqui, somados.</p>' :
+      sobra >= 0 ? '<p class="e-veredito ok" style="margin-top:12px">✅ Cabem todos. Depois de baixar, sobram ' + nGB(depois) + " (" + nGB(sobra) + " além da folga).</p>" :
+      '<p class="e-veredito nao" style="margin-top:12px">⚠️ Pra caber deixando ' + nGB(c.folga) + " livres, tire uns <strong>" + nGB(-sobra) + "</strong> dos ♥." +
+        (depois >= 0 ? " (Caber, cabe: sobrariam só " + nGB(depois) + ".)" : " Do jeito que está, passa " + nGB(-depois) + " do HD.") + "</p>";
+    if (js.length) {
+      h += '<h3 style="margin:16px 0 6px">♥ Do maior pro menor</h3><ul class="e-lista">' + js.map(function (x) {
+        return "<li" + (x.on ? "" : ' class="e-tirado"') + '><span class="e-n">' + esc(x.j[0]) + '</span><span class="e-g" title="' + DE_TAM[x.t.de] + '">' + nGB(x.t.gb) +
+          (x.t.de === "seu" ? " <small>✓</small>" : " <small>≈</small>") + "</span>" +
+          '<button class="btn" type="button" data-e-ver="' + esc(x.j[1]) + '">Ver</button>' +
+          '<button class="btn" type="button" data-e-tirar="' + esc(x.j[1]) + '">' + (x.on ? "Tirar" : "Voltar") + "</button></li>";
+      }).join("") + "</ul>";
+    }
+    h += '<p class="desc" style="margin-top:12px">✓ = tamanho que você anotou na ficha. ≈ = aproximado: pela versão de PC na Steam (no PS4 costuma ser um pouco menor) ou, sem Steam, pela média dos jogos parecidos' +
+      (nEst ? " (" + nEst + " dos " + on.length + " estão assim)" : "") + '. Quando souber o tamanho certo (aparece na PS Store e no PS4), anote na ficha do jogo. "Tirar" desmarca o ♥ (a ☆ continua).</p>';
+    var y = $("dlg").open && $("dlg-c").querySelector(".d-corpo") ? $("dlg-c").querySelector(".d-corpo").scrollTop : 0;
+    abrirDlg("💾 Espaço no PS4 Pro", h);
+    var corpo = $("dlg-c").querySelector(".d-corpo"); if (corpo) corpo.scrollTop = y;
+    $("dlg-c").onchange = function (e) {
+      if (!/^e-(cap|ext|ocup|folga)$/.test(e.target.id)) return;
+      var n = {}; ["cap", "ext", "ocup", "folga"].forEach(function (k) { var v = parseFloat(String($("e-" + k).value).replace(",", ".")); n[k] = v >= 0 ? v : 0; });
+      if (!n.cap) n.cap = 862;
+      A.ps4 = n; gravar(KEY + "-ajustes", A); ACOES.espaco();
+    };
+    $("dlg-c").onclick = function (e) {
+      var v = e.target.closest("[data-e-ver]"); if (v) { $("dlg").close(); abrirFicha(v.dataset.eVer); return; }
+      var t = e.target.closest("[data-e-tirar]"); if (!t) return;
+      var sl = t.dataset.eTirar;
+      if (val("quero", sl)) { marcar("quero", sl, null); espTirados[sl] = 1; } else marcar("quero", sl, 1);
+      atualizarCards(sl); ACOES.espaco();
+    };
+  };
+  $("dlg").addEventListener("close", function () { espTirados = {}; $("dlg-c").onclick = null; });
   ACOES.roleta = function () {
     var base = filtrados(F, tira(busca.trim())).filter(function (j) { return !val("nao", j[1]); });
     if (!base.length) base = J.filter(function (j) { return passaBase(j, PADRAO); });
@@ -1158,10 +1288,10 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (hs.length) $("h-limpar").onclick = function () { HIST = []; gravar(KEY + "-hist", HIST); ACOES.historico(); };
   };
   ACOES.projeto = function () {
-    var grupos = [["t", NOME_ST.t], ["q", NOME_ST.q], ["mod", "🛠️ Quero fazer mod"], ["p", NOME_ST.p], ["fav", "★ Interesses"]];
+    var grupos = [["quero", "♥ Quero muito"], ["t", NOME_ST.t], ["q", NOME_ST.q], ["mod", "🛠️ Quero fazer mod"], ["p", NOME_ST.p], ["fav", "★ Interesses"]];
     var total = 0;
     var html = grupos.map(function (g) {
-      var js = (g[0] === "mod" || g[0] === "fav" ? lista(g[0]) : lista("st").filter(function (sl) { return val("st", sl) === g[0]; })).map(function (sl) { return POR_SLUG[sl]; });
+      var js = (g[0] === "mod" || g[0] === "fav" || g[0] === "quero" ? lista(g[0]) : lista("st").filter(function (sl) { return val("st", sl) === g[0]; })).map(function (sl) { return POR_SLUG[sl]; });
       total += js.length;
       if (!js.length) return "";
       js.sort(function (a, b) { return a[0].localeCompare(b[0], "pt"); });
@@ -1203,6 +1333,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       '<div class="num"><b>' + fmt(vivos.filter(soJP).length) + "</b><span>🇯🇵 só saíram no Japão</span></div>" +
       '<div class="num"><b>' + fmt(vivos.filter(daWiki).length) + "</b><span>vindos da Wikipédia</span></div>" +
       '<div class="num"><b>' + fmt(vivos.filter(function (j) { return j[13]; }).length) + "</b><span>com datas por região</span></div>" +
+      '<div class="num"><b>' + lista("quero").length + "</b><span>♥ quero muito</span></div>" +
       '<div class="num"><b>' + lista("fav").length + "</b><span>★ com interesse</span></div>" +
       '<div class="num"><b>' + (c.q + c.t) + "</b><span>🎯🔧 na fila de tradução</span></div>" +
       '<div class="num"><b>' + lista("mod").length + "</b><span>🛠️ pra fazer mod</span></div></div>" +
@@ -1262,6 +1393,9 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- novidades ----------
   var NOVIDADES = [
+    ["♥", "Quero muito", "Do lado da ☆ agora tem o ♡: marca os jogos que você quer muito. Eles ganham seção no Catálogo, contam a favor na bolinha e são os que vão pro 💾 Espaço no PS4 Pro."],
+    ["💾", "Espaço no PS4 Pro", "Como o Espaço no Switch: soma os ♥, compara com o HD (PS4 Pro de 1 TB: 862 GB pra jogos) e diz quanto tirar. O tamanho vem da Steam ou da média dos parecidos (≈); na ficha dá pra anotar o certo."],
+    ["🖼️", "Mais capas de verdade", "Capa da caixa do PS4 (base do LaunchBox) em uns 2.300 jogos, e mais 560 que só tinham cena do jogo agora têm capa. Agora são 5.836 com capa."],
     ["🎯", "Vale a pena traduzir", "Filtro e seção novos: jogos com muito texto (RPG, visual novel, história, investigação, tática), sem português conhecido e que não saíram na Nintendo. O português agora também vem da Steam (Estante do PC) e das editoras que sempre trazem PT-BR (Sony, Ubisoft, EA…). Aparece na ficha."],
     ["🖼️", "Capas de verdade", "A estante agora mostra a capa do jogo (da Wikipédia ou da Steam), em pé, e não mais uma cena do jogo. Quando não há capa, fica a imagem antiga."],
     ["📝", "Lendo a descrição dos jogos", "Os 4 mil jogos que não saíram no Switch agora são lidos pela descrição, com as mesmas regras da Estante do Switch (romance, casamento, masmorra, por turnos, história forte…)."],
