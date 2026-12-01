@@ -61,6 +61,7 @@ h1 { font-size: clamp(26px, 4.4vw, 34px); letter-spacing: -.01em; }
 /* 2.8: atalhos ★ Favoritos / ♥ Quero baixar, sempre à vista */
 .atalhos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 12px; }
 .atalhos .rot { color: var(--muted); font-size: 13px; margin-right: 2px; }
+.f-cert { margin: 8px 0 4px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--accent); font-size: 14px; line-height: 1.45; }
 .busca { flex: 1; position: relative; }
 .busca input { width: 100%; font: inherit; font-size: 16px; padding: 11px 14px 11px 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
 .busca input::placeholder { color: var(--muted); }
@@ -327,6 +328,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       <button class="chip" type="button" data-atalho="fav" aria-pressed="false">★ Favoritos<span class="c" id="at-fav"></span></button>
       <button class="chip" type="button" data-atalho="quero" aria-pressed="false">♥ Quero baixar<span class="c" id="at-quero"></span></button>
       <button class="chip" type="button" data-atalho="ambos" aria-pressed="false">★ + ♥ Os dois<span class="c" id="at-ambos"></span></button>
+      <button class="chip" type="button" data-atalho="certeza" aria-pressed="false" hidden>💯 Certeza que vai gostar<span class="c" id="at-certeza"></span></button>
     </div>
     <nav class="pilulas" aria-label="Ferramentas">
       <button class="pilula" type="button" data-acao="pravoce">✨ Para você</button>
@@ -365,7 +367,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 <dialog id="ficha" aria-label="Ficha do jogo"><div id="ficha-c"></div></dialog>
 <dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
 
-<script src="dados.js?v=59b7861b"></script>
+<script src="dados.js?v=7d87f7ff"></script>
 <script>
 (function () {
   "use strict";
@@ -381,6 +383,16 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   // ---------- jogos ----------
   var POR_SLUG = {};
   // 2.9: a busca também olha o endereço do jogo e o título da Wikipédia ("remake" acha o FF7 Remake mesmo se o nome falhar)
+  // 3.0: 💯 Certeza que vai gostar — lista escolhida pelo Claude a partir das marcações (★/♥ daqui e ★ do Switch).
+  // Fica SÓ no gist secreto do Sincronizar (arquivo estante-ps4-certeza.json), nunca nos arquivos do site; cópia local abaixo.
+  var CERT = null;
+  function usarCert(d) {
+    if (!d || !d.lista || !d.lista.length) { CERT = null; return; }
+    CERT = { data: d.data || "", lista: d.lista, m: {} };
+    d.lista.forEach(function (x) { CERT.m[x[0]] = x; });
+  }
+  usarCert(ler(KEY + "-certeza", null));
+  function certeza(sl) { return CERT ? CERT.m[sl] : null; }
   J.forEach(function (j, i) { j.i = i; j.b = tira(j[0]) + " | " + tira(j[1].replace(/^wiki-/, "").replace(/-/g, " ")) + (j[12] ? " | " + tira(j[12]) : ""); POR_SLUG[j[1]] = j; });
   // imagem: da RAWG (caminho) ou da Wikipédia (endereço inteiro)
   // capa: l: caixa do PS4 (LaunchBox, reduzida pelo wsrv.nl) | w: Wikipédia | s: Steam (capa vertical)
@@ -514,6 +526,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       if (f.marca === "fav" && !val("fav", j[1])) return false;
       if (f.marca === "quero" && !val("quero", j[1])) return false;
       if (f.marca === "ambos" && !(val("fav", j[1]) || val("quero", j[1]))) return false;
+      if (f.marca === "certeza" && (!certeza(j[1]) || POR_SLUG[j[1]] !== j)) return false;   // (a RAWG repete o slug de alguns jogos)
       if (f.marca === "mod" && !val("mod", j[1])) return false;
       if (f.marca === "nao" && !val("nao", j[1])) return false;
       if ("qtp".indexOf(f.marca) >= 0 && val("st", j[1]) !== f.marca) return false;
@@ -529,6 +542,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   var DE_TAM = { seu: "anotado por você", steam: "pela versão de PC, na Steam", est: "estimado pelos jogos parecidos" };
   function ordenar(arr, ordem) {
     arr.sort(function (a, b) {
+      if (ordem === "cert") { var ca = certeza(a[1]), cb = certeza(b[1]); if (!ca !== !cb) return ca ? -1 : 1; if (ca) return CERT.lista.indexOf(ca) - CERT.lista.indexOf(cb); return b[5] - a[5]; }
       if (ordem === "pop") return b[5] - a[5];
       if (ordem === "pv") return (notaGosto(b).n - notaGosto(a).n) || (b[5] - a[5]);
       if (ordem === "meta") return (b[3] - a[3]) || (b[5] - a[5]);
@@ -910,6 +924,11 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var porPop = vivos.slice().sort(function (a, b) { return b[5] - a[5]; });
     var S = [];
     var pega = function (fn) { return porPop.filter(fn); };
+    if (CERT) {
+      // na ordem da lista (as minhas escolhas novas primeiro, depois as ★ do Switch); some o que você dispensou
+      var certs = CERT.lista.map(function (x) { return POR_SLUG[x[0]]; }).filter(function (j) { return j && !val("nao", j[1]); });
+      S.push({ id: "certeza", t: "💯 Certeza que você vai gostar", d: "Escolhidos a partir dos seus ★ e ♥ daqui e das ★ da Estante do Switch" + (CERT.data ? " (" + CERT.data + ")" : "") + ". Abra o jogo para ver o porquê.", jogos: certs, ver: { marca: "certeza", ordem: "cert" } });
+    }
     var queros = J.filter(function (j) { return val("quero", j[1]); }).sort(function (a, b) { return (M.quero[b[1]].t - M.quero[a[1]].t); });
     if (queros.length) {
       var somaQ = queros.reduce(function (s, j) { return s + tamJ(j).gb; }, 0);
@@ -959,7 +978,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var ch = [];
     if (q) ch.push(["busca", "“" + busca.trim() + "”"]);
     if (F.vale) ch.push(["vale", "🎯 Vale a pena traduzir"]);
-    if (F.marca) ch.push(["marca", { fav: "★ Favoritos", quero: "♥ Quero baixar", ambos: "★ + ♥ Favoritos e quero baixar", q: NOME_ST.q, t: NOME_ST.t, p: NOME_ST.p, mod: "🛠️ Quero fazer mod", nao: "✖ Dispensados", alguma: "Qualquer marcação" }[F.marca]]);
+    if (F.marca) ch.push(["marca", { fav: "★ Favoritos", quero: "♥ Quero baixar", ambos: "★ + ♥ Favoritos e quero baixar", certeza: "💯 Certeza que vai gostar", q: NOME_ST.q, t: NOME_ST.t, p: NOME_ST.p, mod: "🛠️ Quero fazer mod", nao: "✖ Dispensados", alguma: "Qualquer marcação" }[F.marca]]);
     if (F.gen >= 0) ch.push(["gen", E.generos[F.gen]]);
     if (F.tag !== -1) ch.push(["tag", NOME_TAG(F.tag)]);
     if (F.onde) ch.push(["onde", { sopc: "Sem versão de PC", sonin: "Não saiu na Nintendo", so: "Só no PlayStation", jp: "Só saiu no Japão" }[F.onde]]);
@@ -971,7 +990,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (!F.extra) ch.push(["extra", "Com demos e DLCs"]);
     if (!F.nao) ch.push(["nao", "Com os dispensados"]);
     if (F.online) ch.push(["online", "Com os só online"]);
-    var ord = { pop: "mais populares", pv: "mais a sua cara", meta: "nota da crítica", nota: "nota do público", novo: "mais novos", velho: "mais antigos", az: "A–Z" }[F.ordem];
+    var ord = { cert: "na ordem da certeza", pop: "mais populares", pv: "mais a sua cara", meta: "nota da crítica", nota: "nota do público", novo: "mais novos", velho: "mais antigos", az: "A–Z" }[F.ordem];
     $("ativos").innerHTML = "<p><b>" + fmt(LISTA.length) + "</b> " + (LISTA.length === 1 ? "jogo" : "jogos") + " · " + ord + "</p>" +
       ch.map(function (c) { return '<button class="ch" type="button" data-tira="' + c[0] + '" aria-label="Tirar filtro ' + esc(c[1]) + '">' + esc(c[1]) + "</button>"; }).join("");
     mais();
@@ -1006,6 +1025,9 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var f = lista("fav"), q = lista("quero"), u = {};
     f.concat(q).forEach(function (sl) { u[sl] = 1; });
     $("at-fav").textContent = fmt(f.length); $("at-quero").textContent = fmt(q.length); $("at-ambos").textContent = fmt(Object.keys(u).length);
+    var bc = document.querySelector('[data-atalho="certeza"]');
+    bc.hidden = !CERT;
+    if (CERT) $("at-certeza").textContent = fmt(CERT.lista.filter(function (x) { return POR_SLUG[x[0]] && !val("nao", x[0]); }).length);
     document.querySelectorAll("#atalhos [data-atalho]").forEach(function (b) { b.setAttribute("aria-pressed", F.marca === b.dataset.atalho); });
   }
   function barra() {
@@ -1085,6 +1107,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       '<div class="f-corpo"><h2>' + esc(j[0]) + "</h2>" +
       '<p class="f-linha">' + esc(dt) + (gens ? " · " + esc(gens) : "") + "</p>" + datasReg +
       blocoGosto(j) +
+      (certeza(sl) ? '<p class="f-cert">💯 <b>Certeza que você vai gostar:</b> ' + esc(certeza(sl)[2]) + "</p>" : "") +
       (j[14][4] ? '<p class="f-rom">♥ ' + esc(j[14][4]) + ' <span style="color:var(--muted);font-size:12.5px">(anotado na Estante do Switch)</span></p>' : "") +
       '<div class="f-notas">' +
       (j[14][6] ? '<span class="nota-box ' + (j[14][6] >= 75 ? "mb" : j[14][6] >= 60 ? "mm" : "mr") + '"><b>' + j[14][6] + "</b>nota (Estante do Switch)</span>" : "") +
@@ -1206,7 +1229,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     abrirDlg("Filtros",
       '<label class="check"><input type="checkbox" id="ff-vale"' + (F.vale ? " checked" : "") + '> <b>🎯 Só os que vale a pena traduzir</b></label>' +
       '<p class="desc" style="margin:-4px 0 10px">Muito texto (RPG, visual novel, história, investigação, tática), sem português conhecido (Switch, Steam, editora ou fã) e que não saiu na Nintendo.</p>' +
-      '<label class="campo">Mostrar<select id="ff-marca">' + op("", "Todos os jogos", F.marca) + op("alguma", "Qualquer marcação minha", F.marca) + op("quero", "♥ Quero baixar (quero muito)", F.marca) + op("fav", "★ Favoritos (interesse)", F.marca) + op("ambos", "★ + ♥ Os dois juntos", F.marca) +
+      '<label class="campo">Mostrar<select id="ff-marca">' + op("", "Todos os jogos", F.marca) + op("alguma", "Qualquer marcação minha", F.marca) + op("quero", "♥ Quero baixar (quero muito)", F.marca) + op("fav", "★ Favoritos (interesse)", F.marca) + op("ambos", "★ + ♥ Os dois juntos", F.marca) + (CERT ? op("certeza", "💯 Certeza que vai gostar", F.marca) : "") +
       op("q", "🎯 Quero traduzir", F.marca) + op("t", "🔧 Traduzindo", F.marca) + op("p", "✅ Jogável em PT-BR", F.marca) + op("mod", "🛠️ Quero fazer mod", F.marca) + op("nao", "✖ Os que dispensei", F.marca) + "</select></label>" +
       '<div class="campo">Gênero<div class="chips" id="ff-gen">' + gens + "</div></div>" +
       '<div class="duas"><label class="campo">Estilo<select id="ff-tag">' + tags + "</select></label>" +
@@ -1218,7 +1241,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       op("opc", "Dá pra namorar", F.rom) + op("leve", "Romance de fundo", F.rom) + op("nao", "Sem romance", F.rom) + op("nc", "Fala em romance (não conferido)", F.rom) + "</select></label>" +
       '<label class="campo">Português<select id="ff-pt">' + op("", "Tanto faz", F.pt) + op("pt", "💬 Tem PT-BR (no Switch)", F.pt) + op("fa", "💬 Tem tradução de fã", F.pt) + "</select></label>" +
       '<label class="campo">Nota da crítica<select id="ff-meta">' + op(0, "Qualquer nota", F.meta) + op(60, "60 ou mais", F.meta) + op(75, "75 ou mais", F.meta) + op(85, "85 ou mais", F.meta) + "</select></label>" +
-      '<label class="campo">Ordenar<select id="ff-ordem">' + op("pop", "Mais populares", F.ordem) + op("pv", "🎯 Mais a sua cara", F.ordem) + op("meta", "Nota da crítica", F.ordem) +
+      '<label class="campo">Ordenar<select id="ff-ordem">' + (CERT ? op("cert", "💯 Ordem da certeza", F.ordem) : "") + op("pop", "Mais populares", F.ordem) + op("pv", "🎯 Mais a sua cara", F.ordem) + op("meta", "Nota da crítica", F.ordem) +
       op("nota", "Nota do público", F.ordem) + op("novo", "Mais novos", F.ordem) + op("velho", "Mais antigos", F.ordem) + op("az", "A–Z", F.ordem) + "</select></label></div>" +
       '<label class="check"><input type="checkbox" id="ff-extra"' + (F.extra ? " checked" : "") + "> Esconder demos, DLCs e edições repetidas</label>" +
       '<label class="check"><input type="checkbox" id="ff-nao"' + (F.nao ? " checked" : "") + "> Esconder os que dispensei</label>" +
@@ -1258,6 +1281,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var b = e.target.closest("[data-atalho]"); if (!b) return;
     var m = b.dataset.atalho;
     F.marca = (modo === "lista" && F.marca === m) ? "" : m;
+    if (F.marca === "certeza") F.ordem = "cert"; else if (F.ordem === "cert") F.ordem = "pop";
     irPara("lista", true);
   });
   $("dlg").addEventListener("close", function () {
@@ -1507,6 +1531,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- novidades ----------
   var NOVIDADES = [
+    ["💯", "Certeza que você vai gostar", "Uma lista escolhida a dedo a partir dos seus ★ e ♥ daqui e das ★ da Estante do Switch: seção no topo do Catálogo, botão no \"Ver só\" e o porquê de cada jogo na ficha. Fica só na sua nuvem do ☁️ Sincronizar (não aparece para mais ninguém)."],
     ["🔎", "Final Fantasy VII Remake achado", "Ele estava aqui, mas com o nome errado (só \"Final Fantasy VII\"). Agora tem o nome certo, e a busca também procura pelo endereço do jogo e pelo título da Wikipédia, o que acha jogos com nome diferente do que se espera."],
     ["★", "Ver só os favoritos e os que vou baixar", "Logo embaixo da busca: ★ Favoritos, ♥ Quero baixar e ★ + ♥ Os dois, com quantos tem em cada. Um toque mostra só eles na Lista completa; outro toque tira. Também estão em Filtros › Mostrar."],
     ["🕘", "Histórico de verdade", "Como na Estante do Switch: fichas abertas, ★, ♥, tradução, mod, anotações e buscas, separados por dia e com a hora. Dá pra filtrar (Tudo, Fichas, Marcações, Buscas) e tocar pra abrir o jogo ou repetir a busca."],
@@ -1650,6 +1675,17 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       if (!f.truncated) return Promise.resolve(f.content);
       return fetch(f.raw_url, { cache: "no-store" }).then(function (r) { return r.text(); });
     }
+    // 3.0: a lista 💯 Certeza mora num arquivo à parte do mesmo gist (a página só lê; quem escreve é o Claude)
+    function lerCert(g) {
+      var f = g && g.files && g.files["estante-ps4-certeza.json"], d = null;
+      if (f && f.content) { try { d = JSON.parse(f.content); } catch (e) { return; } }
+      var antes = JSON.stringify(ler(KEY + "-certeza", null)), agoraTxt = JSON.stringify(d);
+      if (antes === agoraTxt) return;
+      if (d) gravar(KEY + "-certeza", d); else localStorage.removeItem(KEY + "-certeza");
+      usarCert(d);
+      VER++; secoesVelhas = true; atalhos();
+      if (!document.querySelector("dialog[open]")) emDia();
+    }
     function achar() {
       return pedir("GET", "/gists?per_page=100").then(function (gs) {
         var g = gs.filter(function (x) { return x.files && x.files[ARQ]; })[0];
@@ -1662,7 +1698,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       rodando = true;
       var p = gist ? Promise.resolve(gist) : achar().then(function (id) { gist = id; gravar(K_GIST, id); return id; });
       return p.then(function (id) { return pedir("GET", "/gists/" + id); })
-        .then(lerGist)
+        .then(function (g) { try { lerCert(g); } catch (e) {} return lerGist(g); })
         .then(function (txt) {
           var mudou = false;
           if (txt) {
