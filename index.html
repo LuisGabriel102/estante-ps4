@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -101,6 +101,8 @@ h1 { font-size: clamp(26px, 4.4vw, 34px); letter-spacing: -.01em; }
 .sc.mb { color: #8ff097; } .sc.mm { color: #ffc56b; } .sc.mr { color: #ff9a90; }
 .sc.so { background: rgba(47, 107, 255, .85); }
 .sc.jp { background: rgba(214, 40, 60, .9); }
+.sc.ps2 { background: rgba(20, 30, 110, .92); }   /* 3.2: PS2 no PS4 desbloqueado */
+.sc.loja { background: rgba(150, 60, 0, .92); }   /* 3.2: saiu da PlayStation Store */
 .sc.bol { background: rgba(0, 0, 0, .55); padding: 1px 3px; font-size: 11px; }
 .sc.pt { background: rgba(29, 127, 79, .92); }
 .sc.fa { background: rgba(154, 90, 0, .92); }
@@ -367,7 +369,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 <dialog id="ficha" aria-label="Ficha do jogo"><div id="ficha-c"></div></dialog>
 <dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
 
-<script src="dados.js?v=4dfc4fa7"></script>
+<script src="dados.js?v=98e1c2bd"></script>
 <script>
 (function () {
   "use strict";
@@ -413,6 +415,11 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   var soJP = function (j) { return j[11].indexOf("j") >= 0; };
   var daWiki = function (j) { return j[11].indexOf("w") >= 0; };
   var aMao = function (j) { return j[11].indexOf("m") >= 0; };   // 3.1: colocado à mão (manuais.json), sem números da RAWG
+  // 3.2: PS2 que roda no PS4 desbloqueado (j[18]: o oficial / p jogável / m problemas leves, + c = precisa de configuração)
+  var ehPS2 = function (j) { return j[11].indexOf("2") >= 0; };
+  var PS2_ST = { o: "Saiu oficialmente como PS2 Classics no PS4: roda igual ao da loja", p: "Jogável no emulador de PS2 do PS4 (lista da comunidade)", m: "Roda com problemas leves no emulador de PS2 do PS4 (lista da comunidade)" };
+  // 3.2: saiu da PlayStation Store (j[19]: endereço em delistedgames.com)
+  var saiuLoja = function (j) { return j[11].indexOf("d") >= 0; };
   var MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
   var DATA = function (d) {
     if (!d) return "";
@@ -477,7 +484,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   var ICONE_ST = { q: "🎯", t: "🔧", p: "✅" };
 
   // ---------- filtros da lista ----------
-  var PADRAO = { gen: -1, tag: -1, onde: "", marca: "", ordem: "pop", meta: 0, extra: true, obscuro: false, nao: true, cor: "", rom: "", pt: "", online: false, vale: false };
+  var PADRAO = { gen: -1, tag: -1, onde: "", marca: "", ordem: "pop", meta: 0, extra: true, obscuro: false, nao: true, cor: "", rom: "", pt: "", online: false, vale: false, ps2: "" };
   // ---------- 🎯 vale a pena traduzir (2.5) ----------
   // jogo com muito texto (RPG, visual novel, história, investigação, tática), SEM português conhecido (nem no Switch, nem na
   // Steam, nem de editora que sempre traz PT-BR, nem tradução de fã), que NÃO saiu na Nintendo (se saiu, você traduz no Switch),
@@ -485,6 +492,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   // j[16]: sd Steam dublado | sl Steam legendado | sn Steam sem PT-BR | ed editora que traz PT-BR | "" não sei
   var GN_TEXTO = { rpg: 1, rpgnicho: 1, vn: 1, historia: 1, investigacao: 1, tatica: 1 };
   function valeTraduzir(j) {
+    if (ehPS2(j)) return false;   // 3.2: do PS2 não sei se saiu na Nintendo nem se tem português: não afirmo
     if (!GN_TEXTO[j[14][0]] || j[14][3] || j[14][9]) return false;
     if (j[14][5] === "pt" || j[14][5] === "dub" || j[14][5] === "fa") return false;
     if (j[16] === "sd" || j[16] === "sl" || j[16] === "ed") return false;
@@ -498,7 +506,10 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   var busca = "";
   // jogo 100% online não entra (como na Estante do Switch). Só aparece se você buscar pelo nome ou ligar nos Filtros.
   function passaBase(j, f, q) {
-    if (!q && j[11].indexOf("5") >= 0) return false;   // 2.6.4: só saiu no PS5 (a RAWG errou): só aparece buscando o nome
+    if (!q && j[11].indexOf("5") >= 0) return false;
+    // 3.2: PS2 só aparece no filtro/seção de PS2, na busca e nas suas marcações; com o filtro de PS2, só eles
+    if (f.ps2 === "so") { if (!ehPS2(j)) return false; }
+    else if (ehPS2(j) && !q && !f.marca) return false;   // 2.6.4: só saiu no PS5 (a RAWG errou): só aparece buscando o nome
     if (!f.online && j[14][9] && !q) return false;
     if (f.extra && j[10]) return false;
     if (f.obscuro && j[5] < 10) return false;
@@ -515,6 +526,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (f.onde === "sonin" && j[8].indexOf("n") >= 0) return false;
     if (f.onde === "so" && !soPS(j)) return false;
     if (f.onde === "jp" && !soJP(j)) return false;
+    if (f.onde === "loja" && !saiuLoja(j)) return false;
     if (f.meta && j[3] < f.meta) return false;
     if (f.rom) {
       var r = j[14][2];
@@ -558,7 +570,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   function filtrados(f, q) { return J.filter(function (j) { return passa(j, f, q); }); }
   function nFiltros() {
     var n = 0;
-    if (F.gen >= 0) n++; if (F.tag !== -1) n++; if (F.onde) n++; if (F.marca) n++; if (F.meta) n++; if (F.obscuro) n++;
+    if (F.gen >= 0) n++; if (F.tag !== -1) n++; if (F.onde) n++; if (F.ps2) n++; if (F.marca) n++; if (F.meta) n++; if (F.obscuro) n++;
     if (!F.extra) n++; if (!F.nao) n++; if (F.cor) n++; if (F.rom) n++; if (F.pt) n++; if (F.online) n++; if (F.vale) n++;
     return n;
   }
@@ -888,6 +900,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var ROMC = { sim: ["rom", "♥ Romance central", "O romance é o centro da história"], opc: ["rom", "♥ Dá pra namorar", "Romance opcional: dá pra namorar"],
       leve: ["romf", "♡ Romance de fundo", "Tem um romance leve, de fundo"], nc: ["romn", "? Romance", "A descrição fala em romance, mas ninguém conferiu"] }[G[2]];
     var romCapa = ROMC ? '<span class="romcapa ' + ROMC[0] + '" title="' + ROMC[2] + '">' + ROMC[1] + "</span>" : "";
+    if (ehPS2(j)) selos += '<span class="sc ps2" title="' + esc(PS2_ST[j[18].charAt(0)]) + '">💿 PS2</span>';
+    if (saiuLoja(j)) selos += '<span class="sc loja" title="Saiu da PlayStation Store: não dá mais para comprar">🚫 Saiu da loja</span>';
     if (soJP(j)) selos += '<span class="sc jp" title="No PS4, só saiu no Japão">Só Japão</span>';
     if (soPS(j)) selos += '<span class="sc so">Só PS</span>';
     else if (semPC(j)) selos += '<span class="sc so">Sem PC</span>';
@@ -945,6 +959,13 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var mods = J.filter(function (j) { return val("mod", j[1]); });
     if (mods.length) S.push({ id: "mod", t: "🛠️ Quero fazer mod", jogos: mods, ver: { marca: "mod", ordem: "pop" } });
     S.push({ id: "cara", t: "🟢 Mais a sua cara", d: "Os que mais combinam com o que você marca (romance, RPG, português, gêneros), fora os que você já marcou aqui ou na Estante do Switch.", jogos: maisSuaCara(60), ver: { ordem: "pv", cor: "v" } });
+    // 3.2: PS2 que roda no PS4 desbloqueado (oficiais primeiro, depois os da sua cara) e os que saíram da loja
+    var ps2s = J.filter(function (j) { return ehPS2(j) && !val("nao", j[1]); }).sort(function (a, b) {
+      return ((a[18].charAt(0) === "o") === (b[18].charAt(0) === "o") ? 0 : a[18].charAt(0) === "o" ? -1 : 1) || (notaGosto(b).n - notaGosto(a).n) || (b[5] - a[5]);
+    });
+    S.push({ id: "ps2", t: "💿 PS2 que roda no PS4 desbloqueado", d: "Rodam no emulador de PS2 do próprio PS4 (lista da comunidade). Primeiro os que a Sony lançou como PS2 Classics no PS4, depois os da sua cara.", jogos: ps2s, ver: { ps2: "so", ordem: "pv" } });
+    S.push({ id: "loja", t: "🚫 Saíram da loja do PS4", d: "Não dá mais para comprar na PlayStation Store, como o Deadpool: só tem quem comprou antes (ou com o PS4 desbloqueado). Os da sua cara primeiro.",
+      jogos: pega(saiuLoja).sort(function (a, b) { return (notaGosto(b).n - notaGosto(a).n) || (b[5] - a[5]); }), ver: { onde: "loja", ordem: "pv" } });
     S.push({ id: "vale", t: "🎯 Vale a pena traduzir", d: "Muito texto, sem português conhecido (Switch, Steam, editora ou fã) e sem versão na Nintendo. Os da sua cara primeiro.",
       jogos: pega(valeTraduzir).sort(function (a, b) { return (notaGosto(b).n - notaGosto(a).n) || (b[5] - a[5]); }), ver: { vale: true, ordem: "pv" } });
     var roms = J.filter(function (j) { return passaBase(j, base) && (j[14][2] === "sim" || j[14][2] === "opc") && !j[14][3]; })
@@ -983,7 +1004,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (F.marca) ch.push(["marca", { fav: "★ Favoritos", quero: "♥ Quero baixar", ambos: "★ + ♥ Favoritos e quero baixar", certeza: "💯 Certeza que vai gostar", q: NOME_ST.q, t: NOME_ST.t, p: NOME_ST.p, mod: "🛠️ Quero fazer mod", nao: "✖ Dispensados", alguma: "Qualquer marcação" }[F.marca]]);
     if (F.gen >= 0) ch.push(["gen", E.generos[F.gen]]);
     if (F.tag !== -1) ch.push(["tag", NOME_TAG(F.tag)]);
-    if (F.onde) ch.push(["onde", { sopc: "Sem versão de PC", sonin: "Não saiu na Nintendo", so: "Só no PlayStation", jp: "Só saiu no Japão" }[F.onde]]);
+    if (F.onde) ch.push(["onde", { sopc: "Sem versão de PC", sonin: "Não saiu na Nintendo", so: "Só no PlayStation", jp: "Só saiu no Japão", loja: "🚫 Saiu da loja" }[F.onde]]);
+    if (F.ps2) ch.push(["ps2", "💿 PS2 no PS4 desbloqueado"]);
     if (F.meta) ch.push(["meta", "Crítica " + F.meta + "+"]);
     if (F.cor) ch.push(["cor", F.cor.split("").map(function (c) { return BOLA[c]; }).join(" ") + " pra você"]);
     if (F.rom) ch.push(["rom", { tem: "♥ Com romance", sim: "Romance central", opc: "Dá pra namorar", leve: "Romance de fundo", nao: "Sem romance", nc: "Romance não conferido" }[F.rom]]);
@@ -1098,6 +1120,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (j[11].indexOf("5") >= 0) selos += '<span class="selo jp" title="A RAWG marcou como PS4, mas a Wikipédia diz que só saiu no PS5">🎮 Só saiu no PS5: fica fora da lista</span>';
     if (daWiki(j)) selos += '<span class="selo" title="Este jogo não está na RAWG: nome, gênero e datas vêm da Wikipédia">Dados da Wikipédia</span>';
     if (aMao(j)) selos += '<span class="selo" title="Não está na RAWG nem na lista da Wikipédia: foi colocado à mão">Colocado à mão</span>';
+    if (ehPS2(j)) selos += '<span class="selo">💿 ' + esc(PS2_ST[j[18].charAt(0)]) + (j[18].indexOf("c") > 0 ? " · precisa de configuração própria" : "") + "</span>";
+    if (saiuLoja(j)) selos += '<a class="selo" target="_blank" rel="noopener" href="https://delistedgames.com/' + encodeURIComponent(j[19]) + '/">🚫 Saiu da PlayStation Store: não dá mais para comprar ›</a>';
     var reg = j[13] ? j[13].split("|") : null;
     var datasReg = reg ? '<p class="f-datas">' + [["Japão", reg[0]], ["EUA", reg[1]], ["Europa", reg[2]]].map(function (r) {
       return "<span>" + r[0] + ": <b>" + (r[1] ? esc(DATA(r[1])) : "não saiu") + "</b></span>";
@@ -1120,7 +1144,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       (valeTraduzir(j) ? '<p class="desc" style="margin:8px 0 0">🎯 <b>Vale a pena traduzir:</b> muito texto, ' + (j[16] === "sn" ? "a versão da Steam não tem PT-BR" : "não achei português oficial") + " e não saiu na Nintendo.</p>" : "") +
       (j[3] ? '<span class="nota-box ' + (j[3] >= 75 ? "mb" : j[3] >= 50 ? "mm" : "mr") + '"><b>' + j[3] + "</b>crítica</span>" : "") +
       (j[4] && j[5] >= 20 ? '<span class="nota-box"><b>' + (j[4] / 100).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "</b>público (de 5)</span>" : "") +
-      (daWiki(j) || aMao(j) ? "" : '<span class="nota-box"><b>' + fmt(j[5]) + "</b>pessoas têm na RAWG</span>") + "</div>" +
+      (daWiki(j) || aMao(j) || ehPS2(j) ? "" : '<span class="nota-box"><b>' + fmt(j[5]) + "</b>pessoas têm na RAWG</span>") + "</div>" +
       (selos ? '<div class="chips">' + selos + "</div>" : "") +
       (estilos ? '<div class="chips">' + estilos + "</div>" : "") +
       '<div class="f-acoes">' +
@@ -1140,7 +1164,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       }).join("") + "</div>" +
       '<label class="campo">Anotação (só sua)<textarea id="f-nota" placeholder="Ex.: texto em .bin, fonte sem acento, ideia de mod...">' + esc(val("nota", sl) || "") + "</textarea></label></div>" +
       '<div class="f-links">' +
-      (daWiki(j) || aMao(j) ? "" : '<a class="btn" target="_blank" rel="noopener" href="https://rawg.io/games/' + encodeURIComponent(sl) + '">Ver na RAWG</a>') +
+      (daWiki(j) || aMao(j) || ehPS2(j) ? "" : '<a class="btn" target="_blank" rel="noopener" href="https://rawg.io/games/' + encodeURIComponent(sl) + '">Ver na RAWG</a>') +
       (j[12] ? '<a class="btn" target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/' + encodeURIComponent(j[12].replace(/ /g, "_")) + '">Wikipédia</a>' : "") +
       '<a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' + nm + '+PS4+trailer">▶ Trailer</a>' +
       '<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=' + nm + '+PS4+tradu%C3%A7%C3%A3o+PT-BR">🔎 Já tem tradução?</a>' +
@@ -1236,7 +1260,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       op("q", "🎯 Quero traduzir", F.marca) + op("t", "🔧 Traduzindo", F.marca) + op("p", "✅ Jogável em PT-BR", F.marca) + op("mod", "🛠️ Quero fazer mod", F.marca) + op("nao", "✖ Os que dispensei", F.marca) + "</select></label>" +
       '<div class="campo">Gênero<div class="chips" id="ff-gen">' + gens + "</div></div>" +
       '<div class="duas"><label class="campo">Estilo<select id="ff-tag">' + tags + "</select></label>" +
-      '<label class="campo">Onde mais saiu<select id="ff-onde">' + op("", "Tanto faz", F.onde) + op("sopc", "Não saiu no PC", F.onde) + op("sonin", "Não saiu na Nintendo", F.onde) + op("so", "Só no PlayStation", F.onde) + op("jp", "🇯🇵 Só saiu no Japão", F.onde) + "</select></label>" +
+      '<label class="campo">Onde mais saiu<select id="ff-onde">' + op("", "Tanto faz", F.onde) + op("sopc", "Não saiu no PC", F.onde) + op("sonin", "Não saiu na Nintendo", F.onde) + op("so", "Só no PlayStation", F.onde) + op("jp", "🇯🇵 Só saiu no Japão", F.onde) + op("loja", "🚫 Saiu da loja do PS4", F.onde) + "</select></label>" +
+      '<label class="campo">Console<select id="ff-ps2">' + op("", "Jogos de PS4", F.ps2 || "") + op("so", "💿 PS2 que roda no PS4 desbloqueado", F.ps2 || "") + "</select></label>" +
       '<div class="campo" style="grid-column:1/-1">Pra você<div class="chips" id="ff-cor">' + ["v", "a", "r"].map(function (c) {
         return '<button class="chip" type="button" data-fc="' + c + '" aria-pressed="' + (F.cor.indexOf(c) >= 0) + '">' + BOLA[c] + " " + VEREDITO[c] + "</button>";
       }).join("") + "</div></div>" +
@@ -1253,6 +1278,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       '<button class="btn" type="button" id="ff-limpar">Limpar</button><button class="btn forte" type="button" id="ff-ver">Ver jogos</button>');
     var ler = function () {
       F.rom = $("ff-rom").value; F.pt = $("ff-pt").value; F.marca = $("ff-marca").value; F.tag = +$("ff-tag").value; F.onde = $("ff-onde").value; F.meta = +$("ff-meta").value; F.ordem = $("ff-ordem").value;
+      F.ps2 = $("ff-ps2").value;
       F.vale = $("ff-vale").checked; F.online = $("ff-online").checked; F.extra = $("ff-extra").checked; F.nao = $("ff-nao").checked; F.obscuro = $("ff-obscuro").checked;
       var n = filtrados(F, tira(busca.trim())).length;
       $("ff-ver").textContent = "Ver " + fmt(n) + (n === 1 ? " jogo" : " jogos");
@@ -1534,6 +1560,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- novidades ----------
   var NOVIDADES = [
+    ["💿", "PS2 que roda no PS4 desbloqueado", "Seção e filtro (Filtros › Console) com os jogos de PS2 que rodam no emulador do próprio PS4, pela lista da comunidade: primeiro os que a Sony lançou como PS2 Classics, depois os jogáveis e os com problemas leves (a ficha diz qual e se precisa de configuração). Capa, data e descrição vêm do LaunchBox. Dá pra marcar ★ e ♥ como qualquer jogo."],
+    ["🚫", "Saíram da loja do PS4", "Seção e filtro (Filtros › Onde mais saiu) com os jogos que não dá mais para comprar na PlayStation Store, como o Deadpool. A ficha tem o link do Delisted Games."],
     ["➕", "Shadowrun Trilogy e busca sem pontuação", "Entrou o Shadowrun Trilogy (PS4, 2022), que não estava em nenhuma das listas. A busca agora ignora pontos e sinais: \"stalker\" acha S.T.A.L.K.E.R. e \"steinsgate\" acha Steins;Gate. E buscar The Thaumaturge avisa que ele só saiu no PS5."],
     ["💯", "Certeza que você vai gostar", "Uma lista escolhida a dedo a partir dos seus ★ e ♥ daqui e das ★ da Estante do Switch: seção no topo do Catálogo, botão no \"Ver só\" e o porquê de cada jogo na ficha. Fica só na sua nuvem do ☁️ Sincronizar (não aparece para mais ninguém)."],
     ["🔎", "Final Fantasy VII Remake achado", "Ele estava aqui, mas com o nome errado (só \"Final Fantasy VII\"). Agora tem o nome certo, e a busca também procura pelo endereço do jogo e pelo título da Wikipédia, o que acha jogos com nome diferente do que se espera."],
