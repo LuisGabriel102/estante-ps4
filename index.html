@@ -58,6 +58,9 @@ h1 { font-size: clamp(26px, 4.4vw, 34px); letter-spacing: -.01em; }
 .aba { border: 0; background: transparent; border-radius: 10px; padding: 10px; font-weight: 600; color: var(--muted); cursor: pointer; }
 .aba[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 18px rgba(47, 107, 255, .35); }
 .linha-busca { display: flex; gap: 8px; margin: 14px 0 12px; }
+/* 2.8: atalhos ★ Favoritos / ♥ Quero baixar, sempre à vista */
+.atalhos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 12px; }
+.atalhos .rot { color: var(--muted); font-size: 13px; margin-right: 2px; }
 .busca { flex: 1; position: relative; }
 .busca input { width: 100%; font: inherit; font-size: 16px; padding: 11px 14px 11px 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
 .busca input::placeholder { color: var(--muted); }
@@ -319,6 +322,12 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       <div class="busca"><label for="busca" class="pular">Buscar jogo</label><input id="busca" type="search" placeholder="Buscar jogo" autocomplete="off"></div>
       <button class="btn" id="btn-filtros" type="button">Filtros <span class="n" id="filtros-n" hidden>0</span></button>
     </div>
+    <div class="atalhos" id="atalhos" role="group" aria-label="Ver só os meus">
+      <span class="rot">Ver só:</span>
+      <button class="chip" type="button" data-atalho="fav" aria-pressed="false">★ Favoritos<span class="c" id="at-fav"></span></button>
+      <button class="chip" type="button" data-atalho="quero" aria-pressed="false">♥ Quero baixar<span class="c" id="at-quero"></span></button>
+      <button class="chip" type="button" data-atalho="ambos" aria-pressed="false">★ + ♥ Os dois<span class="c" id="at-ambos"></span></button>
+    </div>
     <nav class="pilulas" aria-label="Ferramentas">
       <button class="pilula" type="button" data-acao="pravoce">✨ Para você</button>
       <button class="pilula" type="button" data-acao="espaco">💾 Espaço no PS4 Pro</button>
@@ -356,7 +365,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 <dialog id="ficha" aria-label="Ficha do jogo"><div id="ficha-c"></div></dialog>
 <dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
 
-<script src="dados.js?v=05524191"></script>
+<script src="dados.js?v=45093ef5"></script>
 <script>
 (function () {
   "use strict";
@@ -503,6 +512,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (f.marca) {
       if (f.marca === "fav" && !val("fav", j[1])) return false;
       if (f.marca === "quero" && !val("quero", j[1])) return false;
+      if (f.marca === "ambos" && !(val("fav", j[1]) || val("quero", j[1]))) return false;
       if (f.marca === "mod" && !val("mod", j[1])) return false;
       if (f.marca === "nao" && !val("nao", j[1])) return false;
       if ("qtp".indexOf(f.marca) >= 0 && val("st", j[1]) !== f.marca) return false;
@@ -948,7 +958,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var ch = [];
     if (q) ch.push(["busca", "“" + busca.trim() + "”"]);
     if (F.vale) ch.push(["vale", "🎯 Vale a pena traduzir"]);
-    if (F.marca) ch.push(["marca", { fav: "★ Interesses", q: NOME_ST.q, t: NOME_ST.t, p: NOME_ST.p, mod: "🛠️ Quero fazer mod", nao: "✖ Dispensados", alguma: "Qualquer marcação" }[F.marca]]);
+    if (F.marca) ch.push(["marca", { fav: "★ Favoritos", quero: "♥ Quero baixar", ambos: "★ + ♥ Favoritos e quero baixar", q: NOME_ST.q, t: NOME_ST.t, p: NOME_ST.p, mod: "🛠️ Quero fazer mod", nao: "✖ Dispensados", alguma: "Qualquer marcação" }[F.marca]]);
     if (F.gen >= 0) ch.push(["gen", E.generos[F.gen]]);
     if (F.tag !== -1) ch.push(["tag", NOME_TAG(F.tag)]);
     if (F.onde) ch.push(["onde", { sopc: "Sem versão de PC", sonin: "Não saiu na Nintendo", so: "Só no PlayStation", jp: "Só saiu no Japão" }[F.onde]]);
@@ -964,6 +974,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     $("ativos").innerHTML = "<p><b>" + fmt(LISTA.length) + "</b> " + (LISTA.length === 1 ? "jogo" : "jogos") + " · " + ord + "</p>" +
       ch.map(function (c) { return '<button class="ch" type="button" data-tira="' + c[0] + '" aria-label="Tirar filtro ' + esc(c[1]) + '">' + esc(c[1]) + "</button>"; }).join("");
     mais();
+    atalhos();
     var n = nFiltros(); $("filtros-n").hidden = !n; $("filtros-n").textContent = n;
     gravar(KEY + "-filtros", F);
   }
@@ -983,12 +994,21 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     $("v-cat").hidden = m !== "cat"; $("v-lista").hidden = m !== "lista";
     if (m === "lista") montarLista();
     if (m === "cat" && secoesVelhas) { secoesVelhas = false; montarSecoes(false); }
+    atalhos();
     if (rolar) window.scrollTo({ top: 0 });
   }
   function verComo(f) { F = Object.assign({}, PADRAO, f); busca = ""; $("busca").value = ""; irPara("lista", true); }
 
   // ---------- barra de baixo ----------
+  // 2.8: atalhos "Ver só" (★ Favoritos / ♥ Quero baixar / os dois) — contam e acendem conforme o filtro
+  function atalhos() {
+    var f = lista("fav"), q = lista("quero"), u = {};
+    f.concat(q).forEach(function (sl) { u[sl] = 1; });
+    $("at-fav").textContent = fmt(f.length); $("at-quero").textContent = fmt(q.length); $("at-ambos").textContent = fmt(Object.keys(u).length);
+    document.querySelectorAll("#atalhos [data-atalho]").forEach(function (b) { b.setAttribute("aria-pressed", F.marca === b.dataset.atalho); });
+  }
   function barra() {
+    atalhos();
     var nf = lista("fav").length, nm = lista("mod").length, nq = lista("quero").length, c = { q: 0, t: 0, p: 0 };
     lista("st").forEach(function (sl) { c[val("st", sl)]++; });
     var tudo = nf + nm + nq + c.q + c.t + c.p;
@@ -1185,7 +1205,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     abrirDlg("Filtros",
       '<label class="check"><input type="checkbox" id="ff-vale"' + (F.vale ? " checked" : "") + '> <b>🎯 Só os que vale a pena traduzir</b></label>' +
       '<p class="desc" style="margin:-4px 0 10px">Muito texto (RPG, visual novel, história, investigação, tática), sem português conhecido (Switch, Steam, editora ou fã) e que não saiu na Nintendo.</p>' +
-      '<label class="campo">Mostrar<select id="ff-marca">' + op("", "Todos os jogos", F.marca) + op("alguma", "Qualquer marcação minha", F.marca) + op("quero", "♥ Quero muito", F.marca) + op("fav", "★ Meus interesses", F.marca) +
+      '<label class="campo">Mostrar<select id="ff-marca">' + op("", "Todos os jogos", F.marca) + op("alguma", "Qualquer marcação minha", F.marca) + op("quero", "♥ Quero baixar (quero muito)", F.marca) + op("fav", "★ Favoritos (interesse)", F.marca) + op("ambos", "★ + ♥ Os dois juntos", F.marca) +
       op("q", "🎯 Quero traduzir", F.marca) + op("t", "🔧 Traduzindo", F.marca) + op("p", "✅ Jogável em PT-BR", F.marca) + op("mod", "🛠️ Quero fazer mod", F.marca) + op("nao", "✖ Os que dispensei", F.marca) + "</select></label>" +
       '<div class="campo">Gênero<div class="chips" id="ff-gen">' + gens + "</div></div>" +
       '<div class="duas"><label class="campo">Estilo<select id="ff-tag">' + tags + "</select></label>" +
@@ -1232,6 +1252,13 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   // fechar a folha no ✕ (sem "Ver jogos") desfaz o que foi mexido nela
   var filtrosAntes = null;
   $("btn-filtros").addEventListener("click", function () { filtrosAntes = null; abrirFiltros(); });
+  // 2.8: tocar no atalho mostra só aqueles na Lista completa (os outros filtros continuam); tocar de novo tira
+  $("atalhos").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-atalho]"); if (!b) return;
+    var m = b.dataset.atalho;
+    F.marca = (modo === "lista" && F.marca === m) ? "" : m;
+    irPara("lista", true);
+  });
   $("dlg").addEventListener("close", function () {
     $("dlg-c").onchange = null;
     if (filtrosAntes) { F = JSON.parse(filtrosAntes); filtrosAntes = null; }
@@ -1479,6 +1506,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- novidades ----------
   var NOVIDADES = [
+    ["★", "Ver só os favoritos e os que vou baixar", "Logo embaixo da busca: ★ Favoritos, ♥ Quero baixar e ★ + ♥ Os dois, com quantos tem em cada. Um toque mostra só eles na Lista completa; outro toque tira. Também estão em Filtros › Mostrar."],
     ["🕘", "Histórico de verdade", "Como na Estante do Switch: fichas abertas, ★, ♥, tradução, mod, anotações e buscas, separados por dia e com a hora. Dá pra filtrar (Tudo, Fichas, Marcações, Buscas) e tocar pra abrir o jogo ou repetir a busca."],
     ["↩️", "Continua de onde parou", "Fechou a página? Ao voltar, a aba, a busca, a posição da tela e a ficha que estava aberta voltam iguais."],
     ["🎮", "Sem jogos de PS5", "Saíram as capas de caixa de PS5 e 18 jogos que a RAWG marcou como PS4 mas só saíram no PS5 (conferido na Wikipédia)."],
