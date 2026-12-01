@@ -365,7 +365,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 <dialog id="ficha" aria-label="Ficha do jogo"><div id="ficha-c"></div></dialog>
 <dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
 
-<script src="dados.js?v=45093ef5"></script>
+<script src="dados.js?v=59b7861b"></script>
 <script>
 (function () {
   "use strict";
@@ -380,7 +380,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- jogos ----------
   var POR_SLUG = {};
-  J.forEach(function (j, i) { j.i = i; j.b = tira(j[0]); POR_SLUG[j[1]] = j; });
+  // 2.9: a busca também olha o endereço do jogo e o título da Wikipédia ("remake" acha o FF7 Remake mesmo se o nome falhar)
+  J.forEach(function (j, i) { j.i = i; j.b = tira(j[0]) + " | " + tira(j[1].replace(/^wiki-/, "").replace(/-/g, " ")) + (j[12] ? " | " + tira(j[12]) : ""); POR_SLUG[j[1]] = j; });
   // imagem: da RAWG (caminho) ou da Wikipédia (endereço inteiro)
   // capa: l: caixa do PS4 (LaunchBox, reduzida pelo wsrv.nl) | w: Wikipédia | s: Steam (capa vertical)
   var CAPA = function (j) {
@@ -1506,6 +1507,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- novidades ----------
   var NOVIDADES = [
+    ["🔎", "Final Fantasy VII Remake achado", "Ele estava aqui, mas com o nome errado (só \"Final Fantasy VII\"). Agora tem o nome certo, e a busca também procura pelo endereço do jogo e pelo título da Wikipédia, o que acha jogos com nome diferente do que se espera."],
     ["★", "Ver só os favoritos e os que vou baixar", "Logo embaixo da busca: ★ Favoritos, ♥ Quero baixar e ★ + ♥ Os dois, com quantos tem em cada. Um toque mostra só eles na Lista completa; outro toque tira. Também estão em Filtros › Mostrar."],
     ["🕘", "Histórico de verdade", "Como na Estante do Switch: fichas abertas, ★, ♥, tradução, mod, anotações e buscas, separados por dia e com a hora. Dá pra filtrar (Tudo, Fichas, Marcações, Buscas) e tocar pra abrir o jogo ou repetir a busca."],
     ["↩️", "Continua de onde parou", "Fechou a página? Ao voltar, a aba, a busca, a posição da tela e a ficha que estava aberta voltam iguais."],
