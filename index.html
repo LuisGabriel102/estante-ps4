@@ -367,7 +367,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 <dialog id="ficha" aria-label="Ficha do jogo"><div id="ficha-c"></div></dialog>
 <dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
 
-<script src="dados.js?v=7d87f7ff"></script>
+<script src="dados.js?v=4dfc4fa7"></script>
 <script>
 (function () {
   "use strict";
@@ -393,7 +393,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   }
   usarCert(ler(KEY + "-certeza", null));
   function certeza(sl) { return CERT ? CERT.m[sl] : null; }
-  J.forEach(function (j, i) { j.i = i; j.b = tira(j[0]) + " | " + tira(j[1].replace(/^wiki-/, "").replace(/-/g, " ")) + (j[12] ? " | " + tira(j[12]) : ""); POR_SLUG[j[1]] = j; });
+  // 3.1: + o nome sem pontuação ("S.T.A.L.K.E.R." acha com "stalker", "Steins;Gate" com "steinsgate")
+  J.forEach(function (j, i) { j.i = i; j.b = tira(j[0]) + " | " + tira(j[0]).replace(/[.;:'’!?·•™®-]/g, "") + " | " + tira(j[1].replace(/^wiki-/, "").replace(/-/g, " ")) + (j[12] ? " | " + tira(j[12]) : ""); POR_SLUG[j[1]] = j; });
   // imagem: da RAWG (caminho) ou da Wikipédia (endereço inteiro)
   // capa: l: caixa do PS4 (LaunchBox, reduzida pelo wsrv.nl) | w: Wikipédia | s: Steam (capa vertical)
   var CAPA = function (j) {
@@ -411,6 +412,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   var soPS = function (j) { return j[8] === ""; };
   var soJP = function (j) { return j[11].indexOf("j") >= 0; };
   var daWiki = function (j) { return j[11].indexOf("w") >= 0; };
+  var aMao = function (j) { return j[11].indexOf("m") >= 0; };   // 3.1: colocado à mão (manuais.json), sem números da RAWG
   var MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
   var DATA = function (d) {
     if (!d) return "";
@@ -1095,6 +1097,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (j[14][9]) selos += '<span class="selo jp">📶 Só funciona online: fica fora da lista</span>';
     if (j[11].indexOf("5") >= 0) selos += '<span class="selo jp" title="A RAWG marcou como PS4, mas a Wikipédia diz que só saiu no PS5">🎮 Só saiu no PS5: fica fora da lista</span>';
     if (daWiki(j)) selos += '<span class="selo" title="Este jogo não está na RAWG: nome, gênero e datas vêm da Wikipédia">Dados da Wikipédia</span>';
+    if (aMao(j)) selos += '<span class="selo" title="Não está na RAWG nem na lista da Wikipédia: foi colocado à mão">Colocado à mão</span>';
     var reg = j[13] ? j[13].split("|") : null;
     var datasReg = reg ? '<p class="f-datas">' + [["Japão", reg[0]], ["EUA", reg[1]], ["Europa", reg[2]]].map(function (r) {
       return "<span>" + r[0] + ": <b>" + (r[1] ? esc(DATA(r[1])) : "não saiu") + "</b></span>";
@@ -1117,7 +1120,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       (valeTraduzir(j) ? '<p class="desc" style="margin:8px 0 0">🎯 <b>Vale a pena traduzir:</b> muito texto, ' + (j[16] === "sn" ? "a versão da Steam não tem PT-BR" : "não achei português oficial") + " e não saiu na Nintendo.</p>" : "") +
       (j[3] ? '<span class="nota-box ' + (j[3] >= 75 ? "mb" : j[3] >= 50 ? "mm" : "mr") + '"><b>' + j[3] + "</b>crítica</span>" : "") +
       (j[4] && j[5] >= 20 ? '<span class="nota-box"><b>' + (j[4] / 100).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "</b>público (de 5)</span>" : "") +
-      (daWiki(j) ? "" : '<span class="nota-box"><b>' + fmt(j[5]) + "</b>pessoas têm na RAWG</span>") + "</div>" +
+      (daWiki(j) || aMao(j) ? "" : '<span class="nota-box"><b>' + fmt(j[5]) + "</b>pessoas têm na RAWG</span>") + "</div>" +
       (selos ? '<div class="chips">' + selos + "</div>" : "") +
       (estilos ? '<div class="chips">' + estilos + "</div>" : "") +
       '<div class="f-acoes">' +
@@ -1137,7 +1140,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       }).join("") + "</div>" +
       '<label class="campo">Anotação (só sua)<textarea id="f-nota" placeholder="Ex.: texto em .bin, fonte sem acento, ideia de mod...">' + esc(val("nota", sl) || "") + "</textarea></label></div>" +
       '<div class="f-links">' +
-      (daWiki(j) ? "" : '<a class="btn" target="_blank" rel="noopener" href="https://rawg.io/games/' + encodeURIComponent(sl) + '">Ver na RAWG</a>') +
+      (daWiki(j) || aMao(j) ? "" : '<a class="btn" target="_blank" rel="noopener" href="https://rawg.io/games/' + encodeURIComponent(sl) + '">Ver na RAWG</a>') +
       (j[12] ? '<a class="btn" target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/' + encodeURIComponent(j[12].replace(/ /g, "_")) + '">Wikipédia</a>' : "") +
       '<a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' + nm + '+PS4+trailer">▶ Trailer</a>' +
       '<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=' + nm + '+PS4+tradu%C3%A7%C3%A3o+PT-BR">🔎 Já tem tradução?</a>' +
@@ -1531,6 +1534,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- novidades ----------
   var NOVIDADES = [
+    ["➕", "Shadowrun Trilogy e busca sem pontuação", "Entrou o Shadowrun Trilogy (PS4, 2022), que não estava em nenhuma das listas. A busca agora ignora pontos e sinais: \"stalker\" acha S.T.A.L.K.E.R. e \"steinsgate\" acha Steins;Gate. E buscar The Thaumaturge avisa que ele só saiu no PS5."],
     ["💯", "Certeza que você vai gostar", "Uma lista escolhida a dedo a partir dos seus ★ e ♥ daqui e das ★ da Estante do Switch: seção no topo do Catálogo, botão no \"Ver só\" e o porquê de cada jogo na ficha. Fica só na sua nuvem do ☁️ Sincronizar (não aparece para mais ninguém)."],
     ["🔎", "Final Fantasy VII Remake achado", "Ele estava aqui, mas com o nome errado (só \"Final Fantasy VII\"). Agora tem o nome certo, e a busca também procura pelo endereço do jogo e pelo título da Wikipédia, o que acha jogos com nome diferente do que se espera."],
     ["★", "Ver só os favoritos e os que vou baixar", "Logo embaixo da busca: ★ Favoritos, ♥ Quero baixar e ★ + ♥ Os dois, com quantos tem em cada. Um toque mostra só eles na Lista completa; outro toque tira. Também estão em Filtros › Mostrar."],
