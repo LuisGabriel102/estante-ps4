@@ -224,6 +224,24 @@ dialog::backdrop { background: rgba(2, 4, 10, .72); backdrop-filter: blur(3px); 
 .pt-j { display: grid; gap: 5px; padding: 10px 12px; margin: 8px 0; border: 1px solid var(--line); border-left: 5px solid var(--pc); border-radius: 12px; background: var(--surface-2); }
 .pt-n { font-size: 16px; } .pt-de { font-size: 13.5px; color: var(--muted); } .pt-s { font-size: 13.5px; font-weight: 700; } .pt-s small { font-weight: 400; color: var(--muted); }
 .pt-x { font-size: 13.5px; color: var(--accent-2); }
+.rec-pil { border-color: var(--accent); font-weight: 700; }
+.rc-fil, .rc-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.rc-fil .chip[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.rc-tr { margin: 18px 0 0; scroll-margin-top: 8px; } .rc-tr h3 { margin: 0 0 4px; font-size: 18px; }
+.rc-log { margin: 0 0 8px; font-size: 14px; color: var(--muted); line-height: 1.45; }
+.rc-j { display: grid; grid-template-columns: 76px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.rc-jogou { opacity: .45; }
+.rc-capa { position: relative; display: block; width: 76px; aspect-ratio: 3 / 4; padding: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface-2); cursor: pointer; }
+.rc-capa img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+.rc-ini { position: absolute; inset: 0; display: grid; place-items: center; font: 700 24px var(--font-display); color: var(--accent-2); }
+.rc-tx { min-width: 0; } .rc-nome { padding: 0; border: 0; background: none; color: var(--ink); font: 700 15.5px var(--font-body, inherit); text-align: left; cursor: pointer; }
+.rc-nome small { font-weight: 400; color: var(--muted); }
+.rc-mot { margin: 3px 0 6px; font-size: 14px; line-height: 1.45; }
+.rc-pt { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin: 0 0 6px; }
+.rc-ok { background: #1f6f43; color: #fff; } .rc-tra { background: #ffd23f; color: #1a1a1a; } .rc-nd { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.rc-b { display: flex; flex-wrap: wrap; gap: 6px; } .rc-b .btn { font-size: 13px; padding: 4px 10px; }
+.rc-b .btn[aria-pressed="true"], .f-rec .btn[aria-pressed="true"] { background: #ffd23f; color: #1a1a1a; border-color: #ffd23f; }
+.f-rec .btn { font-size: 13px; padding: 3px 10px; margin-top: 6px; }
 .pt-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
 @media (min-width: 560px) { .pt-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .pt-card { display: grid; gap: 4px; align-content: start; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; font: inherit; cursor: pointer; min-width: 0; }
@@ -380,6 +398,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       <button class="chip" type="button" data-atalho="certeza" aria-pressed="false" hidden>💯 Certeza que vai gostar<span class="c" id="at-certeza"></span></button>
     </div>
     <nav class="pilulas" aria-label="Ferramentas">
+      <button class="pilula rec-pil" type="button" data-acao="recomenda">🧭 Recomendações</button>
       <button class="pilula" type="button" data-acao="pravoce">✨ Para você</button>
       <button class="pilula" type="button" data-acao="espaco">💾 Espaço no PS4 Pro</button>
       <button class="pilula" type="button" data-acao="ports">🔧 Ports</button>
@@ -419,7 +438,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 <dialog id="visor" aria-label="Foto em tela cheia"><div class="v-palco" id="v-palco"><img id="v-foto" alt="" referrerpolicy="no-referrer"></div><button class="f-seta ant" type="button" data-vpasso="-1" aria-label="Foto anterior">‹</button><button class="f-seta prox" type="button" data-vpasso="1" aria-label="Próxima foto">›</button><span class="f-conta" id="v-conta"></span><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></dialog>
 <dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
 
-<script src="dados.js?v=81e969d4"></script>
+<script src="dados.js?v=5cc96bfa"></script>
 <script>
 (function () {
   "use strict";
@@ -445,6 +464,19 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   }
   usarCert(ler(KEY + "-certeza", null));
   function certeza(sl) { return CERT ? CERT.m[sl] : null; }
+  // 3.6: 🧭 Recomendações com motivo — grupos (trilhas) com uma lógica cada, escritos pelo Claude depois de ler o catálogo
+  // inteiro e as marcações. Também mora SÓ no gist secreto (estante-ps4-recomenda.json); a página só lê.
+  var REC = null;
+  function usarRec(d) {
+    if (!d || !d.trilhas || !d.trilhas.length) { REC = null; return; }
+    REC = { data: d.data || "", trilhas: d.trilhas, jogados: {}, m: {} };
+    (d.jogados || []).forEach(function (sl) { REC.jogados[sl] = 1; });
+    d.trilhas.forEach(function (t) { t.itens.forEach(function (x) { if (!REC.m[x[0]]) REC.m[x[0]] = { t: t, motivo: x[1] }; }); });
+  }
+  usarRec(ler(KEY + "-recomenda", null));
+  function recDe(sl) { return REC ? REC.m[sl] : null; }
+  // ✔ Já joguei: marcação "jog" (1 = joguei, 0 = desmarcou); sem marcação vale a lista "jogados" do arquivo (ele contou que platinou)
+  function jogou(sl) { var v = val("jog", sl); return v != null ? v === 1 : !!(REC && REC.jogados[sl]); }
   // 3.1: + o nome sem pontuação ("S.T.A.L.K.E.R." acha com "stalker", "Steins;Gate" com "steinsgate")
   J.forEach(function (j, i) { j.i = i; j.b = tira(j[0]) + " | " + tira(j[0]).replace(/[.;:'’!?·•™®-]/g, "") + " | " + tira(j[1].replace(/^wiki-/, "").replace(/-/g, " ")) + (j[12] ? " | " + tira(j[12]) : ""); POR_SLUG[j[1]] = j; });
   // imagem: da RAWG (caminho) ou da Wikipédia (endereço inteiro)
@@ -485,7 +517,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   // ---------- marcações (salvas no aparelho e sincronizáveis) ----------
   // cada mapa: slug -> {v: valor ou null (apagado), t: quando mudou}; a junção com a nuvem fica com o mais recente
   // 2.6: quero = ♥ quero muito (conta no 💾 Espaço no PS4 Pro); tam = tamanho em GB que você mesmo anotou
-  var MAPAS = ["fav", "st", "mod", "nao", "nota", "quero", "tam"];
+  var MAPAS = ["fav", "st", "mod", "nao", "nota", "quero", "tam", "jog"];
   var M = ler(KEY, null);
   if (!M || typeof M !== "object") M = {};
   MAPAS.forEach(function (k) { if (!M[k] || typeof M[k] !== "object") M[k] = {}; });
@@ -1186,6 +1218,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- diálogos ----------
   function abrirDlg(titulo, html, pe) {
+    recAberto = false;
     $("dlg-t").textContent = titulo;
     $("dlg-c").innerHTML = '<div class="d-corpo">' + html + "</div>" + (pe ? '<div class="d-pe">' + pe + "</div>" : "");
     if (!$("dlg").open) $("dlg").showModal();
@@ -1369,6 +1402,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       '<p class="f-linha">' + esc(dt) + (gens ? " · " + esc(gens) : "") + "</p>" + datasReg +
       blocoGosto(j) +
       (certeza(sl) ? '<p class="f-cert">💯 <b>Certeza que você vai gostar:</b> ' + esc(certeza(sl)[2]) + "</p>" : "") +
+      (recDe(sl) ? '<div class="f-cert f-rec"><b>' + esc(recDe(sl).t.t) + ":</b> " + esc(recDe(sl).motivo) + '<br><span class="rc-pt rc-' + (ptRec(j)[0] === "?" ? "nd" : ptRec(j)[0]) + '">' + ptRec(j)[1] + '</span> <button class="btn" type="button" data-fj aria-pressed="' + jogou(sl) + '">✔ ' + (jogou(sl) ? "Já joguei" : "Já joguei?") + "</button></div>" : "") +
       (j[14][4] ? '<p class="f-rom">♥ ' + esc(j[14][4]) + ' <span style="color:var(--muted);font-size:12.5px">(anotado na Estante do Switch)</span></p>' : "") +
       '<div class="f-notas">' +
       (j[14][6] ? '<span class="nota-box ' + (j[14][6] >= 75 ? "mb" : j[14][6] >= 60 ? "mm" : "mr") + '"><b>' + j[14][6] + "</b>nota (Estante do Switch)</span>" : "") +
@@ -1420,6 +1454,11 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     }
     var y = $("ficha").scrollTop; montarFicha(); $("ficha").scrollTop = y;
     atualizarCards(fichaSlug);
+  });
+  $("ficha").addEventListener("click", function (e) {
+    if (!e.target.closest("[data-fj]") || !fichaSlug) return;
+    marcar("jog", fichaSlug, jogou(fichaSlug) ? 0 : 1); if (recAberto) recAgora[fichaSlug] = 1;
+    var y = $("ficha").scrollTop; montarFicha(); $("ficha").scrollTop = y;
   });
   $("ficha").addEventListener("change", function (e) {
     if (e.target.id !== "f-tam" || !fichaSlug) return;
@@ -1642,6 +1681,83 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       var y = $("dlg").scrollTop; mostra(); $("dlg").scrollTop = y;
     };
   };
+  // ---------- 🧭 Recomendações (3.6) ----------
+  // selo de português: a razão de tudo isto ("um mundo de jogos que nunca joguei pela falta do inglês")
+  function ptRec(j) {
+    var G = j[14];
+    if (ehPS2(j)) return ["tra", "🔤 PS2: sem PT-BR (tradução nossa)"];
+    if (G[5] === "pt" || G[5] === "dub") return ["ok", "🇧🇷 Tem PT-BR"];
+    if (j[16] === "sd" || j[16] === "sl") return ["ok", "🇧🇷 PT-BR na versão de PC (no PS4 costuma ter)"];
+    if (j[16] === "ed") return ["ok", "🇧🇷 A editora costuma trazer PT-BR"];
+    if (G[5] === "fa") return ["tra", "🔤 Sem PT-BR oficial; existe tradução de fã para adaptar"];
+    if (j[16] === "sn") return ["tra", "🔤 Sem PT-BR: só com a nossa tradução"];
+    return ["?", "❓ Não sei se tem PT-BR"];
+  }
+  var recAberto = false, recF = { so: false, verJog: false }, recAgora = {};
+  function recHTML() {
+    if (!REC) return '<p class="desc">A lista de recomendações chega pelo <b>☁️ Sincronizar</b> (ela cita as suas marcações, por isso não fica no site aberto). Ligue o Sincronizar neste aparelho e abra de novo.</p>';
+    var tot = 0, trad = 0, jogT = 0;
+    var corpo = REC.trilhas.map(function (t) {
+      var itens = t.itens.filter(function (x) { return POR_SLUG[x[0]]; });
+      var esc_ = 0;
+      var linhas = itens.map(function (x) {
+        var sl = x[0], j = POR_SLUG[sl], pr = ptRec(j), jog = jogou(sl);
+        if (!t.jog && jog && !recF.verJog && !recAgora[sl]) { esc_++; return ""; }
+        if (recF.so && pr[0] === "ok") return "";
+        tot++; if (pr[0] !== "ok") trad++;
+        var fav = !!val("fav", sl), q = !!val("quero", sl), img = FOTO(j);
+        return '<div class="rc-j' + (jog && !t.jog ? " rc-jogou" : "") + '" data-rl="' + esc(sl) + '">' +
+          '<button class="rc-capa" type="button" data-rv="' + esc(sl) + '" aria-label="Abrir ' + esc(j[0]) + '">' +
+          (img ? '<img loading="lazy" decoding="async" alt="" ' + img + ' onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=\'\'}else{this.remove()}">' : "") +
+          '<span class="rc-ini">' + esc(j[0].charAt(0)) + "</span></button>" +
+          '<div class="rc-tx"><button class="rc-nome" type="button" data-rv="' + esc(sl) + '">' + esc(j[0]) + (j[2] ? ' <small>' + esc(j[2].slice(0, 4)) + "</small>" : "") + "</button>" +
+          '<p class="rc-mot">' + esc(x[1]) + "</p>" +
+          '<span class="rc-pt rc-' + (pr[0] === "?" ? "nd" : pr[0]) + '">' + pr[1] + "</span>" +
+          '<span class="rc-b"><button class="btn" type="button" data-rf="' + esc(sl) + '" aria-pressed="' + fav + '">' + (fav ? "★" : "☆") + ' Favorito</button>' +
+          '<button class="btn" type="button" data-rq="' + esc(sl) + '" aria-pressed="' + q + '">' + (q ? "♥" : "♡") + ' Quero baixar</button>' +
+          '<button class="btn" type="button" data-rj="' + esc(sl) + '" aria-pressed="' + jog + '">✔ ' + (jog ? "Já joguei" : "Já joguei?") + "</button></span></div></div>";
+      }).join("");
+      jogT += esc_;
+      if (!linhas && !esc_) return "";
+      return '<section class="rc-tr" id="rc-' + esc(t.id) + '"><h3>' + esc(t.t) + '</h3><p class="rc-log">' + esc(t.d) + "</p>" + linhas +
+        (esc_ ? '<p class="desc rc-esc">✔ ' + esc_ + (esc_ > 1 ? " que você já jogou estão escondidos." : " que você já jogou está escondido.") + "</p>" : "") + "</section>";
+    }).join("");
+    var nav = REC.trilhas.map(function (t) { return '<button class="chip" type="button" data-rir="' + esc(t.id) + '">' + esc(t.t.split(":")[0]) + "</button>"; }).join("");
+    return '<p class="desc" style="margin:0 0 8px">Escolhi um por um olhando a estante inteira e o que você marcou aqui e na Estante do Switch' + (REC.data ? " (" + esc(REC.data) + ")" : "") +
+      ". Cada grupo tem uma lógica e cada jogo diz o porquê. O selo <b>🔤</b> é o jogo que não tem PT-BR: é aí que a nossa tradução abre a porta.</p>" +
+      '<div class="rc-fil"><button class="chip" type="button" data-rso aria-pressed="' + recF.so + '">🔤 Só os que precisam de tradução</button>' +
+      '<button class="chip" type="button" data-rjv aria-pressed="' + recF.verJog + '">✔ Mostrar os que já joguei' + (jogT ? " (" + jogT + ")" : "") + "</button></div>" +
+      '<p class="desc" style="margin:6px 0">' + tot + " jogos · " + trad + " precisam da nossa tradução ou não sei se têm PT-BR</p>" +
+      '<div class="rc-nav">' + nav + "</div>" + corpo;
+  }
+  function redesenharRec() { var y = $("dlg").scrollTop; $("dlg-c").innerHTML = '<div class="d-corpo">' + recHTML() + "</div>"; $("dlg").scrollTop = y; }
+  ACOES.recomenda = function () {
+    recAgora = {};   // o que ele marcar como ✔ agora fica na tela (apagado) até abrir de novo
+    abrirDlg("🧭 Recomendações com o porquê", recHTML());
+    recAberto = true;
+    $("dlg-c").onclick = function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      var sl;
+      if ((sl = b.getAttribute("data-rv"))) { abrirFicha(sl); return; }
+      if (b.hasAttribute("data-rir")) { var alvo = $("rc-" + b.getAttribute("data-rir")); if (alvo) alvo.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+      if ((sl = b.getAttribute("data-rf"))) { var nf = !val("fav", sl); marcar("fav", sl, nf ? 1 : null); if (nf && val("nao", sl)) marcar("nao", sl, null); atualizarCards(sl); }
+      else if ((sl = b.getAttribute("data-rq"))) { var nq = !val("quero", sl); marcar("quero", sl, nq ? 1 : null); if (nq && val("nao", sl)) marcar("nao", sl, null); atualizarCards(sl); }
+      else if ((sl = b.getAttribute("data-rj"))) {
+        // não some da tela na hora (ele não gosta da página "se mexendo sozinha"): fica apagado e só esconde ao abrir de novo
+        marcar("jog", sl, jogou(sl) ? 0 : 1); recAgora[sl] = 1;
+        var linha = b.closest(".rc-j"), ja = jogou(sl);
+        b.setAttribute("aria-pressed", ja); b.textContent = "✔ " + (ja ? "Já joguei" : "Já joguei?");
+        if (linha && !linha.closest(".rc-tr").id.match(/rc-mod$/)) linha.classList.toggle("rc-jogou", ja);
+        return;
+      }
+      else if (b.hasAttribute("data-rso")) recF.so = !recF.so;
+      else if (b.hasAttribute("data-rjv")) recF.verJog = !recF.verJog;
+      else return;
+      redesenharRec();
+    };
+  };
+  $("dlg").addEventListener("close", function () { recAberto = false; });
+  $("ficha").addEventListener("close", function () { if (recAberto && $("dlg").open) redesenharRec(); });
   ACOES.pravoce = function () { verComo({ ordem: "pv", cor: "v" }); };
   // ---------- 💾 Espaço no PS4 Pro (2.6, como o 💾 Espaço no Switch) ----------
   // Soma os ♥ Quero muito e compara com o HD. PS4 Pro de 1 TB: uns 862 GB livres pra jogos (o sistema guarda o resto).
@@ -1875,6 +1991,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- novidades ----------
   var NOVIDADES = [
+    ["🧭", "Recomendações com o porquê", "Botão 🧭 Recomendações (o primeiro da fila): 120 jogos escolhidos um por um depois de olhar a estante inteira e o que você marca, em grupos com uma lógica cada (a porta que o inglês fechava, romance, continuações, soulslike, roguelike, já jogou e quer um modo novo, furtividade, tática, visual novel, terror, vida tranquila, PS2). Cada jogo diz o porquê e tem o selo 🔤 quando não tem PT-BR (é aí que entra a nossa tradução). Botão ✔ Já joguei: o jogo sai da lista na próxima vez que você abrir. Chega pelo ☁️ Sincronizar."],
     ["🔧", "Jogos com port para o PS4", "Novo botão 🔧 Ports, em capas como o resto da estante (toque na capa para ver a descrição): 24 jogos que ganharam port feito por fã para o PS4 desbloqueado (Max Payne 3, GoldenEye, Zelda Twilight Princess, Halo…), com \"Quero\", a lista \"Quero que ganhe port\" e outros caminhos (Linux no PS4, jogos de Windows)."],
     ["👻", "Terror, estratégia e todos os tipos de jogo", "Seções 👻 Terror pra você e ♟️ Estratégia e tática logo depois de \"Mais a sua cara\", e no fim do Catálogo uma seção para cada tipo (RPG, por turnos, visual novel, soulslike, metroidvania, roguelike, sobrevivência, VR…), os da sua cara primeiro. Embaixo do botão \"Ver todos\" tem a fileira Por tipo, e nos Filtros o campo Tipo de jogo."],
     ["📸", "Fotos de cada jogo na ficha", "Como na Estante do Switch: ao abrir um jogo aparecem de 6 a 10 fotos (RAWG, Steam e LaunchBox), com setas, miniaturas, deslizar o dedo e as setas do teclado. Tocar na foto abre em tela cheia. DLCs sem fotos próprias usam as do jogo principal."],
@@ -2036,6 +2153,14 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       VER++; secoesVelhas = true; atalhos();
       if (!document.querySelector("dialog[open]")) emDia();
     }
+    function lerRec(g) {
+      var f = g && g.files && g.files["estante-ps4-recomenda.json"], d = null;
+      if (f && f.content) { try { d = JSON.parse(f.content); } catch (e) { return; } }
+      if (JSON.stringify(ler(KEY + "-recomenda", null)) === JSON.stringify(d)) return;
+      if (d) gravar(KEY + "-recomenda", d); else localStorage.removeItem(KEY + "-recomenda");
+      usarRec(d);
+      if (recAberto && $("dlg").open) redesenharRec();
+    }
     function achar() {
       return pedir("GET", "/gists?per_page=100").then(function (gs) {
         var g = gs.filter(function (x) { return x.files && x.files[ARQ]; })[0];
@@ -2048,7 +2173,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       rodando = true;
       var p = gist ? Promise.resolve(gist) : achar().then(function (id) { gist = id; gravar(K_GIST, id); return id; });
       return p.then(function (id) { return pedir("GET", "/gists/" + id); })
-        .then(function (g) { try { lerCert(g); } catch (e) {} return lerGist(g); })
+        .then(function (g) { try { lerCert(g); } catch (e) {} try { lerRec(g); } catch (e) {} return lerGist(g); })
         .then(function (txt) {
           var mudou = false;
           if (txt) {
