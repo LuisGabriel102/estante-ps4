@@ -80,6 +80,10 @@ h1 { font-size: clamp(26px, 4.4vw, 34px); letter-spacing: -.01em; }
 
 /* ---------- seções do catálogo ---------- */
 .secao { margin-top: 28px; }
+.tipos-nav { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 8px; margin: 4px 0 6px; scrollbar-width: thin; align-items: center; }
+.tipos-nav .tn-t { flex: none; color: var(--muted); font-size: 13px; font-weight: 600; }
+.tipos-nav .pilula { flex: none; white-space: nowrap; }
+.tipos-nav .pilula .c, #ff-tipo .chip .c { color: var(--muted); font-size: 12px; margin-left: 2px; }
 .secao-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .secao h2 { font-size: 20px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .secao h2 .c { font: 500 13px var(--font-body); color: var(--muted); }
@@ -371,6 +375,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   <div id="conteudo">
     <section id="v-cat" role="tabpanel" aria-labelledby="aba-cat">
       <button class="ver-todos" id="ver-todos" type="button"><span id="ver-todos-t">Ver todos os jogos</span><span aria-hidden="true">›</span></button>
+      <nav class="tipos-nav" id="tipos-nav" aria-label="Ver por tipo de jogo"></nav>
       <div id="secoes"></div>
     </section>
     <section id="v-lista" role="tabpanel" aria-labelledby="aba-lista" hidden>
@@ -392,7 +397,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 <dialog id="visor" aria-label="Foto em tela cheia"><div class="v-palco" id="v-palco"><img id="v-foto" alt="" referrerpolicy="no-referrer"></div><button class="f-seta ant" type="button" data-vpasso="-1" aria-label="Foto anterior">‹</button><button class="f-seta prox" type="button" data-vpasso="1" aria-label="Próxima foto">›</button><span class="f-conta" id="v-conta"></span><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></dialog>
 <dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
 
-<script src="dados.js?v=de088b9e"></script>
+<script src="dados.js?v=d424b635"></script>
 <script>
 (function () {
   "use strict";
@@ -507,7 +512,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   var ICONE_ST = { q: "🎯", t: "🔧", p: "✅" };
 
   // ---------- filtros da lista ----------
-  var PADRAO = { gen: -1, tag: -1, onde: "", marca: "", ordem: "pop", meta: 0, extra: true, obscuro: false, nao: true, cor: "", rom: "", pt: "", online: false, vale: false, ps2: "" };
+  var PADRAO = { gen: -1, tag: -1, onde: "", marca: "", ordem: "pop", meta: 0, extra: true, obscuro: false, nao: true, cor: "", rom: "", pt: "", online: false, vale: false, ps2: "", tipo: "" };
   // ---------- 🎯 vale a pena traduzir (2.5) ----------
   // jogo com muito texto (RPG, visual novel, história, investigação, tática), SEM português conhecido (nem no Switch, nem na
   // Steam, nem de editora que sempre traz PT-BR, nem tradução de fã), que NÃO saiu na Nintendo (se saiu, você traduz no Switch),
@@ -543,6 +548,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (!passaBase(j, f, q)) return false;
     if (q && j.b.indexOf(q) < 0) return false;
     if (f.gen >= 0 && j[7].indexOf(f.gen) < 0) return false;
+    if (f.tipo && !(TIPO_DE[f.tipo] && TIPO_DE[f.tipo].e(j))) return false;
     if (f.tag === -2) { if (!TAGJP.some(function (t) { return j[9].indexOf(t) >= 0; })) return false; }
     else if (f.tag >= 0 && j[9].indexOf(f.tag) < 0) return false;
     if (f.onde === "sopc" && !semPC(j)) return false;
@@ -593,7 +599,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   function filtrados(f, q) { return J.filter(function (j) { return passa(j, f, q); }); }
   function nFiltros() {
     var n = 0;
-    if (F.gen >= 0) n++; if (F.tag !== -1) n++; if (F.onde) n++; if (F.ps2) n++; if (F.marca) n++; if (F.meta) n++; if (F.obscuro) n++;
+    if (F.gen >= 0) n++; if (F.tipo) n++; if (F.tag !== -1) n++; if (F.onde) n++; if (F.ps2) n++; if (F.marca) n++; if (F.meta) n++; if (F.obscuro) n++;
     if (!F.extra) n++; if (!F.nao) n++; if (F.cor) n++; if (F.rom) n++; if (F.pt) n++; if (F.online) n++; if (F.vale) n++;
     return n;
   }
@@ -613,6 +619,48 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   var ehRPG = function (gn) { return gn === "rpg" || gn === "rpgnicho"; };
   function pistasDe(s) { var k = {}, f = s.indexOf("."); if (f < 0) f = s.length; for (var i = 0; i + 1 < f; i += 2) k[s.substr(i, 2)] = 1; return k; }
   J.forEach(function (j) { j.k = pistasDe(j[14][1]); j.gn = j[14][0]; });
+  // ---------- 3.4: tipos de jogo (os mesmos gêneros da Estante do Switch, j.gn) + etiquetas da RAWG ----------
+  // pedido dele: "senti falta de jogos de terror, de estratégia e etc."
+  var TG = function (nome) { return E.tags.indexOf(nome); };
+  var temTag = function (j, nomes) { return nomes.some(function (n) { var i = TG(n); return i >= 0 && j[9].indexOf(i) >= 0; }); };
+  var temGen = function (j, nome) { var i = E.generos.indexOf(nome); return i >= 0 && j[7].indexOf(i) >= 0; };
+  // a RAWG marca "Estratégia" em muito RPG e jogo de ação: aí só vale se o tipo do jogo não for outro
+  // etiqueta "Terror" + pista de terror na descrição: em RPG, tática, roguelike, soulslike, ação... é só clima sombrio (XCOM 2, Isaac, Dark Souls)
+  var SO_CLIMA = { rpg: 1, tatica: 1, estrategia: 1, roguelike: 1, souls: 1, acao: 1, tiro: 1, luta: 1, esporte: 1, corrida: 1, plataforma: 1, metroidvania: 1, festa: 1, musica: 1 };
+  var NAO_ESTRAT = { rpg: 1, rpgnicho: 1, acao: 1, historia: 1, vn: 1, tiro: 1, plataforma: 1, luta: 1, corrida: 1, esporte: 1, souls: 1, metroidvania: 1, terror: 1 };
+  var TIPOS = [
+    { id: "terror", t: "👻 Terror", d: "Terror e survival horror (pelo tipo do jogo, ou etiqueta de terror confirmada pela descrição). Os da sua cara primeiro.", e: function (j) { return j.gn === "terror" || temTag(j, ["Survival horror"]) || (!!j.k.hr && temTag(j, ["Terror"]) && !SO_CLIMA[j.gn]); } },
+    { id: "estrategia", t: "♟️ Estratégia e tática", d: "Estratégia, RPG tático e batalha em tabuleiro. Os da sua cara primeiro.", e: function (j) { return j.gn === "estrategia" || j.gn === "tatica" || temTag(j, ["RPG tático"]) || (temGen(j, "Estratégia") && !NAO_ESTRAT[j.gn]); } },
+    { id: "rpg", t: "⚔️ RPG", e: function (j) { return j.gn === "rpg" || j.gn === "rpgnicho" || temTag(j, ["JRPG"]); } },
+    { id: "turnos", t: "🎲 Combate por turnos", e: function (j) { return !!j.k.tb || temTag(j, ["Por turnos"]); } },
+    { id: "vn", t: "📖 Visual novel", e: function (j) { return j.gn === "vn" || temTag(j, ["Visual novel"]); } },
+    { id: "historia", t: "🎬 História e escolhas", e: function (j) { return j.gn === "historia" || temTag(j, ["Escolhas importam", "Vários finais"]); } },
+    { id: "investigacao", t: "🔍 Mistério e investigação", e: function (j) { return j.gn === "investigacao" || temTag(j, ["Detetive", "Mistério", "Point & click"]); } },
+    { id: "souls", t: "🗡️ Soulslike", e: function (j) { return j.gn === "souls" || temTag(j, ["Soulslike"]); } },
+    { id: "metroidvania", t: "🏰 Metroidvania", e: function (j) { return j.gn === "metroidvania" || temTag(j, ["Metroidvania"]); } },
+    { id: "roguelike", t: "🔁 Roguelike", e: function (j) { return j.gn === "roguelike" || temTag(j, ["Roguelike", "Roguelite"]); } },
+    { id: "masmorra", t: "🕳️ Masmorras", e: function (j) { return temTag(j, ["Masmorras"]); } },
+    { id: "sobrevivencia", t: "🧟 Sobrevivência e pós-apocalipse", e: function (j) { return j.gn === "sobrevivencia" || temTag(j, ["Pós-apocalipse"]); } },
+    { id: "furtividade", t: "🥷 Furtividade", e: function (j) { return temTag(j, ["Furtividade"]); } },
+    { id: "mundo", t: "🗺️ Mundo aberto", e: function (j) { return temTag(j, ["Mundo aberto"]); } },
+    { id: "gestao", t: "🏗️ Gestão e simulação", e: function (j) { return j.gn === "gestao" || temGen(j, "Simulação"); } },
+    { id: "vida", t: "🌾 Vida no campo e relaxantes", e: function (j) { return j.gn === "vida" || temTag(j, ["Relaxante", "Fofo"]); } },
+    { id: "puzzle", t: "🧩 Quebra-cabeça", e: function (j) { return j.gn === "puzzle" || temGen(j, "Quebra-cabeça"); } },
+    { id: "plataforma", t: "🦘 Plataforma", e: function (j) { return j.gn === "plataforma" || temGen(j, "Plataforma"); } },
+    { id: "acao", t: "💥 Ação e hack and slash", e: function (j) { return j.gn === "acao" || temTag(j, ["Hack and slash", "Briga de rua"]); } },
+    { id: "tiro", t: "🔫 Tiro", e: function (j) { return j.gn === "tiro" || temGen(j, "Tiro"); } },
+    { id: "luta", t: "🥊 Luta", e: function (j) { return j.gn === "luta" || temGen(j, "Luta"); } },
+    { id: "corrida", t: "🏎️ Corrida", e: function (j) { return j.gn === "corrida" || temGen(j, "Corrida"); } },
+    { id: "esporte", t: "⚽ Esporte", e: function (j) { return j.gn === "esporte" || temGen(j, "Esporte"); } },
+    { id: "sofa", t: "🛋️ Multi no sofá e festa", e: function (j) { return j.gn === "festa" || temTag(j, ["Multi no sofá"]); } },
+    { id: "musica", t: "🎵 Música e ritmo", e: function (j) { return j.gn === "musica"; } },
+    { id: "cyber", t: "🤖 Cyberpunk e ficção científica", e: function (j) { return !!j.k.cy || temTag(j, ["Cyberpunk"]); } },
+    { id: "anime", t: "🌸 Anime", e: function (j) { return temTag(j, ["Anime"]); } },
+    { id: "pixel", t: "👾 Pixel art e retrô", e: function (j) { return temTag(j, ["Pixel art", "Clássico"]); } },
+    { id: "vr", t: "🥽 VR (PlayStation VR)", e: function (j) { return temTag(j, ["VR"]); } },
+    { id: "casual", t: "🎈 Casual e família", e: function (j) { return j.gn === "casual" || temGen(j, "Família"); } }
+  ];
+  var TIPO_DE = {}; TIPOS.forEach(function (t) { TIPO_DE[t.id] = t; });
   function notaJ(j) { return j[14][6] || j[3] || (j[5] >= 200 && j[4] ? Math.round(j[4] / 5) : 0); }
   var BASE = (function () { var c = {}, n = 0; J.forEach(function (j) { n++; for (var x in j.k) c[x] = (c[x] || 0) + 1; }); return { n: n, c: c }; })();
   function taxa(c) { return ((BASE.c[c] || 0) + 1) / (BASE.n + 1); }
@@ -982,6 +1030,11 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var mods = J.filter(function (j) { return val("mod", j[1]); });
     if (mods.length) S.push({ id: "mod", t: "🛠️ Quero fazer mod", jogos: mods, ver: { marca: "mod", ordem: "pop" } });
     S.push({ id: "cara", t: "🟢 Mais a sua cara", d: "Os que mais combinam com o que você marca (romance, RPG, português, gêneros), fora os que você já marcou aqui ou na Estante do Switch.", jogos: maisSuaCara(60), ver: { ordem: "pv", cor: "v" } });
+    // 3.4: os dois que ele sentiu falta, em destaque
+    ["terror", "estrategia"].forEach(function (id) {
+      var t = TIPO_DE[id];
+      S.push({ id: "tp-" + id, t: t.t + " pra você", d: t.d, jogos: vivos.filter(t.e).sort(function (a, b) { return (notaGosto(b).n - notaGosto(a).n) || (b[5] - a[5]); }), ver: { tipo: id, ordem: "pv" } });
+    });
     // 3.2: PS2 que roda no PS4 desbloqueado (oficiais primeiro, depois os da sua cara) e os que saíram da loja
     var ps2s = J.filter(function (j) { return ehPS2(j) && !val("nao", j[1]); }).sort(function (a, b) {
       return ((a[18].charAt(0) === "o") === (b[18].charAt(0) === "o") ? 0 : a[18].charAt(0) === "o" ? -1 : 1) || (notaGosto(b).n - notaGosto(a).n) || (b[5] - a[5]);
@@ -999,10 +1052,10 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     S.push({ id: "jp", t: "🎌 JRPG, anime e visual novel sem versão de PC", d: "Os candidatos mais fortes para tradução.", jogos: pega(function (j) { return semPC(j) && TAGJP.some(function (t) { return j[9].indexOf(t) >= 0; }); }), ver: { onde: "sopc", tag: -2, ordem: "pop" } });
     S.push({ id: "pc", t: "🖥️ Sem versão de PC", d: "Os mais populares que você não joga na Steam.", jogos: pega(semPC), ver: { onde: "sopc", ordem: "pop" } });
     S.push({ id: "meta", t: "🏆 Os mais bem avaliados", jogos: vivos.filter(function (j) { return j[3]; }).sort(function (a, b) { return b[3] - a[3]; }), ver: { meta: 85, ordem: "meta" } });
-    var conta = E.generos.map(function () { return 0; });
-    vivos.forEach(function (j) { j[7].forEach(function (x) { conta[x]++; }); });
-    E.generos.map(function (_, i) { return i; }).sort(function (a, b) { return conta[b] - conta[a]; }).forEach(function (i) {
-      S.push({ id: "g" + i, t: E.generos[i], jogos: pega(function (j) { return j[7].indexOf(i) >= 0; }), ver: { gen: i, ordem: "pop" } });
+    // 3.4: um tipo de jogo por seção (como os gêneros da Estante do Switch), os da sua cara primeiro
+    TIPOS.forEach(function (t) {
+      if (t.id === "terror" || t.id === "estrategia") return;
+      S.push({ id: "tp-" + t.id, t: t.t, jogos: vivos.filter(t.e).sort(function (a, b) { return (notaGosto(b).n - notaGosto(a).n) || (b[5] - a[5]); }), ver: { tipo: t.id, ordem: "pv" } });
     });
     S = S.filter(function (s) { return s.jogos.length; });
     SECOES = S;
@@ -1012,6 +1065,10 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
         '<div class="grade">' + s.jogos.slice(0, 10).map(card).join("") + "</div></section>";
     }).join("");
     $("ver-todos-t").textContent = "Ver todos os " + fmt(vivos.length) + " jogos";
+    $("tipos-nav").innerHTML = '<span class="tn-t">Por tipo:</span>' + TIPOS.map(function (t) {
+      var n = 0; vivos.forEach(function (j) { if (t.e(j)) n++; });
+      return n ? '<button class="pilula" type="button" data-tipo="' + t.id + '">' + esc(t.t) + ' <span class="c">' + fmt(n) + "</span></button>" : "";
+    }).join("");
   }
 
   // ---------- lista completa ----------
@@ -1025,6 +1082,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (q) ch.push(["busca", "“" + busca.trim() + "”"]);
     if (F.vale) ch.push(["vale", "🎯 Vale a pena traduzir"]);
     if (F.marca) ch.push(["marca", { fav: "★ Favoritos", quero: "♥ Quero baixar", ambos: "★ + ♥ Favoritos e quero baixar", certeza: "💯 Certeza que vai gostar", q: NOME_ST.q, t: NOME_ST.t, p: NOME_ST.p, mod: "🛠️ Quero fazer mod", nao: "✖ Dispensados", alguma: "Qualquer marcação" }[F.marca]]);
+    if (F.tipo && TIPO_DE[F.tipo]) ch.push(["tipo", TIPO_DE[F.tipo].t]);
     if (F.gen >= 0) ch.push(["gen", E.generos[F.gen]]);
     if (F.tag !== -1) ch.push(["tag", NOME_TAG(F.tag)]);
     if (F.onde) ch.push(["onde", { sopc: "Sem versão de PC", sonin: "Não saiu na Nintendo", so: "Só no PlayStation", jp: "Só saiu no Japão", loja: "🚫 Saiu da loja" }[F.onde]]);
@@ -1386,6 +1444,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (lj) { abrirFicha(lj.dataset.j); return; }
     var v = e.target.closest("[data-ver]");
     if (v) { verComo(SECOES[+v.dataset.ver].ver); return; }
+    var tp = e.target.closest("[data-tipo]");
+    if (tp && !tp.closest("#ff-tipo")) { verComo({ tipo: tp.dataset.tipo, ordem: "pv" }); return; }
     var ac = e.target.closest("[data-acao]");
     if (ac) { ACOES[ac.dataset.acao](); return; }
     var t = e.target.closest("[data-tira]");
@@ -1404,6 +1464,10 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       E.generos.map(function (_, i) { return i; }).sort(function (a, b) { return conta[b] - conta[a]; }).map(function (i) {
         return '<button class="chip" type="button" data-fg="' + i + '" aria-pressed="' + (F.gen === i) + '">' + esc(E.generos[i]) + '<span class="c">' + fmt(conta[i]) + "</span></button>";
       }).join("");
+    var tiposF = '<button class="chip" type="button" data-tipo="" aria-pressed="' + !F.tipo + '">Todos</button>' + TIPOS.map(function (t) {
+      var n = 0; J.forEach(function (j) { if (passaBase(j, F) && t.e(j)) n++; });
+      return '<button class="chip" type="button" data-tipo="' + t.id + '" aria-pressed="' + (F.tipo === t.id) + '">' + esc(t.t) + '<span class="c">' + fmt(n) + "</span></button>";
+    }).join("");
     var tags = '<option value="-1">Qualquer um</option><option value="-2"' + (F.tag === -2 ? " selected" : "") + ">JRPG, anime ou visual novel (juntos)</option>" + E.tags.map(function (t, i) { return [t, i]; }).sort(function (a, b) { return a[0].localeCompare(b[0], "pt"); })
       .map(function (x) { return '<option value="' + x[1] + '"' + (F.tag === x[1] ? " selected" : "") + ">" + esc(x[0]) + "</option>"; }).join("");
     var op = function (v, t, atual) { return '<option value="' + v + '"' + (String(atual) === String(v) ? " selected" : "") + ">" + t + "</option>"; };
@@ -1412,7 +1476,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       '<p class="desc" style="margin:-4px 0 10px">Muito texto (RPG, visual novel, história, investigação, tática), sem português conhecido (Switch, Steam, editora ou fã) e que não saiu na Nintendo.</p>' +
       '<label class="campo">Mostrar<select id="ff-marca">' + op("", "Todos os jogos", F.marca) + op("alguma", "Qualquer marcação minha", F.marca) + op("quero", "♥ Quero baixar (quero muito)", F.marca) + op("fav", "★ Favoritos (interesse)", F.marca) + op("ambos", "★ + ♥ Os dois juntos", F.marca) + (CERT ? op("certeza", "💯 Certeza que vai gostar", F.marca) : "") +
       op("q", "🎯 Quero traduzir", F.marca) + op("t", "🔧 Traduzindo", F.marca) + op("p", "✅ Jogável em PT-BR", F.marca) + op("mod", "🛠️ Quero fazer mod", F.marca) + op("nao", "✖ Os que dispensei", F.marca) + "</select></label>" +
-      '<div class="campo">Gênero<div class="chips" id="ff-gen">' + gens + "</div></div>" +
+      '<div class="campo">Tipo de jogo<div class="chips" id="ff-tipo">' + tiposF + "</div></div>" +
+      '<div class="campo">Gênero (RAWG)<div class="chips" id="ff-gen">' + gens + "</div></div>" +
       '<div class="duas"><label class="campo">Estilo<select id="ff-tag">' + tags + "</select></label>" +
       '<label class="campo">Onde mais saiu<select id="ff-onde">' + op("", "Tanto faz", F.onde) + op("sopc", "Não saiu no PC", F.onde) + op("sonin", "Não saiu na Nintendo", F.onde) + op("so", "Só no PlayStation", F.onde) + op("jp", "🇯🇵 Só saiu no Japão", F.onde) + op("loja", "🚫 Saiu da loja do PS4", F.onde) + "</select></label>" +
       '<label class="campo">Console<select id="ff-ps2">' + op("", "Jogos de PS4", F.ps2 || "") + op("so", "💿 PS2 que roda no PS4 desbloqueado", F.ps2 || "") + "</select></label>" +
@@ -1444,6 +1509,12 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       var c = b.dataset.fc, on = F.cor.indexOf(c) >= 0;
       F.cor = on ? F.cor.replace(c, "") : F.cor + c;
       b.setAttribute("aria-pressed", !on);
+      ler();
+    };
+    $("ff-tipo").onclick = function (e) {
+      var b = e.target.closest("[data-tipo]"); if (!b) return;
+      F.tipo = b.dataset.tipo;
+      this.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", c === b); });
       ler();
     };
     $("ff-gen").onclick = function (e) {
@@ -1714,6 +1785,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- novidades ----------
   var NOVIDADES = [
+    ["👻", "Terror, estratégia e todos os tipos de jogo", "Seções 👻 Terror pra você e ♟️ Estratégia e tática logo depois de \"Mais a sua cara\", e no fim do Catálogo uma seção para cada tipo (RPG, por turnos, visual novel, soulslike, metroidvania, roguelike, sobrevivência, VR…), os da sua cara primeiro. Embaixo do botão \"Ver todos\" tem a fileira Por tipo, e nos Filtros o campo Tipo de jogo."],
     ["📸", "Fotos de cada jogo na ficha", "Como na Estante do Switch: ao abrir um jogo aparecem de 6 a 10 fotos (RAWG, Steam e LaunchBox), com setas, miniaturas, deslizar o dedo e as setas do teclado. Tocar na foto abre em tela cheia. DLCs sem fotos próprias usam as do jogo principal."],
     ["💿", "PS2 que roda no PS4 desbloqueado", "Seção e filtro (Filtros › Console) com os jogos de PS2 que rodam no emulador do próprio PS4, pela lista da comunidade: primeiro os que a Sony lançou como PS2 Classics, depois os jogáveis e os com problemas leves (a ficha diz qual e se precisa de configuração). Capa, data e descrição vêm do LaunchBox. Dá pra marcar ★ e ♥ como qualquer jogo."],
     ["🚫", "Saíram da loja do PS4", "Seção e filtro (Filtros › Onde mais saiu) com os jogos que não dá mais para comprar na PlayStation Store, como o Deadpool. A ficha tem o link do Delisted Games."],
