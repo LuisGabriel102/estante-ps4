@@ -217,6 +217,28 @@ dialog::backdrop { background: rgba(2, 4, 10, .72); backdrop-filter: blur(3px); 
 .f-capa::after { content: ""; position: absolute; inset: auto 0 0 0; height: 40%; background: linear-gradient(transparent, var(--surface)); }
 .f-corpo { padding: 0 18px 18px; margin-top: -34px; position: relative; z-index: 1; display: grid; gap: 12px; }
 .f-corpo h2 { font-size: 26px; line-height: 1.15; }
+/* 3.3: galeria de fotos na ficha (como na Estante do Switch): foto grande, setas, contador, miniaturas e tela cheia */
+.f-capa.gal { background: #000; }
+.f-capa.gal::after { display: none; }
+.f-capa.gal .f-foto { object-fit: contain; cursor: zoom-in; touch-action: pan-y; user-select: none; -webkit-user-drag: none; }
+.f-seta { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .55); color: #fff; font-size: 28px; line-height: 1; cursor: pointer; }
+.f-seta:hover { background: rgba(0, 0, 0, .8); }
+.f-seta.ant { left: 10px; } .f-seta.prox { right: 10px; }
+.f-conta { position: absolute; left: 12px; bottom: 10px; z-index: 2; padding: 2px 9px; border-radius: 999px; background: rgba(0, 0, 0, .65); color: #fff; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.f-mini { display: flex; gap: 8px; overflow-x: auto; padding: 10px 18px 2px; min-height: 66px; scrollbar-width: thin; }
+.f-mini .m { flex: none; width: 96px; aspect-ratio: 16 / 9; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: var(--surface-2); cursor: pointer; opacity: .6; }
+.f-mini .m img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.f-mini .m.on { border-color: var(--accent-2); opacity: 1; }
+.f-mini .m:hover { opacity: 1; }
+.f-mini .aviso { align-self: center; color: var(--muted); font-size: 13px; }
+#ficha-c.com-gal .f-corpo { margin-top: 0; padding-top: 12px; }
+#visor { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; background: #000; overflow: hidden; }
+#visor::backdrop { background: #000; }
+html:has(#visor[open]) { overflow: hidden; }
+#visor .v-palco { position: absolute; inset: 0; display: grid; place-items: center; touch-action: pan-y; }
+#visor .v-palco img { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+#visor .x { position: absolute; top: 14px; right: 14px; z-index: 3; background: rgba(0, 0, 0, .6); color: #fff; border-color: rgba(255, 255, 255, .3); }
+#visor .f-conta { left: 50%; transform: translateX(-50%); bottom: 16px; }
 .f-linha { margin: 0; color: var(--muted); }
 .f-notas { display: flex; flex-wrap: wrap; gap: 8px; }
 .nota-box { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; background: var(--surface-2); font-size: 13px; color: var(--muted); }
@@ -367,9 +389,10 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
 <dialog id="dlg" aria-labelledby="dlg-t"><div class="d-topo"><h2 id="dlg-t"></h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="dlg-c"></div></dialog>
 <dialog id="ficha" aria-label="Ficha do jogo"><div id="ficha-c"></div></dialog>
+<dialog id="visor" aria-label="Foto em tela cheia"><div class="v-palco" id="v-palco"><img id="v-foto" alt="" referrerpolicy="no-referrer"></div><button class="f-seta ant" type="button" data-vpasso="-1" aria-label="Foto anterior">‹</button><button class="f-seta prox" type="button" data-vpasso="1" aria-label="Próxima foto">›</button><span class="f-conta" id="v-conta"></span><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></dialog>
 <dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
 
-<script src="dados.js?v=98e1c2bd"></script>
+<script src="dados.js?v=de088b9e"></script>
 <script>
 (function () {
   "use strict";
@@ -1098,6 +1121,129 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- ficha ----------
   var fichaSlug = null, fichaRoleta = false;
+  // ---------- 3.3: fotos da ficha (de 6 a 10, como na Estante do Switch) ----------
+  // fotos.py grava fotos/NN.json (64 pedaços); a página baixa só o pedaço do jogo aberto. Código de cada foto:
+  // s: RAWG screenshots | g: RAWG games | l: LaunchBox | t: Steam | u: endereço inteiro (Wikipédia)
+  var FOTOS_P = {}, FOTOS_C = {}, fotoSl = null, fotoI = 0, fotoRuim = {};
+  function fotosPedaco(sl) { var h = 0; for (var i = 0; i < sl.length; i++) h = (h * 31 + sl.charCodeAt(i)) >>> 0; return h % 64; }
+  function fotosDe(sl) { var p = FOTOS_P[fotosPedaco(sl)]; return p ? (p[sl] || []) : null; }
+  function carregarFotos(sl) {
+    var n = fotosPedaco(sl);
+    if (FOTOS_P[n]) return Promise.resolve();
+    if (!FOTOS_C[n]) FOTOS_C[n] = fetch("fotos/" + (n < 10 ? "0" : "") + n + ".json?v=" + encodeURIComponent(VERSAO + "-" + E.data))
+      .then(function (r) { if (!r.ok) throw new Error("fotos " + r.status); return r.json(); })
+      .then(function (d) { FOTOS_P[n] = d; }, function (e) { delete FOTOS_C[n]; throw e; });
+    return FOTOS_C[n];
+  }
+  function fotoURL(c, peq) {
+    var t = c.charAt(0), r = c.slice(2);
+    if (t === "s" || t === "g") return "https://media.rawg.io/media/resize/" + (peq ? "420" : "1280") + "/-/" + (t === "s" ? "screenshots/" : "games/") + r;
+    if (t === "l") return "https://wsrv.nl/?url=images.launchbox-app.com/" + encodeURIComponent(r) + "&w=" + (peq ? 240 : 1280) + "&output=webp";
+    if (t === "t") return "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/" + r + (peq ? ".600x338.jpg" : ".1920x1080.jpg");
+    return r;
+  }
+  function fotoOrig(c) { return c.charAt(0) === "l" ? "https://images.launchbox-app.com/" + encodeURIComponent(c.slice(2)) : ""; }
+  // enquanto o pedaço não chega: a imagem de sempre, já no mesmo endereço da 1ª foto (não pisca quando a galeria entra)
+  function listaFotos(j) {
+    var fs = fotosDe(j[1]);
+    if (!fs || !fs.length) {
+      var a = j[6];
+      fs = !a ? [] : a.indexOf("https://") === 0 ? ["u:" + a] : a.indexOf("games/") === 0 ? ["g:" + a.slice(6)] : a.indexOf("screenshots/") === 0 ? ["s:" + a.slice(12)] : [];
+    }
+    return fs.filter(function (c) { return !fotoRuim[c]; });
+  }
+  function galeriaHTML(j) {
+    var fs = listaFotos(j), pronto = !!fotosDe(j[1]);
+    if (fotoSl !== j[1]) { fotoSl = j[1]; fotoI = 0; }
+    if (fotoI >= fs.length) fotoI = 0;
+    var fecha = '<button class="x" type="button" data-fechar aria-label="Fechar">✕</button>';
+    if (!fs.length) return '<div class="f-capa">' + fecha + "</div>";
+    var c = fs[fotoI], o = fotoOrig(c);
+    return '<div class="f-capa gal" role="group" aria-label="Fotos do jogo">' +
+      '<img class="f-foto" id="f-foto" alt="Foto ' + (fotoI + 1) + " de " + fs.length + ' do jogo" src="' + esc(fotoURL(c)) + '"' + (o ? ' data-orig="' + esc(o) + '"' : "") + ' data-c="' + esc(c) + '" referrerpolicy="no-referrer" onerror="fotoErro(this)">' +
+      (fs.length > 1 ? '<button class="f-seta ant" type="button" data-passo="-1" aria-label="Foto anterior">‹</button><button class="f-seta prox" type="button" data-passo="1" aria-label="Próxima foto">›</button>' : "") +
+      '<span class="f-conta" id="f-conta">' + (fotoI + 1) + " / " + fs.length + "</span>" + fecha + "</div>" +
+      '<div class="f-mini" id="f-mini">' + (fs.length > 1 ? fs.map(function (c, i) {
+        var o = fotoOrig(c);
+        return '<button class="m' + (i === fotoI ? " on" : "") + '" type="button" data-foto="' + i + '" aria-label="Foto ' + (i + 1) + '"' + (i === fotoI ? ' aria-current="true"' : "") + ">" +
+          '<img alt="" loading="lazy" src="' + esc(fotoURL(c, true)) + '"' + (o ? ' data-orig="' + esc(o) + '"' : "") + ' data-c="' + esc(c) + '" referrerpolicy="no-referrer" onerror="fotoErro(this)"></button>';
+      }).join("") : '<span class="aviso">' + (pronto ? "Só achei esta imagem deste jogo." : "Carregando as fotos…") + "</span>") + "</div>";
+  }
+  // imagem que não abriu: LaunchBox tenta o endereço original (sem o wsrv.nl); senão a foto sai da galeria
+  window.fotoErro = function (im) {
+    var o = im.getAttribute("data-orig");
+    if (o && im.src !== o) { im.removeAttribute("data-orig"); im.src = o; return; }
+    var c = im.getAttribute("data-c"); if (!c || fotoRuim[c]) return;
+    fotoRuim[c] = 1;
+    var j = POR_SLUG[fotoSl]; if (!j || !$("ficha").open) return;
+    var ant = fotoI; $("f-gal").innerHTML = galeriaHTML(j); fotoI = Math.min(ant, Math.max(0, listaFotos(j).length - 1)); mostrarFoto(fotoI);
+  };
+  function mostrarFoto(i) {
+    var j = POR_SLUG[fotoSl]; if (!j) return;
+    var fs = listaFotos(j); if (!fs.length) return;
+    fotoI = (i + fs.length) % fs.length;
+    var c = fs[fotoI], im = $("f-foto");
+    if (im) {
+      var o = fotoOrig(c);
+      if (o) im.setAttribute("data-orig", o); else im.removeAttribute("data-orig");
+      im.setAttribute("data-c", c); im.src = fotoURL(c); im.alt = "Foto " + (fotoI + 1) + " de " + fs.length + " do jogo";
+    }
+    if ($("f-conta")) $("f-conta").textContent = (fotoI + 1) + " / " + fs.length;
+    var ms = document.querySelectorAll("#f-mini .m");
+    for (var k = 0; k < ms.length; k++) {
+      var on = Number(ms[k].getAttribute("data-foto")) === fotoI;
+      ms[k].classList.toggle("on", on);
+      if (on) { ms[k].setAttribute("aria-current", "true"); var mi = $("f-mini"), r = ms[k].offsetLeft - mi.offsetLeft; if (r < mi.scrollLeft || r + ms[k].offsetWidth > mi.scrollLeft + mi.clientWidth) mi.scrollTo({ left: r - 18, behavior: "smooth" }); }
+      else ms[k].removeAttribute("aria-current");
+    }
+    if (fs.length > 1) { var pre = new Image(); pre.referrerPolicy = "no-referrer"; pre.src = fotoURL(fs[(fotoI + 1) % fs.length]); }
+    if ($("visor").open) mostrarVisor();
+  }
+  function mostrarVisor() {
+    var j = POR_SLUG[fotoSl]; if (!j) return;
+    var fs = listaFotos(j), c = fs[fotoI]; if (!c) return;
+    var o = fotoOrig(c), im = $("v-foto");
+    if (o) im.setAttribute("data-orig", o); else im.removeAttribute("data-orig");
+    im.setAttribute("data-c", c); im.onerror = function () { fotoErro(im); };
+    im.src = fotoURL(c); im.alt = "Foto " + (fotoI + 1) + " de " + fs.length + " de " + j[0];
+    $("v-conta").textContent = (fotoI + 1) + " / " + fs.length;
+    var varias = fs.length > 1;
+    document.querySelectorAll("#visor .f-seta").forEach(function (b) { b.hidden = !varias; });
+  }
+  // setas, miniaturas, deslizar o dedo na foto e tocar nela (tela cheia)
+  var fotoToque = null, fotoDeslizou = false;
+  function deslize(alvo, passo) {
+    alvo.addEventListener("pointerdown", function (e) { if (e.target.tagName === "IMG") { fotoToque = [e.clientX, e.clientY]; fotoDeslizou = false; } });
+    alvo.addEventListener("pointerup", function (e) {
+      if (!fotoToque) return;
+      var dx = e.clientX - fotoToque[0], dy = e.clientY - fotoToque[1]; fotoToque = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) { fotoDeslizou = true; passo(dx < 0 ? 1 : -1); }
+    });
+  }
+  $("ficha").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-passo],[data-foto]");
+    if (b) { mostrarFoto(b.hasAttribute("data-passo") ? fotoI + Number(b.getAttribute("data-passo")) : Number(b.getAttribute("data-foto"))); return; }
+    if (e.target.id === "f-foto") {
+      if (fotoDeslizou) { fotoDeslizou = false; return; }
+      $("visor").showModal(); mostrarVisor();
+    }
+  });
+  deslize($("ficha"), function (p) { mostrarFoto(fotoI + p); });
+  $("ficha").addEventListener("keydown", function (e) {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { mostrarFoto(fotoI + (e.key === "ArrowRight" ? 1 : -1)); e.preventDefault(); }
+  });
+  $("visor").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-vpasso]");
+    if (b) { mostrarFoto(fotoI + Number(b.getAttribute("data-vpasso"))); return; }
+    if (e.target.id === "v-palco" || e.target === this) this.close();
+  });
+  deslize($("visor"), function (p) { mostrarFoto(fotoI + p); });
+  $("visor").addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { mostrarFoto(fotoI + (e.key === "ArrowRight" ? 1 : -1)); e.preventDefault(); }
+  });
+  $("ficha").addEventListener("close", function () { if ($("visor").open) $("visor").close(); fotoSl = null; });
+
   function abrirFicha(sl, deRoleta) {
     var j = POR_SLUG[sl]; if (!j) return;
     fichaSlug = sl; fichaRoleta = !!deRoleta;
@@ -1107,6 +1253,13 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     montarFicha();
     if (!$("ficha").open) $("ficha").showModal();
     $("ficha").scrollTop = 0;
+    if (!fotosDe(sl)) carregarFotos(sl).then(function () {
+      if (fichaSlug !== sl || !$("ficha").open || !$("f-gal")) return;
+      $("f-gal").innerHTML = galeriaHTML(j);
+      $("ficha-c").classList.toggle("com-gal", listaFotos(j).length > 0);
+    }, function () {
+      if (fichaSlug === sl && $("f-mini")) $("f-mini").innerHTML = '<span class="aviso">As outras fotos não carregaram (sem internet?).</span>';
+    });
   }
   function montarFicha() {
     var j = POR_SLUG[fichaSlug], sl = j[1], st = val("st", sl) || "";
@@ -1129,8 +1282,9 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var estilos = j[9].map(function (t) { return '<span class="selo">' + esc(E.tags[t]) + "</span>"; }).join("");
     var nm = encodeURIComponent(j[0]);
     var dt = !j[2] ? "sem data" : j[2].length === 10 ? new Date(j[2] + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }) : DATA(j[2]);
+    $("ficha-c").className = listaFotos(j).length ? "com-gal" : "";
     $("ficha-c").innerHTML =
-      '<div class="f-capa">' + (IMG(j) ? '<img alt="" src="' + IMG(j) + '">' : "") + '<button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div>' +
+      '<div id="f-gal">' + galeriaHTML(j) + "</div>" +
       '<div class="f-corpo"><h2>' + esc(j[0]) + "</h2>" +
       '<p class="f-linha">' + esc(dt) + (gens ? " · " + esc(gens) : "") + "</p>" + datasReg +
       blocoGosto(j) +
@@ -1560,6 +1714,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- novidades ----------
   var NOVIDADES = [
+    ["📸", "Fotos de cada jogo na ficha", "Como na Estante do Switch: ao abrir um jogo aparecem de 6 a 10 fotos (RAWG, Steam e LaunchBox), com setas, miniaturas, deslizar o dedo e as setas do teclado. Tocar na foto abre em tela cheia. DLCs sem fotos próprias usam as do jogo principal."],
     ["💿", "PS2 que roda no PS4 desbloqueado", "Seção e filtro (Filtros › Console) com os jogos de PS2 que rodam no emulador do próprio PS4, pela lista da comunidade: primeiro os que a Sony lançou como PS2 Classics, depois os jogáveis e os com problemas leves (a ficha diz qual e se precisa de configuração). Capa, data e descrição vêm do LaunchBox. Dá pra marcar ★ e ♥ como qualquer jogo."],
     ["🚫", "Saíram da loja do PS4", "Seção e filtro (Filtros › Onde mais saiu) com os jogos que não dá mais para comprar na PlayStation Store, como o Deadpool. A ficha tem o link do Delisted Games."],
     ["➕", "Shadowrun Trilogy e busca sem pontuação", "Entrou o Shadowrun Trilogy (PS4, 2022), que não estava em nenhuma das listas. A busca agora ignora pontos e sinais: \"stalker\" acha S.T.A.L.K.E.R. e \"steinsgate\" acha Steins;Gate. E buscar The Thaumaturge avisa que ele só saiu no PS5."],
