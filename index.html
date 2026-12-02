@@ -300,6 +300,7 @@ html:has(#visor[open]) { overflow: hidden; }
 .tog.fav[aria-pressed="true"] { background: var(--star-bg); color: var(--star); border-color: var(--star); }
 .tog.mod[aria-pressed="true"] { background: var(--mod-bg); color: var(--mod); border-color: var(--mod); }
 .tog.nao[aria-pressed="true"] { background: var(--veto-bg); color: var(--veto); border-color: var(--veto); }
+.tog.jog[aria-pressed="true"] { background: #1f6f43; color: #fff; border-color: #1f6f43; }
 .tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .f-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .f-links .btn { font-size: 13.5px; padding: 7px 12px; }
@@ -438,7 +439,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 <dialog id="visor" aria-label="Foto em tela cheia"><div class="v-palco" id="v-palco"><img id="v-foto" alt="" referrerpolicy="no-referrer"></div><button class="f-seta ant" type="button" data-vpasso="-1" aria-label="Foto anterior">‹</button><button class="f-seta prox" type="button" data-vpasso="1" aria-label="Próxima foto">›</button><span class="f-conta" id="v-conta"></span><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></dialog>
 <dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
 
-<script src="dados.js?v=5cc96bfa"></script>
+<script src="dados.js?v=0a63349d"></script>
 <script>
 (function () {
   "use strict";
@@ -566,7 +567,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   var ICONE_ST = { q: "🎯", t: "🔧", p: "✅" };
 
   // ---------- filtros da lista ----------
-  var PADRAO = { gen: -1, tag: -1, onde: "", marca: "", ordem: "pop", meta: 0, extra: true, obscuro: false, nao: true, cor: "", rom: "", pt: "", online: false, vale: false, ps2: "", tipo: "" };
+  var PADRAO = { gen: -1, tag: -1, onde: "", marca: "", ordem: "pop", meta: 0, extra: true, obscuro: false, nao: true, cor: "", rom: "", pt: "", online: false, vale: false, ps2: "", tipo: "", semPt: false, jog: "" };
   // ---------- 🎯 vale a pena traduzir (2.5) ----------
   // jogo com muito texto (RPG, visual novel, história, investigação, tática), SEM português conhecido (nem no Switch, nem na
   // Steam, nem de editora que sempre traz PT-BR, nem tradução de fã), que NÃO saiu na Nintendo (se saiu, você traduz no Switch),
@@ -618,6 +619,10 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (f.pt === "pt" && !(j[14][5] === "pt" || j[14][5] === "dub")) return false;
     if (f.pt === "fa" && j[14][5] !== "fa") return false;
     if (f.vale && !valeTraduzir(j)) return false;
+    // 3.7: os dois filtros das 🧭 Recomendações valendo para a estante inteira
+    if (f.semPt && ptRec(j)[0] === "ok") return false;
+    if (f.jog === "esc" && jogou(j[1])) return false;
+    if (f.jog === "so" && !jogou(j[1])) return false;
     if (f.cor && f.cor.indexOf(notaGosto(j).cor) < 0) return false;
     if (f.marca) {
       if (f.marca === "fav" && !val("fav", j[1])) return false;
@@ -654,7 +659,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   function nFiltros() {
     var n = 0;
     if (F.gen >= 0) n++; if (F.tipo) n++; if (F.tag !== -1) n++; if (F.onde) n++; if (F.ps2) n++; if (F.marca) n++; if (F.meta) n++; if (F.obscuro) n++;
-    if (!F.extra) n++; if (!F.nao) n++; if (F.cor) n++; if (F.rom) n++; if (F.pt) n++; if (F.online) n++; if (F.vale) n++;
+    if (!F.extra) n++; if (!F.nao) n++; if (F.cor) n++; if (F.rom) n++; if (F.pt) n++; if (F.online) n++; if (F.vale) n++; if (F.semPt) n++; if (F.jog) n++;
     return n;
   }
 
@@ -1030,7 +1035,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (soJP(j)) selos += '<span class="sc jp" title="No PS4, só saiu no Japão">Só Japão</span>';
     if (soPS(j)) selos += '<span class="sc so">Só PS</span>';
     else if (semPC(j)) selos += '<span class="sc so">Sem PC</span>';
-    var marcas = (st ? '<span class="marca" title="' + NOME_ST[st] + '">' + ICONE_ST[st] + "</span>" : "") + (mod ? '<span class="marca" title="Quero fazer mod">🛠️</span>' : "");
+    var marcas = (st ? '<span class="marca" title="' + NOME_ST[st] + '">' + ICONE_ST[st] + "</span>" : "") + (mod ? '<span class="marca" title="Quero fazer mod">🛠️</span>' : "") + (jogou(sl) ? '<span class="marca" title="Já joguei">✔</span>' : "");
     return '<div class="card' + (val("nao", sl) ? " nao" : "") + '" data-s="' + esc(sl) + '">' +
       '<button class="capa" type="button" data-abrir aria-label="Abrir ' + esc(j[0]) + '">' +
       (img ? '<img loading="lazy" decoding="async" alt="" ' + img + ' ' + ERRO_IMG + '>' : '<span class="sem" aria-hidden="true">' + esc(j[0].charAt(0)) + "</span>") +
@@ -1135,6 +1140,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var ch = [];
     if (q) ch.push(["busca", "“" + busca.trim() + "”"]);
     if (F.vale) ch.push(["vale", "🎯 Vale a pena traduzir"]);
+    if (F.semPt) ch.push(["semPt", "🔤 Sem PT-BR"]);
+    if (F.jog) ch.push(["jog", F.jog === "so" ? "✔ Só os que já joguei" : "Sem os que já joguei"]);
     if (F.marca) ch.push(["marca", { fav: "★ Favoritos", quero: "♥ Quero baixar", ambos: "★ + ♥ Favoritos e quero baixar", certeza: "💯 Certeza que vai gostar", q: NOME_ST.q, t: NOME_ST.t, p: NOME_ST.p, mod: "🛠️ Quero fazer mod", nao: "✖ Dispensados", alguma: "Qualquer marcação" }[F.marca]]);
     if (F.tipo && TIPO_DE[F.tipo]) ch.push(["tipo", TIPO_DE[F.tipo].t]);
     if (F.gen >= 0) ch.push(["gen", E.generos[F.gen]]);
@@ -1402,7 +1409,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       '<p class="f-linha">' + esc(dt) + (gens ? " · " + esc(gens) : "") + "</p>" + datasReg +
       blocoGosto(j) +
       (certeza(sl) ? '<p class="f-cert">💯 <b>Certeza que você vai gostar:</b> ' + esc(certeza(sl)[2]) + "</p>" : "") +
-      (recDe(sl) ? '<div class="f-cert f-rec"><b>' + esc(recDe(sl).t.t) + ":</b> " + esc(recDe(sl).motivo) + '<br><span class="rc-pt rc-' + (ptRec(j)[0] === "?" ? "nd" : ptRec(j)[0]) + '">' + ptRec(j)[1] + '</span> <button class="btn" type="button" data-fj aria-pressed="' + jogou(sl) + '">✔ ' + (jogou(sl) ? "Já joguei" : "Já joguei?") + "</button></div>" : "") +
+      (recDe(sl) ? '<div class="f-cert f-rec"><b>' + esc(recDe(sl).t.t) + ":</b> " + esc(recDe(sl).motivo) + '<br><span class="rc-pt rc-' + (ptRec(j)[0] === "?" ? "nd" : ptRec(j)[0]) + '">' + ptRec(j)[1] + '</span></div>' : "") +
       (j[14][4] ? '<p class="f-rom">♥ ' + esc(j[14][4]) + ' <span style="color:var(--muted);font-size:12.5px">(anotado na Estante do Switch)</span></p>' : "") +
       '<div class="f-notas">' +
       (j[14][6] ? '<span class="nota-box ' + (j[14][6] >= 75 ? "mb" : j[14][6] >= 60 ? "mm" : "mr") + '"><b>' + j[14][6] + "</b>nota (Estante do Switch)</span>" : "") +
@@ -1420,7 +1427,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       '<button class="tog quero" type="button" data-f="quero" aria-pressed="' + !!val("quero", sl) + '">♥ Quero muito</button>' +
       '<button class="tog fav" type="button" data-f="fav" aria-pressed="' + !!val("fav", sl) + '">★ Tenho interesse</button>' +
       '<button class="tog mod" type="button" data-f="mod" aria-pressed="' + !!val("mod", sl) + '">🛠️ Quero fazer mod</button>' +
-      '<button class="tog nao" type="button" data-f="nao" aria-pressed="' + !!val("nao", sl) + '">✖ Não me interessa</button></div>' +
+      '<button class="tog nao" type="button" data-f="nao" aria-pressed="' + !!val("nao", sl) + '">✖ Não me interessa</button>' +
+      '<button class="tog jog" type="button" data-fj aria-pressed="' + jogou(sl) + '" style="grid-column:1/-1">✔ Já joguei</button></div>' +
       (function () {
         var t = tamJ(j);
         return '<p class="f-tam">💾 <span>Ocupa uns <b>' + nGB(t.gb) + "</b> <span style=\"color:var(--muted)\">(" + DE_TAM[t.de] + ")</span></span>" +
@@ -1535,6 +1543,9 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     abrirDlg("Filtros",
       '<label class="check"><input type="checkbox" id="ff-vale"' + (F.vale ? " checked" : "") + '> <b>🎯 Só os que vale a pena traduzir</b></label>' +
       '<p class="desc" style="margin:-4px 0 10px">Muito texto (RPG, visual novel, história, investigação, tática), sem português conhecido (Switch, Steam, editora ou fã) e que não saiu na Nintendo.</p>' +
+      '<label class="check"><input type="checkbox" id="ff-sempt"' + (F.semPt ? " checked" : "") + '> <b>🔤 Só os que precisam de tradução</b></label>' +
+      '<p class="desc" style="margin:-4px 0 10px">Tira os que já têm português (no Switch, na Steam ou pela editora). Ficam os sem PT-BR, os com tradução de fã para adaptar e os que eu não sei. Vale para qualquer gênero.</p>' +
+      '<label class="campo">✔ Já joguei<select id="ff-jog">' + op("", "Mostrar todos", F.jog) + op("esc", "Esconder os que já joguei", F.jog) + op("so", "Só os que já joguei", F.jog) + "</select></label>" +
       '<label class="campo">Mostrar<select id="ff-marca">' + op("", "Todos os jogos", F.marca) + op("alguma", "Qualquer marcação minha", F.marca) + op("quero", "♥ Quero baixar (quero muito)", F.marca) + op("fav", "★ Favoritos (interesse)", F.marca) + op("ambos", "★ + ♥ Os dois juntos", F.marca) + (CERT ? op("certeza", "💯 Certeza que vai gostar", F.marca) : "") +
       op("q", "🎯 Quero traduzir", F.marca) + op("t", "🔧 Traduzindo", F.marca) + op("p", "✅ Jogável em PT-BR", F.marca) + op("mod", "🛠️ Quero fazer mod", F.marca) + op("nao", "✖ Os que dispensei", F.marca) + "</select></label>" +
       '<div class="campo">Tipo de jogo<div class="chips" id="ff-tipo">' + tiposF + "</div></div>" +
@@ -1559,6 +1570,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var ler = function () {
       F.rom = $("ff-rom").value; F.pt = $("ff-pt").value; F.marca = $("ff-marca").value; F.tag = +$("ff-tag").value; F.onde = $("ff-onde").value; F.meta = +$("ff-meta").value; F.ordem = $("ff-ordem").value;
       F.ps2 = $("ff-ps2").value;
+      F.semPt = $("ff-sempt").checked; F.jog = $("ff-jog").value;
       F.vale = $("ff-vale").checked; F.online = $("ff-online").checked; F.extra = $("ff-extra").checked; F.nao = $("ff-nao").checked; F.obscuro = $("ff-obscuro").checked;
       var n = filtrados(F, tira(busca.trim())).length;
       $("ff-ver").textContent = "Ver " + fmt(n) + (n === 1 ? " jogo" : " jogos");
@@ -1991,6 +2003,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- novidades ----------
   var NOVIDADES = [
+    ["🔤", "Filtros de tradução e ✔ Já joguei na estante inteira", "Nos Filtros: \"🔤 Só os que precisam de tradução\" (tira os que já têm PT-BR, em qualquer gênero) e \"✔ Já joguei\" (mostrar todos, esconder os que já joguei ou só eles). O botão ✔ Já joguei agora está na ficha de todo jogo, e o card ganha um ✔."],
     ["🧭", "Recomendações com o porquê", "Botão 🧭 Recomendações (o primeiro da fila): 120 jogos escolhidos um por um depois de olhar a estante inteira e o que você marca, em grupos com uma lógica cada (a porta que o inglês fechava, romance, continuações, soulslike, roguelike, já jogou e quer um modo novo, furtividade, tática, visual novel, terror, vida tranquila, PS2). Cada jogo diz o porquê e tem o selo 🔤 quando não tem PT-BR (é aí que entra a nossa tradução). Botão ✔ Já joguei: o jogo sai da lista na próxima vez que você abrir. Chega pelo ☁️ Sincronizar."],
     ["🔧", "Jogos com port para o PS4", "Novo botão 🔧 Ports, em capas como o resto da estante (toque na capa para ver a descrição): 24 jogos que ganharam port feito por fã para o PS4 desbloqueado (Max Payne 3, GoldenEye, Zelda Twilight Princess, Halo…), com \"Quero\", a lista \"Quero que ganhe port\" e outros caminhos (Linux no PS4, jogos de Windows)."],
     ["👻", "Terror, estratégia e todos os tipos de jogo", "Seções 👻 Terror pra você e ♟️ Estratégia e tática logo depois de \"Mais a sua cara\", e no fim do Catálogo uma seção para cada tipo (RPG, por turnos, visual novel, soulslike, metroidvania, roguelike, sobrevivência, VR…), os da sua cara primeiro. Embaixo do botão \"Ver todos\" tem a fileira Por tipo, e nos Filtros o campo Tipo de jogo."],
