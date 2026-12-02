@@ -215,6 +215,16 @@ dialog::backdrop { background: rgba(2, 4, 10, .72); backdrop-filter: blur(3px); 
 
 /* ficha */
 #ficha { width: min(680px, calc(100vw - 20px)); }
+/* 3.5: 🔧 Ports */
+.pt-des { display: grid; gap: 6px; padding: 10px 12px; margin: 6px 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.pt-dl { display: flex; align-items: center; gap: 8px; min-height: 40px; border-bottom: 1px solid var(--line); } .pt-dl span { flex: 1; font-weight: 600; }
+.pt-dl em { font-style: normal; font-size: 13px; color: var(--muted); } .pt-dl em.ok { color: #1f9d55; font-weight: 700; }
+.pt-dl .x { width: 34px; height: 34px; }
+.pt-add { display: flex; gap: 8px; } .pt-add input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.pt-j { display: grid; gap: 5px; padding: 10px 12px; margin: 8px 0; border: 1px solid var(--line); border-left: 5px solid var(--pc); border-radius: 12px; background: var(--surface-2); }
+.pt-n { font-size: 16px; } .pt-de { font-size: 13.5px; color: var(--muted); } .pt-s { font-size: 13.5px; font-weight: 700; } .pt-s small { font-weight: 400; color: var(--muted); }
+.pt-x { font-size: 13.5px; color: var(--accent-2); }
+.pt-b { display: flex; flex-wrap: wrap; gap: 8px; } .pt-b .btn[aria-pressed="true"] { background: #ffd23f; color: #1a1a1a; border-color: #ffd23f; }
 .f-capa { position: relative; aspect-ratio: 16 / 9; background: var(--surface-2); }
 .f-capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .f-capa .x { position: absolute; top: 12px; right: 12px; background: rgba(0, 0, 0, .6); color: #fff; border-color: rgba(255, 255, 255, .3); }
@@ -361,6 +371,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     <nav class="pilulas" aria-label="Ferramentas">
       <button class="pilula" type="button" data-acao="pravoce">✨ Para você</button>
       <button class="pilula" type="button" data-acao="espaco">💾 Espaço no PS4 Pro</button>
+      <button class="pilula" type="button" data-acao="ports">🔧 Ports</button>
       <button class="pilula" type="button" data-acao="avaliar">🃏 Avaliar jogos</button>
       <button class="pilula" type="button" data-acao="roleta">🎲 Roleta</button>
       <button class="pilula" type="button" data-acao="historico">🕘 Histórico</button>
@@ -397,7 +408,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 <dialog id="visor" aria-label="Foto em tela cheia"><div class="v-palco" id="v-palco"><img id="v-foto" alt="" referrerpolicy="no-referrer"></div><button class="f-seta ant" type="button" data-vpasso="-1" aria-label="Foto anterior">‹</button><button class="f-seta prox" type="button" data-vpasso="1" aria-label="Próxima foto">›</button><span class="f-conta" id="v-conta"></span><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></dialog>
 <dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
 
-<script src="dados.js?v=d424b635"></script>
+<script src="dados.js?v=81e969d4"></script>
 <script>
 (function () {
   "use strict";
@@ -1552,6 +1563,55 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- ações das pílulas ----------
   var ACOES = {};
+  // ---------- 3.5 (02/12): 🔧 Ports: jogos que ganharam port feito por fã para o PS4 desbloqueado (ports_ps4.py -> ports.json) ----------
+  var PORTS = null, PQ = KEY + "-ports-quero", PD = KEY + "-ports-desejos", pf = {s: "", so: false};
+  var PSIT = {jogavel: ["✅", "Dá pra jogar", "#1f9d55"], comeco: ["🟡", "Versão de teste", "#c98a00"], andamento: ["🔧", "Em produção", "#7a7f8c"]};
+  var pQuero = new Set(ler(PQ, []) || []), pDes = ler(PD, null);
+  if (!Array.isArray(pDes)) { pDes = ["Project Zomboid", "LonaRPG"]; gravar(PD, pDes); }
+  var pNorm = function (x) { return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""); };
+  function portsHTML() {
+    var js = PORTS.jogos, cont = {};
+    js.forEach(function (j) { cont[j.s] = (cont[j.s] || 0) + 1; });
+    var lista = js.filter(function (j) { return (!pf.s || j.s === pf.s) && (!pf.so || pQuero.has(j.n)); }).sort(function (a, b) {
+      return (pQuero.has(b.n) - pQuero.has(a.n)) || ((a.s === "jogavel" ? 0 : 1) - (b.s === "jogavel" ? 0 : 1)) || (b.d || "").localeCompare(a.d || "");
+    });
+    var tem = function (d) { var k = pNorm(d); return js.find(function (j) { var q = pNorm(j.n); return q === k || (k.length >= 5 && q.indexOf(k) >= 0); }); };
+    return '<p class="desc">Feitos por fãs, de graça. Precisam do PS4 desbloqueado (GoldHEN) e dos arquivos do jogo original. Lista montada em ' + esc(DATA(PORTS.atual)) + ' a partir dos projetos no GitHub.</p>' +
+      '<div class="chips" style="margin:8px 0">' + [["", "Todos", js.length]].concat(Object.keys(PSIT).filter(function (k) { return cont[k]; }).map(function (k) { return [k, PSIT[k][0] + " " + PSIT[k][1], cont[k]]; }))
+        .map(function (x) { return '<button class="chip" type="button" data-ps="' + x[0] + '" aria-pressed="' + (pf.s === x[0]) + '">' + esc(x[1]) + " " + x[2] + "</button>"; }).join("") +
+        '<button class="chip" type="button" data-pso aria-pressed="' + pf.so + '">★ Só os que eu quero (' + pQuero.size + ")</button></div>" +
+      '<div class="pt-des"><b>📝 Quero que ganhe port</b>' + pDes.map(function (d, i) { var j = tem(d);
+        return '<div class="pt-dl"><span>' + esc(d) + "</span>" + (j ? '<em class="ok">✅ Tem port</em>' : '<em>Ainda não tem</em>') + '<button type="button" class="x" data-pdx="' + i + '" aria-label="Tirar ' + esc(d) + '">✕</button></div>'; }).join("") +
+        '<form class="pt-add" data-padd><input type="text" placeholder="Nome do jogo" aria-label="Jogo que eu quero que ganhe port"><button class="btn" type="submit">Adicionar</button></form></div>' +
+      lista.map(function (j) { var st = PSIT[j.s] || PSIT.comeco, q = pQuero.has(j.n);
+        return '<article class="pt-j" style="--pc:' + st[2] + '"><b class="pt-n">' + esc(j.n) + '</b><span class="pt-de">' + esc([j.p, j.a].filter(Boolean).join(" · ")) + " · " + esc(j.t) + "</span>" +
+          '<span class="pt-s">' + st[0] + " " + esc(st[1]) + (j.d ? ' <small>· atualizado em ' + esc(DATA(j.d)) + "</small>" : "") + "</span>" + (j.x ? '<span class="pt-x">' + esc(j.x) + "</span>" : "") +
+          '<span class="pt-b"><button class="btn" type="button" data-pq="' + esc(j.n) + '" aria-pressed="' + q + '">' + (q ? "★ Quero" : "☆ Quero") + '</button><a class="btn" target="_blank" rel="noopener" href="' + esc(j.u) + '">Página do projeto ↗</a></span></article>'; }).join("") +
+      '<h3 style="margin:18px 0 6px">Outros caminhos no PS4 desbloqueado</h3>' +
+      PORTS.caminhos.map(function (c) { return '<article class="pt-j" style="--pc:var(--accent)"><b class="pt-n">' + esc(c.n) + '</b><span class="pt-de">' + esc(c.d) + '</span><span class="pt-b"><a class="btn" target="_blank" rel="noopener" href="' + esc(c.u) + '">Página do projeto ↗</a></span></article>'; }).join("");
+  }
+  ACOES.ports = function () {
+    var mostra = function () { abrirDlg("🔧 Jogos com port para o PS4", portsHTML()); };
+    if (PORTS) { mostra(); }
+    else { abrirDlg("🔧 Jogos com port para o PS4", '<p class="desc">Carregando…</p>');
+      fetch("ports.json?d=" + new Date().toISOString().slice(0, 10)).then(function (r) { return r.json(); }).then(function (d) { PORTS = d; mostra(); },
+        function () { $("dlg-c").innerHTML = '<div class="d-corpo"><p class="desc">Não deu para carregar a lista (sem internet?).</p></div>'; }); }
+    $("dlg-c").onclick = function (e) {
+      var b = e.target.closest("button"); if (!b || !PORTS) return;
+      if (b.hasAttribute("data-ps")) pf.s = b.getAttribute("data-ps");
+      else if (b.hasAttribute("data-pso")) pf.so = !pf.so;
+      else if (b.hasAttribute("data-pq")) { var n = b.getAttribute("data-pq"); if (pQuero.has(n)) pQuero.delete(n); else pQuero.add(n); gravar(PQ, Array.from(pQuero)); }
+      else if (b.hasAttribute("data-pdx")) { pDes.splice(+b.getAttribute("data-pdx"), 1); gravar(PD, pDes); }
+      else return;
+      var y = $("dlg").scrollTop; mostra(); $("dlg").scrollTop = y;
+    };
+    $("dlg-c").onsubmit = function (e) {
+      if (!e.target.hasAttribute("data-padd")) return; e.preventDefault();
+      var v = e.target.querySelector("input").value.trim().slice(0, 80);
+      if (v && pDes.indexOf(v) < 0) { pDes.push(v); gravar(PD, pDes); }
+      var y = $("dlg").scrollTop; mostra(); $("dlg").scrollTop = y;
+    };
+  };
   ACOES.pravoce = function () { verComo({ ordem: "pv", cor: "v" }); };
   // ---------- 💾 Espaço no PS4 Pro (2.6, como o 💾 Espaço no Switch) ----------
   // Soma os ♥ Quero muito e compara com o HD. PS4 Pro de 1 TB: uns 862 GB livres pra jogos (o sistema guarda o resto).
@@ -1785,6 +1845,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- novidades ----------
   var NOVIDADES = [
+    ["🔧", "Jogos com port para o PS4", "Novo botão 🔧 Ports: 24 jogos que ganharam port feito por fã para o PS4 desbloqueado (Max Payne 3, GoldenEye, Zelda Twilight Princess, Halo…), com \"Quero\", a lista \"Quero que ganhe port\" e outros caminhos (Linux no PS4, jogos de Windows)."],
     ["👻", "Terror, estratégia e todos os tipos de jogo", "Seções 👻 Terror pra você e ♟️ Estratégia e tática logo depois de \"Mais a sua cara\", e no fim do Catálogo uma seção para cada tipo (RPG, por turnos, visual novel, soulslike, metroidvania, roguelike, sobrevivência, VR…), os da sua cara primeiro. Embaixo do botão \"Ver todos\" tem a fileira Por tipo, e nos Filtros o campo Tipo de jogo."],
     ["📸", "Fotos de cada jogo na ficha", "Como na Estante do Switch: ao abrir um jogo aparecem de 6 a 10 fotos (RAWG, Steam e LaunchBox), com setas, miniaturas, deslizar o dedo e as setas do teclado. Tocar na foto abre em tela cheia. DLCs sem fotos próprias usam as do jogo principal."],
     ["💿", "PS2 que roda no PS4 desbloqueado", "Seção e filtro (Filtros › Console) com os jogos de PS2 que rodam no emulador do próprio PS4, pela lista da comunidade: primeiro os que a Sony lançou como PS2 Classics, depois os jogáveis e os com problemas leves (a ficha diz qual e se precisa de configuração). Capa, data e descrição vêm do LaunchBox. Dá pra marcar ★ e ♥ como qualquer jogo."],
