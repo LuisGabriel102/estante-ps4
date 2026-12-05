@@ -375,6 +375,52 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   .t-botoes { gap: 5px; padding: 10px 10px 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .capa, .t-cartao.volta { transition: none; } .capa:hover { transform: none; } }
+/* ---------- 3.8 ---------- */
+.f-corpo { grid-template-columns: minmax(0, 1fr); }   /* a fileira de capas rola sozinha, sem alargar a ficha */
+.f-corpo > * { min-width: 0; }
+.sc.fps { background: rgba(120, 40, 170, .92); }   /* patch de 60 fps do GoldHEN */
+.sc.rt { background: rgba(160, 30, 120, .92); }    /* retrô no PS4 desbloqueado */
+.sc.joia { background: rgba(0, 120, 140, .92); }   /* joia escondida */
+.fileira { display: grid; grid-auto-flow: column; grid-auto-columns: 96px; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x proximity; }
+.fileira .fi { display: grid; gap: 4px; align-content: start; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; font: inherit; cursor: pointer; scroll-snap-align: start; min-width: 0; }
+.fileira .fi-capa { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 9px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--line); }
+.fileira .fi-capa img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+.fileira .fi-ini { position: absolute; inset: 0; display: grid; place-items: center; font: 700 22px var(--font-display); color: var(--accent-2); }
+.fileira .fi-n { font-size: 12.5px; line-height: 1.25; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fileira .fi-a { font-size: 11.5px; color: var(--muted); }
+.fileira .fi.atual .fi-capa { outline: 3px solid var(--accent); }
+.fileira .fi:hover .fi-capa, .fileira .fi:focus-visible .fi-capa { border-color: var(--accent); }
+.f-bloco { margin: 14px 0 0; }
+.f-bloco > h3 { font-size: 16px; margin: 0 0 6px; }
+.f-bloco .desc { margin: 0 0 6px; }
+.f-tec { margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); display: grid; gap: 7px; font-size: 14px; line-height: 1.45; }
+.f-tec .lin b { color: var(--ink-forte); }
+.f-tec .cusa { font-family: ui-monospace, Consolas, monospace; font-size: 13px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; white-space: nowrap; user-select: all; }
+.nivel { display: inline-block; font-weight: 700; border-radius: 999px; padding: 1px 9px; font-size: 13px; }
+.nivel.n1 { background: #1f6f43; color: #fff; } .nivel.n2 { background: #ffd23f; color: #1a1a1a; } .nivel.n3 { background: #b8322a; color: #fff; } .nivel.n0 { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
+.tog.inst[aria-pressed="true"] { background: #1d5fa8; color: #fff; border-color: #1d5fa8; }
+.mt-j { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.mt-j .rc-capa { width: 84px; }
+.mt-fase { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-2); border: 1px solid var(--accent); margin: 2px 0 6px; }
+.mt-barra { height: 12px; border-radius: 7px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; margin: 4px 0 2px; }
+.mt-barra span { display: block; height: 100%; background: var(--p); }
+.mt-pct { display: flex; align-items: center; gap: 8px; font-size: 13.5px; flex-wrap: wrap; }
+.mt-pct input[type=range] { flex: 1; min-width: 140px; accent-color: var(--p); }
+.mt-info { font-size: 13.5px; color: var(--muted); margin: 4px 0 0; line-height: 1.45; }
+.mt-info b { color: var(--ink); }
+.sr-l { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); cursor: pointer; text-align: left; margin: 0 0 8px; }
+.sr-l:hover { border-color: var(--accent); }
+.sr-l .sr-n { font-weight: 700; color: var(--ink-forte); } .sr-l .sr-c { font-size: 12.5px; color: var(--muted); }
+.sr-l .sr-capas { grid-column: 1 / -1; display: flex; gap: 5px; overflow: hidden; }
+.sr-l .sr-capas span { position: relative; flex: 0 0 44px; height: 59px; border-radius: 6px; overflow: hidden; background: var(--accent-soft); }
+.sr-l .sr-capas img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sr-busca { width: 100%; font: inherit; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); margin: 0 0 10px; }
+.gosto-t { display: grid; grid-template-columns: 150px minmax(0, 1fr) 44px; gap: 8px; align-items: center; font-size: 13px; }
+.gosto-t .trilho { position: relative; height: 12px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
+.gosto-t .enche { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--p); min-width: 2px; }
+.gosto-t .ref { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); opacity: .55; }
+.gosto-t .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+@media (max-width: 520px) { .gosto-t { grid-template-columns: 118px minmax(0, 1fr) 40px; } .fileira { grid-auto-columns: 84px; } }
 </style>
 </head>
 <body>
@@ -403,6 +449,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       <button class="pilula" type="button" data-acao="pravoce">✨ Para você</button>
       <button class="pilula" type="button" data-acao="espaco">💾 Espaço no PS4 Pro</button>
       <button class="pilula" type="button" data-acao="ports">🔧 Ports</button>
+      <button class="pilula" type="button" data-acao="minhas">🇧🇷 Minhas traduções</button>
+      <button class="pilula" type="button" data-acao="series">📚 Séries</button>
       <button class="pilula" type="button" data-acao="avaliar">🃏 Avaliar jogos</button>
       <button class="pilula" type="button" data-acao="roleta">🎲 Roleta</button>
       <button class="pilula" type="button" data-acao="historico">🕘 Histórico</button>
@@ -439,7 +487,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 <dialog id="visor" aria-label="Foto em tela cheia"><div class="v-palco" id="v-palco"><img id="v-foto" alt="" referrerpolicy="no-referrer"></div><button class="f-seta ant" type="button" data-vpasso="-1" aria-label="Foto anterior">‹</button><button class="f-seta prox" type="button" data-vpasso="1" aria-label="Próxima foto">›</button><span class="f-conta" id="v-conta"></span><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></dialog>
 <dialog id="tinder" aria-labelledby="tinder-t"><div class="d-topo"><h2 id="tinder-t">🃏 Avaliar jogos</h2><button class="x" type="button" data-fechar aria-label="Fechar">✕</button></div><div id="tinder-c"></div></dialog>
 
-<script src="dados.js?v=0a63349d"></script>
+<script src="dados.js?v=a64cd7f2"></script>
 <script>
 (function () {
   "use strict";
@@ -503,6 +551,25 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   var PS2_ST = { o: "Saiu oficialmente como PS2 Classics no PS4: roda igual ao da loja", p: "Jogável no emulador de PS2 do PS4 (lista da comunidade)", m: "Roda com problemas leves no emulador de PS2 do PS4 (lista da comunidade)" };
   // 3.2: saiu da PlayStation Store (j[19]: endereço em delistedgames.com)
   var saiuLoja = function (j) { return j[11].indexOf("d") >= 0; };
+  // 3.8: 🕹️ retrô (PS1, SNES, Mega Drive…) que roda nos emuladores do PS4 desbloqueado (retro.py; j[18] = console)
+  var ehRetro = function (j) { return j[11].indexOf("r") >= 0; };
+  var RT = { ps1: ["PS1", "PCSX ReARMed / Beetle PSX"], snes: ["Super Nintendo", "Snes9x"], md: ["Mega Drive", "Genesis Plus GX"], gba: ["Game Boy Advance", "mGBA"],
+    nes: ["NES", "FCEUmm / Nestopia"], gbc: ["Game Boy Color", "Gambatte"], gb: ["Game Boy", "Gambatte"], sms: ["Master System", "Genesis Plus GX"], pce: ["PC Engine", "Beetle PCE"] };
+  var rtNome = function (j) { return (RT[j[18]] || ["Retrô"])[0]; };
+  // 3.8: selos do GoldHEN (j[23]): f 60 fps · u fps destravado · r resolução · i pular abertura · b/a/d/v efeitos · o outros · c trapaças · p PS4 Pro · v/V PS VR
+  var GH = function (j) { return (j[23] || "").replace(/[pvV]/g, ""); };
+  var tem60 = function (j) { return /[fu]/.test(GH(j)); };
+  // 3.8: 💎 joia escondida: nota alta (crítica 80+ ou público 4,0+ com 20 votos) e pouca gente conhece (menos de 300 na RAWG)
+  // joia = nota alta e pouca gente conhece; fora DLC/coletânea de série famosa (ex.: Dark Souls: Artorias of the Abyss)
+  var SERIE_MAX = null;
+  var ehJoia = function (j) {
+    if (ehPS2(j) || ehRetro(j) || j[5] >= 300 || j[5] < 5 || !(j[3] >= 80 || (j[4] >= 400 && j[5] >= 20))) return false;
+    if (j[21] >= 0) {
+      if (!SERIE_MAX) { SERIE_MAX = {}; J.forEach(function (x) { if (x[21] >= 0 && x[5] > (SERIE_MAX[x[21]] || 0)) SERIE_MAX[x[21]] = x[5]; }); }
+      if (SERIE_MAX[j[21]] >= 3000) return false;
+    }
+    return true;
+  };
   var MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
   var DATA = function (d) {
     if (!d) return "";
@@ -518,7 +585,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   // ---------- marcações (salvas no aparelho e sincronizáveis) ----------
   // cada mapa: slug -> {v: valor ou null (apagado), t: quando mudou}; a junção com a nuvem fica com o mais recente
   // 2.6: quero = ♥ quero muito (conta no 💾 Espaço no PS4 Pro); tam = tamanho em GB que você mesmo anotou
-  var MAPAS = ["fav", "st", "mod", "nao", "nota", "quero", "tam", "jog"];
+  // 3.8: inst = 💾 instalado no HD (soma no Espaço) · pct = % da tradução (🇧🇷 Minhas traduções). Chaves novas; as antigas não mudam.
+  var MAPAS = ["fav", "st", "mod", "nao", "nota", "quero", "tam", "jog", "inst", "pct"];
   var M = ler(KEY, null);
   if (!M || typeof M !== "object") M = {};
   MAPAS.forEach(function (k) { if (!M[k] || typeof M[k] !== "object") M[k] = {}; });
@@ -558,7 +626,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var antes = val(mapa, sl);
     M[mapa][sl] = { v: v == null || v === "" || v === false ? null : v, t: Date.now() };
     var depois = val(mapa, sl);
-    if (antes !== depois) try { anotar(mapa, sl, mapa === "st" ? (depois || antes) : mapa === "tam" ? depois : mapa === "nota" ? null : undefined, depois == null); } catch (e) {}
+    if (antes !== depois) try { anotar(mapa, sl, mapa === "st" ? (depois || antes) : (mapa === "tam" || mapa === "pct") ? depois : mapa === "nota" ? null : undefined, depois == null); } catch (e) {}
     gravar(KEY, M); depoisDeMudar(); if (window.SYNC) window.SYNC.agendar();
   }
   function lista(mapa) { return Object.keys(M[mapa]).filter(function (sl) { return M[mapa][sl].v != null && POR_SLUG[sl]; }); }
@@ -567,7 +635,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   var ICONE_ST = { q: "🎯", t: "🔧", p: "✅" };
 
   // ---------- filtros da lista ----------
-  var PADRAO = { gen: -1, tag: -1, onde: "", marca: "", ordem: "pop", meta: 0, extra: true, obscuro: false, nao: true, cor: "", rom: "", pt: "", online: false, vale: false, ps2: "", tipo: "", semPt: false, jog: "" };
+  var PADRAO = { gen: -1, tag: -1, onde: "", marca: "", ordem: "pop", meta: 0, extra: true, obscuro: false, nao: true, cor: "", rom: "", pt: "", online: false, vale: false, ps2: "", tipo: "", semPt: false, jog: "", joia: false, fps: false, facil: "" };
   // ---------- 🎯 vale a pena traduzir (2.5) ----------
   // jogo com muito texto (RPG, visual novel, história, investigação, tática), SEM português conhecido (nem no Switch, nem na
   // Steam, nem de editora que sempre traz PT-BR, nem tradução de fã), que NÃO saiu na Nintendo (se saiu, você traduz no Switch),
@@ -575,13 +643,44 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   // j[16]: sd Steam dublado | sl Steam legendado | sn Steam sem PT-BR | ed editora que traz PT-BR | "" não sei
   var GN_TEXTO = { rpg: 1, rpgnicho: 1, vn: 1, historia: 1, investigacao: 1, tatica: 1 };
   function valeTraduzir(j) {
-    if (ehPS2(j)) return false;   // 3.2: do PS2 não sei se saiu na Nintendo nem se tem português: não afirmo
+    if (ehPS2(j) || ehRetro(j)) return false;   // 3.2: do PS2 (e 3.8: retrô) não sei se saiu na Nintendo nem se tem português: não afirmo
     if (!GN_TEXTO[j[14][0]] || j[14][3] || j[14][9]) return false;
     if (j[14][5] === "pt" || j[14][5] === "dub" || j[14][5] === "fa") return false;
     if (j[16] === "sd" || j[16] === "sl" || j[16] === "ed") return false;
     if (j[8] !== "?" && j[8].indexOf("n") >= 0) return false;
     if (j[14][8]) return false;  // está na Estante do Switch: saiu no Switch
     return true;
+  }
+  // ---------- 3.8 (melhoria 11): 🧰 facilidade de traduzir, pelo motor do jogo (Wikidata; E.motores[j[22]] = [nome, família]) ----------
+  var FAM = {
+    renpy: [1, "Textos em arquivos .rpy: abrir o .rpa (unrpa/unrpyc) e editar."],
+    rpgm: [1, "Textos em JSON (MV/MZ) ou no banco do jogo: Translator++."],
+    vn: [1, "Roteiro em arquivos de texto (KiriKiri, Tyrano, Siglus…): GARbro abre os pacotes."],
+    paradox: [1, "Textos em arquivos .yml simples, abertos."],
+    unity: [2, "Textos em .assets ou no I2 Languages: UABEA / AssetStudio."],
+    ue4: [2, "Textos em .locres dentro do .pak: repak + UE4 Localizations Tool."],
+    gm: [2, "Tudo dentro do data.win: UndertaleModTool."],
+    godot: [2, "Pacote .pck: GDRE Tools; textos em .csv ou .po."],
+    aventura: [2, "Motor de aventura com tradução própria (AGS, Visionaire, SCUMM…)."],
+    telltale: [2, "Textos em .langdb/.landb: TTG Tools."],
+    bethesda: [2, "Textos em .STRINGS: xTranslator (o mesmo dos mods de PC)."],
+    source: [2, "Textos em arquivos de texto dentro do .vpk."],
+    xna: [2, "Textos no código .NET ou em .xnb: ILSpy / xnbcli."],
+    flash: [2, "Textos dentro do .swf: JPEXS."],
+    mt: [2, "Textos .gmd dentro de .arc: ARCtool."],
+    re: [2, "Textos .msg dentro do .pak: ferramentas de mod do RE Engine."],
+    indie: [2, "Depende do motor; quase sempre já existe ferramenta de fã."],
+    ue3: [3, "Pacotes .upk/.xxx do Unreal antigo: UE Explorer; costuma dar trabalho."],
+    proprio: [3, "Motor próprio: precisa de ferramenta feita para o jogo (procure se alguém já fez)."]
+  };
+  var NIVEL = { 1: ["🟢 Fácil", "n1"], 2: ["🟡 Médio", "n2"], 3: ["🔴 Difícil", "n3"], 0: ["❔ Não sei", "n0"] };
+  function facil(j) {
+    if (ehRetro(j)) return { n: 2, m: "", f: "Jogo retrô: a tradução é um patch na ROM (IPS/BPS); muitos já têm tradução de fã em PT-BR." };
+    if (ehPS2(j)) return { n: 3, m: "", f: "Textos dentro da ISO, num formato próprio de cada jogo; procure tradução de fã antes." };
+    var m = j[22] >= 0 ? E.motores[j[22]] : null;
+    if (!m) return { n: 0, m: "", f: semPC(j) ? "Jogo só de console: não sei qual é o motor." : "Não achei qual é o motor deste jogo." };
+    var a = FAM[m[1]] || FAM.proprio;
+    return { n: a[0], m: m[0], f: a[1] };
   }
   var PT_FORA = { sd: "🎙 Dublado em PT-BR na Steam (no PS4 costuma ser igual)", sl: "💬 Legendas em PT-BR na Steam (no PS4 costuma ser igual)",
     sn: "Sem PT-BR na versão da Steam", ed: "A editora quase sempre traz PT-BR no PS4" };
@@ -592,7 +691,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (!q && j[11].indexOf("5") >= 0) return false;
     // 3.2: PS2 só aparece no filtro/seção de PS2, na busca e nas suas marcações; com o filtro de PS2, só eles
     if (f.ps2 === "so") { if (!ehPS2(j)) return false; }
-    else if (ehPS2(j) && !q && !f.marca) return false;   // 2.6.4: só saiu no PS5 (a RAWG errou): só aparece buscando o nome
+    else if (f.ps2 === "rt") { if (!ehRetro(j)) return false; }   // 3.8: 🕹️ retrô, igual ao PS2
+    else if ((ehPS2(j) || ehRetro(j)) && !q && !f.marca) return false;   // 2.6.4: só saiu no PS5 (a RAWG errou): só aparece buscando o nome
     if (!f.online && j[14][9] && !q) return false;
     if (f.extra && j[10]) return false;
     if (f.obscuro && j[5] < 10) return false;
@@ -623,6 +723,10 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (f.semPt && ptRec(j)[0] === "ok") return false;
     if (f.jog === "esc" && jogou(j[1])) return false;
     if (f.jog === "so" && !jogou(j[1])) return false;
+    // 3.8: 💎 joias escondidas, ⚡ patch de 60 fps e 🧰 facilidade de traduzir
+    if (f.joia && !ehJoia(j)) return false;
+    if (f.fps && !tem60(j)) return false;
+    if (f.facil && f.facil.indexOf(String(facil(j).n)) < 0) return false;
     if (f.cor && f.cor.indexOf(notaGosto(j).cor) < 0) return false;
     if (f.marca) {
       if (f.marca === "fav" && !val("fav", j[1])) return false;
@@ -630,13 +734,14 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       if (f.marca === "ambos" && !(val("fav", j[1]) || val("quero", j[1]))) return false;
       if (f.marca === "certeza" && (!certeza(j[1]) || POR_SLUG[j[1]] !== j)) return false;   // (a RAWG repete o slug de alguns jogos)
       if (f.marca === "mod" && !val("mod", j[1])) return false;
+      if (f.marca === "inst" && !val("inst", j[1])) return false;
       if (f.marca === "nao" && !val("nao", j[1])) return false;
       if ("qtp".indexOf(f.marca) >= 0 && val("st", j[1]) !== f.marca) return false;
       if (f.marca === "alguma" && !temMarca(j[1])) return false;
     }
     return true;
   }
-  function temMarca(sl) { return !!(val("fav", sl) || val("quero", sl) || val("st", sl) || val("mod", sl)); }
+  function temMarca(sl) { return !!(val("fav", sl) || val("quero", sl) || val("st", sl) || val("mod", sl) || val("inst", sl)); }
   // ---------- 💾 tamanho (2.6) ----------
   // j[17]: GB; positivo = pela Steam (0,75 do tamanho no PC), negativo = estimativa (mediana dos parecidos). O que você anotar vale mais.
   function tamJ(j) { var t = val("tam", j[1]); if (t) return { gb: +t, de: "seu" }; var v = j[17] || 0; return { gb: Math.abs(v), de: v > 0 ? "steam" : "est" }; }
@@ -659,7 +764,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   function nFiltros() {
     var n = 0;
     if (F.gen >= 0) n++; if (F.tipo) n++; if (F.tag !== -1) n++; if (F.onde) n++; if (F.ps2) n++; if (F.marca) n++; if (F.meta) n++; if (F.obscuro) n++;
-    if (!F.extra) n++; if (!F.nao) n++; if (F.cor) n++; if (F.rom) n++; if (F.pt) n++; if (F.online) n++; if (F.vale) n++; if (F.semPt) n++; if (F.jog) n++;
+    if (!F.extra) n++; if (!F.nao) n++; if (F.cor) n++; if (F.rom) n++; if (F.pt) n++; if (F.online) n++; if (F.vale) n++; if (F.semPt) n++; if (F.jog) n++; if (F.joia) n++; if (F.fps) n++; if (F.facil) n++;
     return n;
   }
 
@@ -856,7 +961,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     function add(it) { itens.push(it); }
     var porSt = { q: "quer traduzir", t: "está traduzindo", p: "traduziu" };
     J.forEach(function (j) {
-      var sl = j[1], por = val("quero", sl) ? "quer muito" : val("fav", sl) ? "deu estrela" : val("st", sl) ? porSt[val("st", sl)] : val("mod", sl) ? "quer fazer mod" : "";
+      var sl = j[1], por = val("quero", sl) ? "quer muito" : val("fav", sl) ? "deu estrela" : val("st", sl) ? porSt[val("st", sl)] : val("mod", sl) ? "quer fazer mod" : val("inst", sl) ? "instalou" : "";
       if (!por) return;
       if (j[14][8]) vistoSw[j[14][8]] = 1;
       add({ n: j[0], gn: j.gn, k: j.k, ed: j[14][10], por: por, sl: sl, hl: j[14][7] });
@@ -1031,11 +1136,14 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       leve: ["romf", "♡ Romance de fundo", "Tem um romance leve, de fundo"], nc: ["romn", "? Romance", "A descrição fala em romance, mas ninguém conferiu"] }[G[2]];
     var romCapa = ROMC ? '<span class="romcapa ' + ROMC[0] + '" title="' + ROMC[2] + '">' + ROMC[1] + "</span>" : "";
     if (ehPS2(j)) selos += '<span class="sc ps2" title="' + esc(PS2_ST[j[18].charAt(0)]) + '">💿 PS2</span>';
+    if (ehRetro(j)) selos += '<span class="sc rt" title="Roda pelos emuladores do PS4 desbloqueado (RetroArch)">🕹️ ' + esc(rtNome(j)) + "</span>";
     if (saiuLoja(j)) selos += '<span class="sc loja" title="Saiu da PlayStation Store: não dá mais para comprar">🚫 Saiu da loja</span>';
+    if (tem60(j)) selos += '<span class="sc fps" title="Tem patch de 60 fps (ou fps destravado) no GoldHEN">⚡ 60 fps</span>';
+    if (ehJoia(j)) selos += '<span class="sc joia" title="Joia escondida: nota alta e pouca gente conhece">💎 Joia</span>';
     if (soJP(j)) selos += '<span class="sc jp" title="No PS4, só saiu no Japão">Só Japão</span>';
     if (soPS(j)) selos += '<span class="sc so">Só PS</span>';
     else if (semPC(j)) selos += '<span class="sc so">Sem PC</span>';
-    var marcas = (st ? '<span class="marca" title="' + NOME_ST[st] + '">' + ICONE_ST[st] + "</span>" : "") + (mod ? '<span class="marca" title="Quero fazer mod">🛠️</span>' : "") + (jogou(sl) ? '<span class="marca" title="Já joguei">✔</span>' : "");
+    var marcas = (st ? '<span class="marca" title="' + NOME_ST[st] + '">' + ICONE_ST[st] + "</span>" : "") + (mod ? '<span class="marca" title="Quero fazer mod">🛠️</span>' : "") + (jogou(sl) ? '<span class="marca" title="Já joguei">✔</span>' : "") + (val("inst", sl) ? '<span class="marca" title="Instalado no HD">💾</span>' : "");
     return '<div class="card' + (val("nao", sl) ? " nao" : "") + '" data-s="' + esc(sl) + '">' +
       '<button class="capa" type="button" data-abrir aria-label="Abrir ' + esc(j[0]) + '">' +
       (img ? '<img loading="lazy" decoding="async" alt="" ' + img + ' ' + ERRO_IMG + '>' : '<span class="sem" aria-hidden="true">' + esc(j[0].charAt(0)) + "</span>") +
@@ -1080,6 +1188,9 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       var somaQ = queros.reduce(function (s, j) { return s + tamJ(j).gb; }, 0);
       S.push({ id: "quero", t: "♥ Quero muito", d: queros.length + (queros.length === 1 ? " jogo" : " jogos") + " · uns " + nGB(somaQ) + " no PS4 Pro (veja em 💾 Espaço no PS4 Pro).", jogos: queros, ver: { marca: "quero", ordem: "pop" } });
     }
+    // 3.8: 💾 instalados no HD
+    var insts = J.filter(function (j) { return val("inst", j[1]); }).sort(function (a, b) { return (M.inst[b[1]].t - M.inst[a[1]].t); });
+    if (insts.length) S.push({ id: "inst", t: "💾 Instalados no HD", d: insts.length + (insts.length === 1 ? " jogo" : " jogos") + " · uns " + nGB(insts.reduce(function (s, j) { return s + tamJ(j).gb; }, 0)) + " ocupados (veja em 💾 Espaço no PS4 Pro).", jogos: insts, ver: { marca: "inst", ordem: "pop" } });
     var favs = J.filter(function (j) { return val("fav", j[1]); }).sort(function (a, b) { return (M.fav[b[1]].t - M.fav[a[1]].t); });
     if (favs.length) S.push({ id: "fav", t: "★ Seus interesses", jogos: favs, ver: { marca: "fav", ordem: "pop" } });
     ["t", "q", "p"].forEach(function (s) {
@@ -1089,6 +1200,9 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var mods = J.filter(function (j) { return val("mod", j[1]); });
     if (mods.length) S.push({ id: "mod", t: "🛠️ Quero fazer mod", jogos: mods, ver: { marca: "mod", ordem: "pop" } });
     S.push({ id: "cara", t: "🟢 Mais a sua cara", d: "Os que mais combinam com o que você marca (romance, RPG, português, gêneros), fora os que você já marcou aqui ou na Estante do Switch.", jogos: maisSuaCara(60), ver: { ordem: "pv", cor: "v" } });
+    // 3.8: 💎 joias escondidas (nota alta, pouca gente conhece), as da sua cara primeiro
+    S.push({ id: "joia", t: "💎 Joias escondidas", d: "Nota alta (crítica 80+ ou público 4,0+) e pouca gente conhece. As da sua cara primeiro.",
+      jogos: vivos.filter(ehJoia).sort(function (a, b) { return (notaGosto(b).n - notaGosto(a).n) || (b[3] - a[3]) || (b[4] - a[4]); }), ver: { joia: true, ordem: "pv" } });
     // 3.4: os dois que ele sentiu falta, em destaque
     ["terror", "estrategia"].forEach(function (id) {
       var t = TIPO_DE[id];
@@ -1099,6 +1213,9 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       return ((a[18].charAt(0) === "o") === (b[18].charAt(0) === "o") ? 0 : a[18].charAt(0) === "o" ? -1 : 1) || (notaGosto(b).n - notaGosto(a).n) || (b[5] - a[5]);
     });
     S.push({ id: "ps2", t: "💿 PS2 que roda no PS4 desbloqueado", d: "Rodam no emulador de PS2 do próprio PS4 (lista da comunidade). Primeiro os que a Sony lançou como PS2 Classics no PS4, depois os da sua cara.", jogos: ps2s, ver: { ps2: "so", ordem: "pv" } });
+    // 3.8: 🕹️ retrô (PS1, Super Nintendo, Mega Drive, GBA…) nos emuladores do PS4 desbloqueado; RPG e os da sua cara primeiro
+    var rts = J.filter(function (j) { return ehRetro(j) && !val("nao", j[1]); }).sort(function (a, b) { return (notaGosto(b).n - notaGosto(a).n) || (b[5] - a[5]); });
+    S.push({ id: "retro", t: "🕹️ Retrô no PS4 desbloqueado", d: "Clássicos de PS1, Super Nintendo, Mega Drive, Game Boy Advance, NES e outros que rodam pelo RetroArch do PS4 desbloqueado. Só os mais bem avaliados e os RPGs. Os da sua cara primeiro.", jogos: rts, ver: { ps2: "rt", ordem: "pv" } });
     S.push({ id: "loja", t: "🚫 Saíram da loja do PS4", d: "Não dá mais para comprar na PlayStation Store, como o Deadpool: só tem quem comprou antes (ou com o PS4 desbloqueado). Os da sua cara primeiro.",
       jogos: pega(saiuLoja).sort(function (a, b) { return (notaGosto(b).n - notaGosto(a).n) || (b[5] - a[5]); }), ver: { onde: "loja", ordem: "pv" } });
     S.push({ id: "vale", t: "🎯 Vale a pena traduzir", d: "Muito texto, sem português conhecido (Switch, Steam, editora ou fã) e sem versão na Nintendo. Os da sua cara primeiro.",
@@ -1141,13 +1258,16 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (q) ch.push(["busca", "“" + busca.trim() + "”"]);
     if (F.vale) ch.push(["vale", "🎯 Vale a pena traduzir"]);
     if (F.semPt) ch.push(["semPt", "🔤 Sem PT-BR"]);
+    if (F.joia) ch.push(["joia", "💎 Joias escondidas"]);
+    if (F.fps) ch.push(["fps", "⚡ 60 fps no GoldHEN"]);
+    if (F.facil) ch.push(["facil", "🧰 " + ({ "1": "Fácil de traduzir", "12": "Fácil ou médio de traduzir", "3": "Difícil de traduzir", "0": "Motor desconhecido" }[F.facil] || F.facil)]);
     if (F.jog) ch.push(["jog", F.jog === "so" ? "✔ Só os que já joguei" : "Sem os que já joguei"]);
-    if (F.marca) ch.push(["marca", { fav: "★ Favoritos", quero: "♥ Quero baixar", ambos: "★ + ♥ Favoritos e quero baixar", certeza: "💯 Certeza que vai gostar", q: NOME_ST.q, t: NOME_ST.t, p: NOME_ST.p, mod: "🛠️ Quero fazer mod", nao: "✖ Dispensados", alguma: "Qualquer marcação" }[F.marca]]);
+    if (F.marca) ch.push(["marca", { fav: "★ Favoritos", quero: "♥ Quero baixar", ambos: "★ + ♥ Favoritos e quero baixar", certeza: "💯 Certeza que vai gostar", q: NOME_ST.q, t: NOME_ST.t, p: NOME_ST.p, mod: "🛠️ Quero fazer mod", nao: "✖ Dispensados", alguma: "Qualquer marcação", inst: "💾 Instalados no HD" }[F.marca]]);
     if (F.tipo && TIPO_DE[F.tipo]) ch.push(["tipo", TIPO_DE[F.tipo].t]);
     if (F.gen >= 0) ch.push(["gen", E.generos[F.gen]]);
     if (F.tag !== -1) ch.push(["tag", NOME_TAG(F.tag)]);
     if (F.onde) ch.push(["onde", { sopc: "Sem versão de PC", sonin: "Não saiu na Nintendo", so: "Só no PlayStation", jp: "Só saiu no Japão", loja: "🚫 Saiu da loja" }[F.onde]]);
-    if (F.ps2) ch.push(["ps2", "💿 PS2 no PS4 desbloqueado"]);
+    if (F.ps2) ch.push(["ps2", F.ps2 === "rt" ? "🕹️ Retrô no PS4 desbloqueado" : "💿 PS2 no PS4 desbloqueado"]);
     if (F.meta) ch.push(["meta", "Crítica " + F.meta + "+"]);
     if (F.cor) ch.push(["cor", F.cor.split("").map(function (c) { return BOLA[c]; }).join(" ") + " pra você"]);
     if (F.rom) ch.push(["rom", { tem: "♥ Com romance", sim: "Romance central", opc: "Dá pra namorar", leve: "Romance de fundo", nao: "Sem romance", nc: "Romance não conferido" }[F.rom]]);
@@ -1364,6 +1484,84 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   });
   $("ficha").addEventListener("close", function () { if ($("visor").open) $("visor").close(); fotoSl = null; });
 
+  // ---------- 3.8: fileiras da ficha (📚 Da mesma série e 🔁 Parecidos com este) e o bloco 🧰 técnico ----------
+  var ERRO_MINI = ' onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=\'\'}else{this.remove()}"';
+  function fileiraHTML(js, atual) {
+    return '<div class="fileira">' + js.map(function (x) {
+      var img = FOTO(x), eu = x === atual;
+      return '<button type="button" class="fi' + (eu ? " atual" : "") + '"' + (eu ? ' aria-current="true"' : "") + ' data-j="' + esc(x[1]) + '" aria-label="' + (eu ? "Este jogo: " : "Abrir ") + esc(x[0]) + '">' +
+        '<span class="fi-capa">' + (img ? '<img loading="lazy" decoding="async" alt="" ' + img + ERRO_MINI + ">" : "") + '<span class="fi-ini" aria-hidden="true">' + esc(x[0].charAt(0)) + "</span></span>" +
+        '<span class="fi-n">' + esc(x[0]) + '</span><span class="fi-a">' + (ANO(x) || "sem data") + (ehPS2(x) ? " · 💿 PS2" : ehRetro(x) ? " · 🕹️ " + esc(rtNome(x)) : "") + "</span></button>";
+    }).join("") + "</div>";
+  }
+  // 📚 série (j[21] = índice em E.series): os jogos dela na ordem de lançamento (sem data por último)
+  var SERIE_J = null;
+  function jogosDaSerie(i) {
+    if (!SERIE_J) {
+      SERIE_J = {};
+      J.forEach(function (x) { if (x[21] >= 0 && !x[10] && x[11].indexOf("5") < 0 && POR_SLUG[x[1]] === x) (SERIE_J[x[21]] = SERIE_J[x[21]] || []).push(x); });
+      Object.keys(SERIE_J).forEach(function (k) { SERIE_J[k].sort(function (a, b) { if (!a[2] !== !b[2]) return a[2] ? -1 : 1; return (a[2] || "").localeCompare(b[2] || "") || a[0].localeCompare(b[0]); }); });
+    }
+    return SERIE_J[i] || [];
+  }
+  // 🔁 parecidos: mais pontos em comum (tipos, tipo do jogo, etiquetas, pistas, romance), nota alta ajuda, nota baixa atrapalha
+  var TIPO_FRACO = { acao: 1, pixel: 1, mundo: 1, anime: 1, casual: 1, cyber: 1 }, PAREC = {};
+  function tiposDe(j) { if (!j.tp) { j.tp = {}; TIPOS.forEach(function (t) { if (t.e(j)) j.tp[t.id] = 1; }); } return j.tp; }
+  function parecidos(j, n) {
+    if (PAREC[j[1]]) return PAREC[j[1]];
+    var tj = tiposDe(j), r = [], esp = ehPS2(j) ? "2" : ehRetro(j) ? "r" : "";
+    var romJ = j[14][2] === "sim" || j[14][2] === "opc";
+    J.forEach(function (x) {
+      if (x === j || x[1] === j[1] || x[10] || x[11].indexOf("5") >= 0 || x[14][9] || val("nao", x[1])) return;
+      if (esp ? x[11].indexOf(esp) < 0 : (ehPS2(x) || ehRetro(x))) return;
+      if (j[21] >= 0 && x[21] === j[21]) return;   // os da mesma série já têm a fileira deles
+      var s = 0, tx = tiposDe(x), k;
+      for (k in tj) if (tx[k]) s += TIPO_FRACO[k] ? 1 : 3;
+      if (x.gn === j.gn) s += 3;
+      for (k = 0; k < j[9].length; k++) if (x[9].indexOf(j[9][k]) >= 0) s += 1.2;
+      for (k in j.k) if (x.k[k] && NOME_PISTA[k]) s += 0.8;
+      if (romJ && (x[14][2] === "sim" || x[14][2] === "opc") && !x[14][3]) s += 2;
+      if (s < 7) return;
+      var nt = notaJ(x);
+      s += nt >= 85 ? 2 : nt >= 75 ? 1 : nt && nt < 60 ? -4 : 0;
+      s += Math.min(2, Math.log(1 + x[5]) / Math.LN10 / 2);
+      r.push([s, x]);
+    });
+    r.sort(function (a, b) { return b[0] - a[0]; });
+    var out = [], porSerie = {};
+    for (var i = 0; i < r.length && out.length < n; i++) {
+      var x = r[i][1];
+      if (x[21] >= 0) { porSerie[x[21]] = (porSerie[x[21]] || 0) + 1; if (porSerie[x[21]] > 2) continue; }
+      out.push(x);
+    }
+    return (PAREC[j[1]] = out);
+  }
+  var REG_NOME = { U: "EUA", E: "Europa", J: "Japão", H: "Ásia", K: "Coreia", "?": "região não informada" };
+  var GHN = { f: "60 fps", u: "fps destravado", r: "resolução maior", i: "pular a abertura", b: "sem desfoque de movimento", a: "sem aberração cromática", d: "sem desfoque de fundo", v: "campo de visão maior", o: "outros ajustes" };
+  function tecHTML(j) {
+    var l = [];
+    if (j[20]) l.push('<div class="lin">🏷️ <b>Código do jogo:</b> ' + j[20].split(" ").map(function (c) { return '<span class="cusa">CUSA' + esc(c.slice(1)) + "</span> " + (REG_NOME[c.charAt(0)] || ""); }).join(" · ") + "</div>");
+    else if (!ehPS2(j) && !ehRetro(j)) l.push('<div class="lin">🏷️ <b>Código do jogo:</b> <span style="color:var(--muted)">não achei na lista da PlayStation Store.</span></div>');
+    var fc = facil(j), nv = NIVEL[fc.n];
+    l.push('<div class="lin">🧰 <b>Facilidade de traduzir:</b> <span class="nivel ' + nv[1] + '">' + nv[0] + "</span>" + (fc.m ? " · motor " + esc(fc.m) : "") +
+      '<br><span style="color:var(--muted)">' + esc(fc.f) + "</span></div>");
+    var g = GH(j), ps = g.split("").filter(function (c) { return GHN[c]; }).map(function (c) { return GHN[c]; });
+    if (ps.length) l.push('<div class="lin">⚡ <b>Patches do GoldHEN:</b> ' + esc(ps.join(" · ")) + "</div>");
+    if (g.indexOf("c") >= 0) l.push('<div class="lin">🎮 <b>Trapaças prontas</b> no GoldHEN (vida infinita, dinheiro e outras, conforme o jogo).</div>');
+    var x = j[23] || "", hw = [];
+    if (x.indexOf("p") >= 0) hw.push("✨ Melhorado no PS4 Pro");
+    if (x.indexOf("V") >= 0) hw.push("🥽 Só funciona com PS VR"); else if (x.indexOf("v") >= 0) hw.push("🥽 Tem modo PS VR");
+    if (hw.length) l.push('<div class="lin">' + hw.join(" · ") + "</div>");
+    if (ehRetro(j)) l.push('<div class="lin">🕹️ <b>' + esc(rtNome(j)) + ":</b> roda pelo RetroArch do PS4 desbloqueado (núcleo " + esc((RT[j[18]] || ["", "?"])[1]) + "). Teste antes de contar com ele.</div>");
+    return '<div class="f-tec" role="group" aria-label="Para traduzir e modificar">' + l.join("") + "</div>";
+  }
+  function fileirasHTML(j) {
+    var h = "", ser = j[21] >= 0 ? jogosDaSerie(j[21]) : [];
+    if (ser.length >= 2) h += '<div class="f-bloco"><h3>📚 Da mesma série <span class="c" style="font-weight:400;color:var(--muted);font-size:13px">' + esc(E.series[j[21]]) + " · " + ser.length + " jogos, na ordem de lançamento</span></h3>" + fileiraHTML(ser, j) + "</div>";
+    var par = parecidos(j, 10);
+    if (par.length) h += '<div class="f-bloco"><h3>🔁 Parecidos com este</h3>' + fileiraHTML(par, null) + "</div>";
+    return h;
+  }
   function abrirFicha(sl, deRoleta) {
     var j = POR_SLUG[sl]; if (!j) return;
     fichaSlug = sl; fichaRoleta = !!deRoleta;
@@ -1394,6 +1592,9 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (daWiki(j)) selos += '<span class="selo" title="Este jogo não está na RAWG: nome, gênero e datas vêm da Wikipédia">Dados da Wikipédia</span>';
     if (aMao(j)) selos += '<span class="selo" title="Não está na RAWG nem na lista da Wikipédia: foi colocado à mão">Colocado à mão</span>';
     if (ehPS2(j)) selos += '<span class="selo">💿 ' + esc(PS2_ST[j[18].charAt(0)]) + (j[18].indexOf("c") > 0 ? " · precisa de configuração própria" : "") + "</span>";
+    if (ehRetro(j)) selos += '<span class="selo so">🕹️ Retrô: ' + esc(rtNome(j)) + "</span>";
+    if (ehJoia(j)) selos += '<span class="selo so">💎 Joia escondida</span>';
+    if (tem60(j)) selos += '<span class="selo so">⚡ 60 fps com o GoldHEN</span>';
     if (saiuLoja(j)) selos += '<a class="selo" target="_blank" rel="noopener" href="https://delistedgames.com/' + encodeURIComponent(j[19]) + '/">🚫 Saiu da PlayStation Store: não dá mais para comprar ›</a>';
     var reg = j[13] ? j[13].split("|") : null;
     var datasReg = reg ? '<p class="f-datas">' + [["Japão", reg[0]], ["EUA", reg[1]], ["Europa", reg[2]]].map(function (r) {
@@ -1410,7 +1611,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       blocoGosto(j) +
       (certeza(sl) ? '<p class="f-cert">💯 <b>Certeza que você vai gostar:</b> ' + esc(certeza(sl)[2]) + "</p>" : "") +
       (recDe(sl) ? '<div class="f-cert f-rec"><b>' + esc(recDe(sl).t.t) + ":</b> " + esc(recDe(sl).motivo) + '<br><span class="rc-pt rc-' + (ptRec(j)[0] === "?" ? "nd" : ptRec(j)[0]) + '">' + ptRec(j)[1] + '</span></div>' : "") +
-      (j[14][4] ? '<p class="f-rom">♥ ' + esc(j[14][4]) + ' <span style="color:var(--muted);font-size:12.5px">(anotado na Estante do Switch)</span></p>' : "") +
+      (j[14][4] ? '<p class="f-rom">' + (j[14][2] === "nao" ? "♡ " : "♥ ") + esc(j[14][4]) + ' <span style="color:var(--muted);font-size:12.5px">(' + (j[14][11] === "m" ? "romance conferido para a Estante do PS4" : "anotado na Estante do Switch") + ")</span></p>" : "") +
       '<div class="f-notas">' +
       (j[14][6] ? '<span class="nota-box ' + (j[14][6] >= 75 ? "mb" : j[14][6] >= 60 ? "mm" : "mr") + '"><b>' + j[14][6] + "</b>nota (Estante do Switch)</span>" : "") +
       (j[14][7] ? '<span class="nota-box"><b>' + (j[14][7] < 10 ? j[14][7].toLocaleString("pt-BR") : Math.round(j[14][7])) + " h</b>história principal</span>" : "") +
@@ -1422,13 +1623,15 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       (daWiki(j) || aMao(j) || ehPS2(j) ? "" : '<span class="nota-box"><b>' + fmt(j[5]) + "</b>pessoas têm na RAWG</span>") + "</div>" +
       (selos ? '<div class="chips">' + selos + "</div>" : "") +
       (estilos ? '<div class="chips">' + estilos + "</div>" : "") +
+      tecHTML(j) +
       '<div class="f-acoes">' +
       '<h3>Interesse</h3><div class="quatro">' +
       '<button class="tog quero" type="button" data-f="quero" aria-pressed="' + !!val("quero", sl) + '">♥ Quero muito</button>' +
       '<button class="tog fav" type="button" data-f="fav" aria-pressed="' + !!val("fav", sl) + '">★ Tenho interesse</button>' +
       '<button class="tog mod" type="button" data-f="mod" aria-pressed="' + !!val("mod", sl) + '">🛠️ Quero fazer mod</button>' +
       '<button class="tog nao" type="button" data-f="nao" aria-pressed="' + !!val("nao", sl) + '">✖ Não me interessa</button>' +
-      '<button class="tog jog" type="button" data-fj aria-pressed="' + jogou(sl) + '" style="grid-column:1/-1">✔ Já joguei</button></div>' +
+      '<button class="tog jog" type="button" data-fj aria-pressed="' + jogou(sl) + '">✔ Já joguei</button>' +
+      '<button class="tog inst" type="button" data-f="inst" aria-pressed="' + !!val("inst", sl) + '">💾 Instalado no HD</button></div>' +
       (function () {
         var t = tamJ(j);
         return '<p class="f-tam">💾 <span>Ocupa uns <b>' + nGB(t.gb) + "</b> <span style=\"color:var(--muted)\">(" + DE_TAM[t.de] + ")</span></span>" +
@@ -1439,6 +1642,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
         return '<button class="tog" type="button" data-st="' + o[0] + '" data-v="' + o[0] + '" aria-pressed="' + (st === o[0]) + '">' + o[1] + "</button>";
       }).join("") + "</div>" +
       '<label class="campo">Anotação (só sua)<textarea id="f-nota" placeholder="Ex.: texto em .bin, fonte sem acento, ideia de mod...">' + esc(val("nota", sl) || "") + "</textarea></label></div>" +
+      fileirasHTML(j) +
       '<div class="f-links">' +
       (daWiki(j) || aMao(j) || ehPS2(j) ? "" : '<a class="btn" target="_blank" rel="noopener" href="https://rawg.io/games/' + encodeURIComponent(sl) + '">Ver na RAWG</a>') +
       (j[12] ? '<a class="btn" target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/' + encodeURIComponent(j[12].replace(/ /g, "_")) + '">Wikipédia</a>' : "") +
@@ -1514,7 +1718,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     var v = e.target.closest("[data-ver]");
     if (v) { verComo(SECOES[+v.dataset.ver].ver); return; }
     var tp = e.target.closest("[data-tipo]");
-    if (tp && !tp.closest("#ff-tipo")) { verComo({ tipo: tp.dataset.tipo, ordem: "pv" }); return; }
+    if (tp && !tp.closest("#ff-tipo")) { if (tp.closest("#dlg")) $("dlg").close(); verComo({ tipo: tp.dataset.tipo, ordem: "pv" }); return; }
     var ac = e.target.closest("[data-acao]");
     if (ac) { ACOES[ac.dataset.acao](); return; }
     var t = e.target.closest("[data-tira]");
@@ -1545,14 +1749,19 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       '<p class="desc" style="margin:-4px 0 10px">Muito texto (RPG, visual novel, história, investigação, tática), sem português conhecido (Switch, Steam, editora ou fã) e que não saiu na Nintendo.</p>' +
       '<label class="check"><input type="checkbox" id="ff-sempt"' + (F.semPt ? " checked" : "") + '> <b>🔤 Só os que precisam de tradução</b></label>' +
       '<p class="desc" style="margin:-4px 0 10px">Tira os que já têm português (no Switch, na Steam ou pela editora). Ficam os sem PT-BR, os com tradução de fã para adaptar e os que eu não sei. Vale para qualquer gênero.</p>' +
+      '<label class="check"><input type="checkbox" id="ff-joia"' + (F.joia ? " checked" : "") + '> <b>💎 Só as joias escondidas</b></label>' +
+      '<p class="desc" style="margin:-4px 0 10px">Nota alta (crítica 80+ ou público 4,0+) e pouca gente conhece (menos de 300 pessoas na RAWG).</p>' +
+      '<label class="check"><input type="checkbox" id="ff-fps"' + (F.fps ? " checked" : "") + '> <b>⚡ Só os que ficam a 60 fps com o GoldHEN</b></label>' +
+      '<p class="desc" style="margin:-4px 0 10px">Têm patch de 60 fps (ou fps destravado) no PS4 desbloqueado.</p>' +
+      '<label class="campo">🧰 Facilidade de traduzir<select id="ff-facil">' + op("", "Tanto faz", F.facil) + op("1", "🟢 Fácil (Ren\'Py, RPG Maker…)", F.facil) + op("12", "🟢🟡 Fácil ou médio (Unity, Unreal 4…)", F.facil) + op("3", "🔴 Difícil (motor próprio)", F.facil) + op("0", "❔ Motor desconhecido", F.facil) + "</select></label>" +
       '<label class="campo">✔ Já joguei<select id="ff-jog">' + op("", "Mostrar todos", F.jog) + op("esc", "Esconder os que já joguei", F.jog) + op("so", "Só os que já joguei", F.jog) + "</select></label>" +
       '<label class="campo">Mostrar<select id="ff-marca">' + op("", "Todos os jogos", F.marca) + op("alguma", "Qualquer marcação minha", F.marca) + op("quero", "♥ Quero baixar (quero muito)", F.marca) + op("fav", "★ Favoritos (interesse)", F.marca) + op("ambos", "★ + ♥ Os dois juntos", F.marca) + (CERT ? op("certeza", "💯 Certeza que vai gostar", F.marca) : "") +
-      op("q", "🎯 Quero traduzir", F.marca) + op("t", "🔧 Traduzindo", F.marca) + op("p", "✅ Jogável em PT-BR", F.marca) + op("mod", "🛠️ Quero fazer mod", F.marca) + op("nao", "✖ Os que dispensei", F.marca) + "</select></label>" +
+      op("q", "🎯 Quero traduzir", F.marca) + op("t", "🔧 Traduzindo", F.marca) + op("p", "✅ Jogável em PT-BR", F.marca) + op("mod", "🛠️ Quero fazer mod", F.marca) + op("inst", "💾 Instalados no HD", F.marca) + op("nao", "✖ Os que dispensei", F.marca) + "</select></label>" +
       '<div class="campo">Tipo de jogo<div class="chips" id="ff-tipo">' + tiposF + "</div></div>" +
       '<div class="campo">Gênero (RAWG)<div class="chips" id="ff-gen">' + gens + "</div></div>" +
       '<div class="duas"><label class="campo">Estilo<select id="ff-tag">' + tags + "</select></label>" +
       '<label class="campo">Onde mais saiu<select id="ff-onde">' + op("", "Tanto faz", F.onde) + op("sopc", "Não saiu no PC", F.onde) + op("sonin", "Não saiu na Nintendo", F.onde) + op("so", "Só no PlayStation", F.onde) + op("jp", "🇯🇵 Só saiu no Japão", F.onde) + op("loja", "🚫 Saiu da loja do PS4", F.onde) + "</select></label>" +
-      '<label class="campo">Console<select id="ff-ps2">' + op("", "Jogos de PS4", F.ps2 || "") + op("so", "💿 PS2 que roda no PS4 desbloqueado", F.ps2 || "") + "</select></label>" +
+      '<label class="campo">Console<select id="ff-ps2">' + op("", "Jogos de PS4", F.ps2 || "") + op("so", "💿 PS2 que roda no PS4 desbloqueado", F.ps2 || "") + op("rt", "🕹️ Retrô (PS1, Super Nintendo, Mega Drive…) no PS4 desbloqueado", F.ps2 || "") + "</select></label>" +
       '<div class="campo" style="grid-column:1/-1">Pra você<div class="chips" id="ff-cor">' + ["v", "a", "r"].map(function (c) {
         return '<button class="chip" type="button" data-fc="' + c + '" aria-pressed="' + (F.cor.indexOf(c) >= 0) + '">' + BOLA[c] + " " + VEREDITO[c] + "</button>";
       }).join("") + "</div></div>" +
@@ -1571,6 +1780,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       F.rom = $("ff-rom").value; F.pt = $("ff-pt").value; F.marca = $("ff-marca").value; F.tag = +$("ff-tag").value; F.onde = $("ff-onde").value; F.meta = +$("ff-meta").value; F.ordem = $("ff-ordem").value;
       F.ps2 = $("ff-ps2").value;
       F.semPt = $("ff-sempt").checked; F.jog = $("ff-jog").value;
+      F.joia = $("ff-joia").checked; F.fps = $("ff-fps").checked; F.facil = $("ff-facil").value;
       F.vale = $("ff-vale").checked; F.online = $("ff-online").checked; F.extra = $("ff-extra").checked; F.nao = $("ff-nao").checked; F.obscuro = $("ff-obscuro").checked;
       var n = filtrados(F, tira(busca.trim())).length;
       $("ff-ver").textContent = "Ver " + fmt(n) + (n === 1 ? " jogo" : " jogos");
@@ -1698,6 +1908,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   function ptRec(j) {
     var G = j[14];
     if (ehPS2(j)) return ["tra", "🔤 PS2: sem PT-BR (tradução nossa)"];
+    if (ehRetro(j)) return ["?", "❓ Retrô: procure tradução de fã (patch na ROM)"];
     if (G[5] === "pt" || G[5] === "dub") return ["ok", "🇧🇷 Tem PT-BR"];
     if (j[16] === "sd" || j[16] === "sl") return ["ok", "🇧🇷 PT-BR na versão de PC (no PS4 costuma ter)"];
     if (j[16] === "ed") return ["ok", "🇧🇷 A editora costuma trazer PT-BR"];
@@ -1771,46 +1982,141 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   $("dlg").addEventListener("close", function () { recAberto = false; });
   $("ficha").addEventListener("close", function () { if (recAberto && $("dlg").open) redesenharRec(); });
   ACOES.pravoce = function () { verComo({ ordem: "pv", cor: "v" }); };
+  // ---------- 3.8 (melhoria 34): 🇧🇷 Minhas traduções de PS4 ----------
+  // as que eu (Claude) fiz/estou fazendo com ele (E.minhas, do gerar.py) + as que ele marcou 🎯 🔧 ✅ na estante.
+  // % = marcação "pct" (sincroniza); sem ela, uma estimativa pela fase (avisada na tela).
+  var FASE = { teste: ["🧪 Pronta, aguardando teste no PS4", 100], modteste: ["🧪 Mod em teste", 90], fazendo: ["🔧 Traduzindo", 50], comeco: ["🌱 Começando", 5],
+    t: ["🔧 Traduzindo (marcado por você)", 50], q: ["🎯 Quero traduzir (marcado por você)", 0], p: ["✅ Jogável em PT-BR (marcado por você)", 100] };
+  function minhasLista() {
+    var r = [], visto = {};
+    (E.minhas || []).forEach(function (m) { var j = POR_SLUG[m[0]]; if (j && !visto[m[0]]) { visto[m[0]] = 1; r.push({ j: j, fase: m[1], txt: m[2] }); } });
+    ["t", "q", "p"].forEach(function (st) { lista("st").forEach(function (sl) { if (val("st", sl) === st && !visto[sl]) { visto[sl] = 1; r.push({ j: POR_SLUG[sl], fase: st, txt: "" }); } }); });
+    return r;
+  }
+  function minhasHTML() {
+    var it = minhasLista();
+    if (!it.length) return '<p class="desc">Nada ainda. Abra um jogo e marque 🎯 Quero traduzir ou 🔧 Traduzindo.</p>';
+    return '<p class="desc" style="margin:0 0 6px">As traduções de PS4 que fizemos e as que você marcou (🎯 🔧 ✅). Arraste a barra para guardar quanto falta; vai junto no ☁️ Sincronizar.</p>' +
+      it.map(function (x) {
+        var j = x.j, sl = j[1], f = FASE[x.fase] || ["", 0], p = val("pct", sl), est = p == null, pc = est ? f[1] : +p, fc = facil(j), nv = NIVEL[fc.n], img = FOTO(j), nota = val("nota", sl);
+        return '<div class="mt-j"><button class="rc-capa" type="button" data-mv="' + esc(sl) + '" aria-label="Abrir ' + esc(j[0]) + '">' +
+          (img ? '<img loading="lazy" decoding="async" alt="" ' + img + ERRO_MINI + ">" : "") + '<span class="rc-ini">' + esc(j[0].charAt(0)) + "</span></button>" +
+          '<div class="rc-tx"><button class="rc-nome" type="button" data-mv="' + esc(sl) + '">' + esc(j[0]) + (j[2] ? " <small>" + esc(j[2].slice(0, 4)) + "</small>" : "") + "</button><br>" +
+          '<span class="mt-fase">' + esc(f[0]) + "</span>" + (x.txt ? '<p class="rc-mot" style="margin:0 0 4px">' + esc(x.txt) + "</p>" : "") +
+          '<div class="mt-barra" aria-hidden="true"><span style="width:' + pc + '%"></span></div>' +
+          '<label class="mt-pct"><b id="mtp-' + esc(sl) + '">' + pc + "%</b>" + (est ? ' <span style="color:var(--muted)">(estimado pela fase)</span>' : "") +
+          '<input type="range" min="0" max="100" step="5" value="' + pc + '" data-mpct="' + esc(sl) + '" aria-label="Progresso da tradução de ' + esc(j[0]) + '"></label>' +
+          '<p class="mt-info">' + (j[20] ? "🏷️ <b>CUSA" + esc(j[20].split(" ")[0].slice(1)) + "</b> " + esc(REG_NOME[j[20].charAt(0)] || "") + (j[20].split(" ").length > 1 ? " (+" + (j[20].split(" ").length - 1) + " na ficha)" : "") + " · " : "") +
+          "🧰 " + nv[0] + (fc.m ? " · motor <b>" + esc(fc.m) + "</b>" : "") + "<br>" + esc(fc.f) + "</p>" +
+          (nota ? '<p class="mt-info">📝 ' + esc(nota) + "</p>" : "") + "</div></div>";
+      }).join("");
+  }
+  ACOES.minhas = function () {
+    abrirDlg("🇧🇷 Minhas traduções de PS4", minhasHTML());
+    $("dlg-c").onclick = function (e) { var b = e.target.closest("[data-mv]"); if (b) abrirFicha(b.getAttribute("data-mv")); };
+    $("dlg-c").oninput = function (e) {
+      var r = e.target.closest("[data-mpct]"); if (!r) return;
+      var sl = r.getAttribute("data-mpct"), b = document.getElementById("mtp-" + sl);
+      if (b) b.textContent = r.value + "%";
+      var barra = r.closest(".rc-tx").querySelector(".mt-barra span"); if (barra) barra.style.width = r.value + "%";
+    };
+    $("dlg-c").onchange = function (e) {
+      var r = e.target.closest("[data-mpct]"); if (!r) return;
+      marcar("pct", r.getAttribute("data-mpct"), String(r.value));
+      var y = $("dlg").scrollTop; $("dlg-c").innerHTML = '<div class="d-corpo">' + minhasHTML() + "</div>"; $("dlg").scrollTop = y;
+    };
+  };
+  // ---------- 3.8 (melhoria 6): 📚 Séries, na ordem de lançamento ----------
+  var srBusca = "", srAberta = -1, srRol = 0;
+  function seriesHTML() {
+    if (srAberta >= 0) {
+      var js = jogosDaSerie(srAberta);
+      return '<button class="btn" type="button" data-svolta>← Voltar às séries</button><h3 style="margin:12px 0 4px">📚 ' + esc(E.series[srAberta]) + '</h3><p class="desc" style="margin:0 0 6px">' + js.length + " jogos, do mais antigo ao mais novo. Toque para abrir.</p>" +
+        '<div class="itens">' + js.map(function (j, i) {
+          var m = (val("quero", j[1]) ? "♥ " : "") + (val("fav", j[1]) ? "★ " : "") + (jogou(j[1]) ? "✔ " : "") + (val("inst", j[1]) ? "💾 " : "");
+          return linhaJ(j, '<span class="i">' + (i + 1) + "º" + (m ? " · " + m : "") + (ehPS2(j) ? " 💿" : ehRetro(j) ? " 🕹️" : "") + "</span>");
+        }).join("") + "</div>";
+    }
+    var q = tira(srBusca.trim()), lst = [];
+    E.series.forEach(function (nome, i) {
+      var js = jogosDaSerie(i); if (js.length < 2) return;
+      if (q && tira(nome).indexOf(q) < 0 && !js.some(function (j) { return j.b.indexOf(q) >= 0; })) return;
+      var marc = js.filter(function (j) { return temMarca(j[1]) || jogou(j[1]); }).length;
+      lst.push({ i: i, nome: nome, js: js, marc: marc, pop: js.reduce(function (s, j) { return s + j[5]; }, 0) });
+    });
+    lst.sort(function (a, b) { return (b.marc - a.marc) || (b.pop - a.pop); });
+    return '<input class="sr-busca" type="search" id="sr-busca" placeholder="Buscar série ou jogo" autocomplete="off" value="' + esc(srBusca) + '" aria-label="Buscar série">' +
+      '<p class="desc" style="margin:0 0 8px">' + lst.length + " séries com 2 jogos ou mais. Primeiro as que têm jogos que você marcou.</p>" +
+      lst.slice(0, 150).map(function (x) {
+        return '<button class="sr-l" type="button" data-sab="' + x.i + '"><span class="sr-n">' + esc(x.nome) + '</span><span class="sr-c">' + x.js.length + " jogos" + (x.marc ? " · " + x.marc + " marcados" : "") + "</span>" +
+          '<span class="sr-capas" aria-hidden="true">' + x.js.slice(0, 8).map(function (j) { var img = FOTO(j); return "<span>" + (img ? '<img loading="lazy" alt="" ' + img + ERRO_MINI + ">" : "") + "</span>"; }).join("") + "</span></button>";
+      }).join("") + (lst.length > 150 ? '<p class="desc">Mostrando 150. Use a busca para achar as outras.</p>' : "");
+  }
+  ACOES.series = function (abrir) {
+    srAberta = typeof abrir === "number" ? abrir : -1;
+    abrirDlg("📚 Séries", seriesHTML());
+    var liga = function () { var b = $("sr-busca"); if (b) b.oninput = function () { srBusca = b.value; clearTimeout(liga.t); liga.t = setTimeout(function () { var pos = b.selectionStart; $("dlg-c").querySelector(".d-corpo").innerHTML = seriesHTML(); liga(); var nb = $("sr-busca"); nb.focus(); try { nb.setSelectionRange(pos, pos); } catch (e) {} }, 200); }; };
+    liga();
+    $("dlg-c").onclick = function (e) {
+      var b = e.target.closest("[data-sab],[data-svolta]"); if (!b) return;
+      if (b.hasAttribute("data-sab")) { srRol = $("dlg").scrollTop; srAberta = +b.getAttribute("data-sab"); }
+      else srAberta = -1;
+      $("dlg-c").querySelector(".d-corpo").innerHTML = seriesHTML(); liga();
+      $("dlg").scrollTop = srAberta >= 0 ? 0 : srRol;
+    };
+  };
   // ---------- 💾 Espaço no PS4 Pro (2.6, como o 💾 Espaço no Switch) ----------
   // Soma os ♥ Quero muito e compara com o HD. PS4 Pro de 1 TB: uns 862 GB livres pra jogos (o sistema guarda o resto).
   var espTirados = {};
   function confEsp() { var c = Object.assign({ cap: 862, ext: 0, ocup: 0, folga: 30 }, A.ps4 || {}); return c; }
   ACOES.espaco = function () {
-    var c = confEsp(), total = c.cap + c.ext, livre = Math.max(0, total - c.ocup);
-    var js = J.filter(function (j) { return val("quero", j[1]) || espTirados[j[1]]; })
-      .map(function (j) { return { j: j, t: tamJ(j), on: !!val("quero", j[1]) }; })
+    var c = confEsp(), total = c.cap + c.ext;
+    // 3.8: 💾 Instalado no HD — os instalados somam no ocupado; os ♥ que já estão instalados não contam de novo
+    var insts = J.filter(function (j) { return val("inst", j[1]) && POR_SLUG[j[1]] === j; }).map(function (j) { return { j: j, t: tamJ(j) }; }).sort(function (a, b) { return b.t.gb - a.t.gb; });
+    var somaInst = insts.reduce(function (s, x) { return s + x.t.gb; }, 0), ocupT = c.ocup + somaInst;
+    var livre = Math.max(0, total - ocupT);
+    var js = J.filter(function (j) { return (val("quero", j[1]) && !val("inst", j[1])) || espTirados[j[1]]; })
+      .map(function (j) { return { j: j, t: tamJ(j), on: !!val("quero", j[1]) && !val("inst", j[1]) }; })
       .sort(function (a, b) { return b.t.gb - a.t.gb; });
     var on = js.filter(function (x) { return x.on; });
     var soma = on.reduce(function (s, x) { return s + x.t.gb; }, 0), depois = livre - soma, sobra = depois - c.folga;
     var nEst = on.filter(function (x) { return x.t.de !== "seu"; }).length;
-    var pOc = Math.min(100, c.ocup / total * 100), pNv = Math.max(0, Math.min(100 - pOc, soma / total * 100)), pFg = Math.max(0, Math.min(100 - pOc - pNv, c.folga / total * 100));
+    var pOc = Math.min(100, ocupT / total * 100), pNv = Math.max(0, Math.min(100 - pOc, soma / total * 100)), pFg = Math.max(0, Math.min(100 - pOc - pNv, c.folga / total * 100));
     var num = function (id, rot, v, dica) { return '<label class="campo">' + rot + '<input id="' + id + '" type="text" inputmode="decimal" autocomplete="off" value="' + String(v).replace(".", ",") + '">' + (dica ? '<span style="font-weight:400;font-size:12.5px;color:var(--muted)">' + dica + "</span>" : "") + "</label>"; };
     var h = '<div class="e-conf">' +
       num("e-cap", "HD do PS4 pra jogos (GB)", c.cap, "PS4 Pro de 1 TB: 862 · de 2 TB: uns 1.780") +
       num("e-ext", "HD externo (GB)", c.ext, "0 se não tiver") +
-      num("e-ocup", "Já ocupado (GB)", c.ocup, "o que já está instalado") +
+      num("e-ocup", "Outros já ocupados (GB)", c.ocup, "o que está no HD e você não marcou 💾") +
       num("e-folga", "Folga pra deixar livre (GB)", c.folga, "updates e capturas") + "</div>";
-    h += '<div style="margin-top:12px"><div class="e-trilho" role="img" aria-label="' + nGB(c.ocup) + " ocupados, " + nGB(soma) + " dos ♥, " + nGB(c.folga) + ' de folga">' +
+    h += '<div style="margin-top:12px"><div class="e-trilho" role="img" aria-label="' + nGB(ocupT) + " ocupados, " + nGB(soma) + " dos ♥, " + nGB(c.folga) + ' de folga">' +
       '<span class="e-oc" style="width:' + pOc + '%"></span><span class="e-nv" style="width:' + pNv + '%"></span><span class="e-fg" style="width:' + pFg + '%"></span></div>' +
-      '<p class="e-leg"><span><i class="e-oc"></i>Já ocupado</span><span><i class="e-nv"></i>♥ Quero muito</span><span><i class="e-fg"></i>Folga</span></p></div>';
+      '<p class="e-leg"><span><i class="e-oc"></i>Já ocupado (💾 instalados + outros)</span><span><i class="e-nv"></i>♥ Falta baixar</span><span><i class="e-fg"></i>Folga</span></p></div>';
     h += '<dl class="e-num" style="margin-top:10px">' +
       "<dt>Espaço pra jogos</dt><dd>" + nGB(total) + "</dd>" +
+      "<dt>💾 Instalados</dt><dd>" + insts.length + " · " + nGB(somaInst) + "</dd>" +
       "<dt>Livre agora</dt><dd>" + nGB(livre) + "</dd>" +
-      "<dt>♥ Quero muito</dt><dd>" + on.length + " · " + nGB(soma) + "</dd>" +
+      "<dt>♥ Falta baixar</dt><dd>" + on.length + " · " + nGB(soma) + "</dd>" +
       "<dt>Folga</dt><dd>" + nGB(c.folga) + "</dd></dl>";
-    h += !on.length ? '<p class="e-veredito ok" style="margin-top:12px">Marque com ♡ (do lado da ☆) os jogos que você quer baixar: eles aparecem aqui, somados.</p>' :
+    h += !on.length ? '<p class="e-veredito ok" style="margin-top:12px">' + (lista("quero").length ? "Todos os ♥ já estão instalados. " : "") + 'Marque com ♡ (do lado da ☆) os jogos que você quer baixar: eles aparecem aqui, somados.</p>' :
       sobra >= 0 ? '<p class="e-veredito ok" style="margin-top:12px">✅ Cabem todos. Depois de baixar, sobram ' + nGB(depois) + " (" + nGB(sobra) + " além da folga).</p>" :
       '<p class="e-veredito nao" style="margin-top:12px">⚠️ Pra caber deixando ' + nGB(c.folga) + " livres, tire uns <strong>" + nGB(-sobra) + "</strong> dos ♥." +
         (depois >= 0 ? " (Caber, cabe: sobrariam só " + nGB(depois) + ".)" : " Do jeito que está, passa " + nGB(-depois) + " do HD.") + "</p>";
     if (js.length) {
-      h += '<h3 style="margin:16px 0 6px">♥ Do maior pro menor</h3><ul class="e-lista">' + js.map(function (x) {
+      h += '<h3 style="margin:16px 0 6px">♥ Falta baixar, do maior pro menor</h3><ul class="e-lista">' + js.map(function (x) {
         return "<li" + (x.on ? "" : ' class="e-tirado"') + '><span class="e-n">' + esc(x.j[0]) + '</span><span class="e-g" title="' + DE_TAM[x.t.de] + '">' + nGB(x.t.gb) +
           (x.t.de === "seu" ? " <small>✓</small>" : " <small>≈</small>") + "</span>" +
           '<button class="btn" type="button" data-e-ver="' + esc(x.j[1]) + '">Ver</button>' +
           '<button class="btn" type="button" data-e-tirar="' + esc(x.j[1]) + '">' + (x.on ? "Tirar" : "Voltar") + "</button></li>";
       }).join("") + "</ul>";
     }
-    h += '<p class="desc" style="margin-top:12px">✓ = tamanho que você anotou na ficha. ≈ = aproximado: pela versão de PC na Steam (no PS4 costuma ser um pouco menor) ou, sem Steam, pela média dos jogos parecidos' +
+    if (insts.length) {
+      h += '<h3 style="margin:16px 0 6px">💾 Instalados no HD</h3><ul class="e-lista">' + insts.map(function (x) {
+        return '<li><span class="e-n">' + esc(x.j[0]) + '</span><span class="e-g" title="' + DE_TAM[x.t.de] + '">' + nGB(x.t.gb) + (x.t.de === "seu" ? " <small>✓</small>" : " <small>≈</small>") + "</span>" +
+          '<button class="btn" type="button" data-e-ver="' + esc(x.j[1]) + '">Ver</button>' +
+          '<button class="btn" type="button" data-e-desinst="' + esc(x.j[1]) + '">Desinstalei</button></li>';
+      }).join("") + "</ul>";
+    }
+    h += '<p class="desc" style="margin-top:12px">💾 = marcado como instalado na ficha do jogo (botão 💾 Instalado no HD): soma no espaço ocupado. ✓ = tamanho que você anotou na ficha. ≈ = aproximado: pela versão de PC na Steam (no PS4 costuma ser um pouco menor) ou, sem Steam, pela média dos jogos parecidos' +
       (nEst ? " (" + nEst + " dos " + on.length + " estão assim)" : "") + '. Quando souber o tamanho certo (aparece na PS Store e no PS4), anote na ficha do jogo. "Tirar" desmarca o ♥ (a ☆ continua).</p>';
     var y = $("dlg").open && $("dlg-c").querySelector(".d-corpo") ? $("dlg-c").querySelector(".d-corpo").scrollTop : 0;
     abrirDlg("💾 Espaço no PS4 Pro", h);
@@ -1823,6 +2129,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     };
     $("dlg-c").onclick = function (e) {
       var v = e.target.closest("[data-e-ver]"); if (v) { $("dlg").close(); abrirFicha(v.dataset.eVer); return; }
+      var di = e.target.closest("[data-e-desinst]");
+      if (di) { marcar("inst", di.dataset.eDesinst, null); atualizarCards(di.dataset.eDesinst); ACOES.espaco(); return; }
       var t = e.target.closest("[data-e-tirar]"); if (!t) return;
       var sl = t.dataset.eTirar;
       if (val("quero", sl)) { marcar("quero", sl, null); espTirados[sl] = 1; } else marcar("quero", sl, 1);
@@ -1831,7 +2139,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   };
   // 2.6.3: o que mudou com a janela aberta (sincronização que chegou, ♥ tirado no Espaço) aparece ao fechar
   function emDia() { if (!secoesVelhas) return; if (modo === "cat") refazerSecoes(); else montarLista(); }
-  $("dlg").addEventListener("close", function () { espTirados = {}; $("dlg-c").onclick = null; emDia(); });
+  $("dlg").addEventListener("close", function () { espTirados = {}; $("dlg-c").onclick = null; $("dlg-c").oninput = null; emDia(); });
   ACOES.roleta = function () {
     var base = filtrados(F, tira(busca.trim())).filter(function (j) { return !val("nao", j[1]); });
     if (!base.length) base = J.filter(function (j) { return passaBase(j, PADRAO); });
@@ -1844,7 +2152,8 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
   var H_TXT = {
     ficha: ["Abriu a ficha", "Abriu a ficha"], fav: ["★ Deu estrela", "Tirou a estrela"], quero: ["♥ Quero muito", "Tirou o ♥"],
     mod: ["🛠️ Quero fazer mod", "Tirou de Quero fazer mod"], nao: ["✖ Não me interessa", "Trouxe de volta"],
-    nota: ["📝 Escreveu uma anotação", "Apagou a anotação"], tam: ["💾 Anotou o tamanho", "Apagou o tamanho anotado"], busca: ["🔍 Buscou", "🔍 Buscou"]
+    nota: ["📝 Escreveu uma anotação", "Apagou a anotação"], tam: ["💾 Anotou o tamanho", "Apagou o tamanho anotado"], busca: ["🔍 Buscou", "🔍 Buscou"],
+    jog: ["✔ Já joguei", "Tirou o Já joguei"], inst: ["💾 Instalado no HD", "Desinstalou"], pct: ["📈 Progresso da tradução", "Apagou o progresso"]
   };
   function hDia(t) {
     if (!t) return "Antes da versão 2.7 (sem data)";
@@ -1858,6 +2167,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
     if (e.a === "st") o = e.r ? "Tirou de " + NOME_ST[e.x] : NOME_ST[e.x];
     else o = (H_TXT[e.a] || [e.a, e.a])[e.r ? 1 : 0];
     if (e.a === "tam" && !e.r) o += ": " + nGB(+e.x);
+    if (e.a === "pct" && !e.r) o += ": " + e.x + "%";
     var hora = e.t ? new Date(e.t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
     var dentro = '<span style="min-width:0"><span class="i" style="display:block">' + o + '</span><span class="t" style="display:block">' +
       (e.a === "busca" ? "“" + esc(e.x) + "”" : j ? esc(j[0]) : "jogo que saiu da estante") + "</span></span>" + (hora ? '<span class="i">' + hora + "</span>" : "");
@@ -1921,6 +2231,31 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
         function () { $("pj-msg").textContent = "Não deu para copiar neste navegador."; });
     };
   };
+  // 3.8 (melhoria 25): em cada um dos 30 tipos, quanto do que você marca (★ ♥ tradução mod 💾) é daquele tipo,
+  // comparado com quanto a estante inteira tem (o risquinho). E os tipos que você mais dispensa (✖) e nunca marca.
+  function gostoTipos() {
+    var vivos = J.filter(function (j) { return passaBase(j, PADRAO); }), nv = vivos.length || 1;
+    var marc = J.filter(function (j) { return temMarca(j[1]) && POR_SLUG[j[1]] === j; }), nao = J.filter(function (j) { return val("nao", j[1]) && POR_SLUG[j[1]] === j; });
+    if (marc.length < 3) return "<h3>O seu gosto por tipo</h3><p class=\"desc\">Marque pelo menos 3 jogos (★, ♥, tradução ou mod) para eu mostrar o seu gosto por tipo.</p>";
+    var linhas = TIPOS.map(function (t) {
+      var m = 0, d = 0, c = 0;
+      marc.forEach(function (j) { if (tiposDe(j)[t.id]) m++; });
+      nao.forEach(function (j) { if (tiposDe(j)[t.id]) d++; });
+      vivos.forEach(function (j) { if (tiposDe(j)[t.id]) c++; });
+      return { t: t, pm: m / marc.length * 100, pc: c / nv * 100, m: m, d: d, pd: nao.length ? d / nao.length * 100 : 0 };
+    });
+    var gosta = linhas.filter(function (x) { return x.m; }).sort(function (a, b) { return b.pm - a.pm; });
+    var mx = Math.max.apply(null, gosta.map(function (x) { return Math.max(x.pm, x.pc); }).concat([1]));
+    var h = "<h3>O seu gosto por tipo</h3><p class=\"desc\" style=\"margin:0 0 8px\">De " + marc.length + " jogos que você marcou (★ ♥ 🎯 🔧 ✅ 🛠️ 💾): quanto é de cada tipo. O risquinho é quanto a estante inteira tem desse tipo: barra passando do risco = você gosta mais do que a média.</p><div class=\"barras\">" +
+      gosta.map(function (x) {
+        return '<div class="gosto-t"><span>' + esc(x.t.t) + '</span><span class="trilho"><span class="enche" style="width:' + (100 * x.pm / mx).toFixed(1) + '%"></span><span class="ref" style="left:' + (100 * x.pc / mx).toFixed(1) + '%"></span></span><span class="v">' + Math.round(x.pm) + "%</span></div>";
+      }).join("") + "</div>";
+    var dispensa = linhas.filter(function (x) { return x.pc >= 2 && (x.pd >= 15 || (!x.m && x.pc >= 4)); })
+      .sort(function (a, b) { return (b.pd - b.pm) - (a.pd - a.pm) || b.pc - a.pc; }).slice(0, 8);
+    if (dispensa.length) h += "<h3 style=\"margin-top:14px\">Tipos que você dispensa</h3><p class=\"desc\" style=\"margin:0 0 6px\">Os que você mais marca com ✖ ou nunca marca, mesmo tendo muitos na estante.</p><div class=\"chips\">" +
+      dispensa.map(function (x) { return '<button class="chip" type="button" data-tipo="' + x.t.id + '">' + esc(x.t.t) + '<span class="c">' + (x.d ? x.d + " ✖" : "nunca marcou") + "</span></button>"; }).join("") + "</div>";
+    return h;
+  }
   ACOES.stats = function () {
     var vivos = J.filter(function (j) { return passaBase(j, PADRAO); });
     var cg = E.generos.map(function () { return 0; }); vivos.forEach(function (j) { j[7].forEach(function (g) { cg[g]++; }); });
@@ -1948,6 +2283,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
       '<div class="num"><b>' + (c.q + c.t) + "</b><span>🎯🔧 na fila de tradução</span></div>" +
       '<div class="num"><b>' + lista("mod").length + "</b><span>🛠️ pra fazer mod</span></div></div>" +
       (nm ? "<h3>Gêneros do que você marcou</h3>" + barras(E.generos.map(function (g, i) { return [g, mg[i]]; }).filter(function (p) { return p[1]; }).sort(function (a, b) { return b[1] - a[1]; })) : "") +
+      gostoTipos() +
       "<h3>Pra você (pelo seu gosto)</h3>" + barras((function () {
         var c = { v: 0, a: 0, r: 0 }; vivos.forEach(function (j) { c[notaGosto(j).cor]++; });
         return [["🟢 Vai gostar", c.v], ["🟡 Talvez", c.a], ["🔴 Acho que não", c.r]];
@@ -2003,6 +2339,17 @@ footer { margin-top: 44px; color: var(--muted); font-size: 13px; text-align: cen
 
   // ---------- novidades ----------
   var NOVIDADES = [
+    ["🔁", "Parecidos com este e Da mesma série", "Na ficha de cada jogo: uma fileira com os 10 jogos mais parecidos (tipo, estilo, romance) e, quando o jogo é de uma série, todos os jogos dela na ordem de lançamento. Tocar na capa abre o jogo."],
+    ["📚", "Séries", "Botão 📚 Séries: 900 séries com 2 jogos ou mais (Yakuza, Persona, Trails, Tales of, Atelier, Final Fantasy…), com busca. Tocar mostra os jogos do mais antigo ao mais novo."],
+    ["💎", "Joias escondidas", "Seção e filtro: nota alta (crítica 80+ ou público 4,0+) e pouca gente conhece. Selo 💎 na capa."],
+    ["♥", "Romance conferido em mais jogos", "Uns 130 jogos que não saíram no Switch (Persona 5, Mass Effect, Kingdom Come, Dragon Age, Baldur's Gate II, Pathfinder…) agora dizem se dá pra namorar, se o romance é de fundo ou se não tem."],
+    ["🏷️", "Código CUSA, PS4 Pro e PS VR", "Na ficha: o código de cada versão (EUA, Europa, Japão, Ásia), se é melhorado no PS4 Pro e se tem modo PS VR."],
+    ["🧰", "Facilidade de traduzir", "Na ficha: o motor do jogo (Unity, Unreal, RPG Maker, Ren'Py…), se é 🟢 fácil, 🟡 médio ou 🔴 difícil de traduzir e a ferramenta. Também é filtro."],
+    ["⚡", "60 fps com o GoldHEN", "Selo ⚡ 60 fps nos jogos que têm patch de 60 fps (ou fps destravado) no PS4 desbloqueado, e a lista dos patches e das trapaças na ficha. Também é filtro."],
+    ["💾", "Instalado no HD", "Botão 💾 Instalado no HD na ficha (e filtro Mostrar › Instalados). No 💾 Espaço no PS4 Pro, os instalados somam no ocupado e os ♥ viram \"falta baixar\"."],
+    ["📊", "O seu gosto por tipo", "Nas Estatísticas: quanto do que você marca é de cada tipo de jogo, comparado com a estante inteira, e os tipos que você dispensa."],
+    ["🕹️", "Retrô no PS4 desbloqueado", "Seção e filtro (Filtros › Console) com 544 clássicos de PS1, Super Nintendo, Mega Drive, Game Boy Advance, NES e outros que rodam pelo RetroArch do PS4 desbloqueado: só os mais bem avaliados e muitos RPGs. Capa, fotos e descrição do LaunchBox."],
+    ["🇧🇷", "Minhas traduções de PS4", "Botão novo: Mass Effect Legendary Edition, L.A. Noire e Deadpool (prontas, aguardando teste), Age of Wonders: Planetfall (começando) e o mod Legado do Elden Ring (em teste), mais o que você marcar 🎯 🔧 ✅. Cada um com barra de progresso, código CUSA, motor e ferramenta."],
     ["🔤", "Filtros de tradução e ✔ Já joguei na estante inteira", "Nos Filtros: \"🔤 Só os que precisam de tradução\" (tira os que já têm PT-BR, em qualquer gênero) e \"✔ Já joguei\" (mostrar todos, esconder os que já joguei ou só eles). O botão ✔ Já joguei agora está na ficha de todo jogo, e o card ganha um ✔."],
     ["🧭", "Recomendações com o porquê", "Botão 🧭 Recomendações (o primeiro da fila): 120 jogos escolhidos um por um depois de olhar a estante inteira e o que você marca, em grupos com uma lógica cada (a porta que o inglês fechava, romance, continuações, soulslike, roguelike, já jogou e quer um modo novo, furtividade, tática, visual novel, terror, vida tranquila, PS2). Cada jogo diz o porquê e tem o selo 🔤 quando não tem PT-BR (é aí que entra a nossa tradução). Botão ✔ Já joguei: o jogo sai da lista na próxima vez que você abrir. Chega pelo ☁️ Sincronizar."],
     ["🔧", "Jogos com port para o PS4", "Novo botão 🔧 Ports, em capas como o resto da estante (toque na capa para ver a descrição): 24 jogos que ganharam port feito por fã para o PS4 desbloqueado (Max Payne 3, GoldenEye, Zelda Twilight Princess, Halo…), com \"Quero\", a lista \"Quero que ganhe port\" e outros caminhos (Linux no PS4, jogos de Windows)."],
